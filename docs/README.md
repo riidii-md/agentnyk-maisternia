@@ -15,6 +15,7 @@ repository instructions or require every document to be read.
 | Public documentation search | [Source-first lookup and migration](DOCUMENTATION-SEARCH.md), [Exa and Tavily retrieval pilot](experiments/documentation-search/README.md) | Looking up version-matched public sources, retiring Context7, or comparing optional search integrations. |
 | Task decisions and progress | The selected task's direction, plan, decision receipts, and `.agent-runs/work/<task-id>/progress.md` | Resuming a task or identifying approved scope and unfinished work. These local artifacts are not committed by default. |
 | Human collaboration | [Collaboration checkpoints](COLLABORATION.md), [Idea shaping](IDEA-SHAPING-PIPELINE.md), [Architectural direction](ARCHITECTURAL-DIRECTION.md) | Changing discussion, grill, human-draft, continuation, or document checkpoint behavior. |
+| Continuation regression evidence | [Workflow continuation replay](WORKFLOW-CONTINUATION-REPLAY.md) | Checking review exit, durable decision resume, delegated delivery, and preset migration. |
 
 Current implementation must be checked against code and test evidence. Documents
 may contain implemented behavior, proposals, or historical decisions. Keep those

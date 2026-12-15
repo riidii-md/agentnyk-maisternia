@@ -91,13 +91,13 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 		{From: "direction-collaboration", To: "research", Condition: "more research requested or evidence gap", Loop: true},
 		{From: "direction-collaboration", To: "direction-review", Condition: "human continues; AI review selected"},
 		{From: "direction-collaboration", To: "direction-decision", Condition: "human continues; AI review skipped"},
-		{From: "direction-review", To: "direction-decision", Condition: "pass"},
-		{From: "direction-review", To: "direction", Condition: "changes", Loop: true},
+		{From: "direction-review", To: "direction-decision", Condition: "pass including any authorized focused recheck"},
+		{From: "direction-review", To: "direction", Condition: "material invalidation of direction", Loop: true},
 		{From: "direction-review", To: "research", Condition: "evidence gap", Loop: true},
 		{From: "direction-decision", To: "plan", Condition: "approved"},
-		{From: "direction-decision", To: "direction", Condition: "changes requested", Loop: true},
+		{From: "direction-decision", To: "direction", Condition: "material changes requested or direction invalidated", Loop: true},
 		{From: "direction-decision", To: "analyze", Condition: "rejected and reshape requested", Loop: true},
-		{From: "direction-decision", To: "direction", Condition: "stale", Loop: true},
+		{From: "direction-decision", To: "direction-decision", Condition: "current revision revalidated after staleness or authorized narrow correction", Loop: true},
 		{From: "plan", To: "prove", Condition: "expanded proof needed"},
 		{From: "plan", To: "plan-collaboration", Condition: "proof gate satisfied"},
 		{From: "prove", To: "plan-collaboration"},
@@ -107,11 +107,12 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 		{From: "plan-collaboration", To: "research", Condition: "more research requested or evidence gap", Loop: true},
 		{From: "plan-collaboration", To: "plan-review", Condition: "human continues; AI review selected"},
 		{From: "plan-collaboration", To: "decide", Condition: "human continues; AI review skipped"},
-		{From: "plan-review", To: "decide", Condition: "pass"},
-		{From: "plan-review", To: "plan", Condition: "changes", Loop: true},
+		{From: "plan-review", To: "decide", Condition: "pass including any authorized focused recheck"},
+		{From: "plan-review", To: "plan", Condition: "material invalidation of plan", Loop: true},
 		{From: "decide", To: "ready", Condition: "approved"},
-		{From: "decide", To: "plan", Condition: "changes", Loop: true},
+		{From: "decide", To: "plan", Condition: "material changes requested or plan invalidated", Loop: true},
 		{From: "decide", To: "analyze", Condition: "rejected and reshape requested", Loop: true},
+		{From: "decide", To: "decide", Condition: "current revision revalidated after staleness or authorized narrow correction", Loop: true},
 		{From: "ready", To: "handoff", Condition: "new executor"},
 		{From: "ready", To: "run", Condition: "continuous session"},
 		{From: "ready", To: "plan", Condition: "not ready", Loop: true},
@@ -120,7 +121,7 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 		{From: "verify", To: "review", Condition: "pass and explicit review choice or agreed review boundary"},
 		{From: "verify", To: "analyze", Condition: "failed", Loop: true},
 		{From: "review", To: "run", Condition: "human selects repairs or continued implementation", Loop: true},
-		{From: "review", To: "change-review", Condition: "pass and human continues to implementation approval"},
+		{From: "review", To: "change-review", Condition: "pass and implementation approval is the declared authorized next action"},
 		{From: "change-review", To: "pr", Condition: "approved and publication requested"},
 		{From: "change-review", To: "run", Condition: "changes requested", Loop: true},
 		{From: "change-review", To: "analyze", Condition: "rejected and reshape requested", Loop: true},
@@ -393,7 +394,7 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 	if got := multiReview.Contents.Skills; !slices.Equal(got, []string{
 		"multi-lens-review-skill", "work-routing-skill", "work-routing-runners",
 		"readable-output-skill", "readable-output-project-naming",
-		"readable-output-space-routing", "readable-output-document-wording",
+		"readable-output-space-routing", "readable-output-document-wording", "readable-output-task-context",
 	}) {
 		t.Fatalf("multi-lens-review skills = %v", got)
 	}
@@ -629,9 +630,9 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SelectManifest(multi-lens-review) error = %v", err)
 	}
-	if len(multiReviewManifest.Resources) != 15 {
+	if len(multiReviewManifest.Resources) != 16 {
 		t.Fatalf(
-			"multi-lens-review resource count = %d, want 15",
+			"multi-lens-review resource count = %d, want 16",
 			len(multiReviewManifest.Resources),
 		)
 	}
@@ -927,7 +928,7 @@ func TestRepositoryStandardWorkHumanDecisionContract(t *testing.T) {
 		"config/workflow/phases/plan.md": {
 			"implementation proposal", "Acceptance contract", "durable Markdown",
 			"readable-output", "plan-decision", "human response text",
-			"waiting_for_approval", "keep the current agent turn open",
+			"durable decision checkpoint", "exact revision",
 			"accepted direction", "direction was not required",
 			"Implementation approach within the accepted direction",
 			"Do not implement code",
@@ -936,7 +937,7 @@ func TestRepositoryStandardWorkHumanDecisionContract(t *testing.T) {
 			"final reviewed plan", "readable-output", "plan-decision",
 			"work-plan-review direction", "kind=decision", "content hash",
 			"human response text",
-			"waiting_for_approval", "keep the current agent turn open",
+			"durable decision checkpoint", "review request ID",
 			"Registration is not approval", ".agent-runs/plan-reviews",
 			"plan-review.md", "visual lens", "proposed rather than verified",
 			"classDiagram", "erDiagram", "stateDiagram-v2", "sequenceDiagram",
@@ -1046,7 +1047,7 @@ func TestRepositoryDirectionDecisionReadabilityContract(t *testing.T) {
 	}
 }
 
-func TestRepositoryHumanDecisionWaitsStayQuietWhilePending(t *testing.T) {
+func TestRepositoryHumanDecisionsUseDurableCheckpoints(t *testing.T) {
 	t.Parallel()
 
 	root := repositoryRoot(t)
@@ -1060,8 +1061,8 @@ func TestRepositoryHumanDecisionWaitsStayQuietWhilePending(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(string(content), "Apply the installed `readable-output` quiet-wait contract") {
-			t.Errorf("%s does not delegate to the canonical quiet-wait contract", relative)
+		if !strings.Contains(strings.Join(strings.Fields(string(content)), " "), "the installed `readable-output` durable decision checkpoint") {
+			t.Errorf("%s does not delegate to the canonical durable decision checkpoint", relative)
 		}
 	}
 
@@ -1069,8 +1070,8 @@ func TestRepositoryHumanDecisionWaitsStayQuietWhilePending(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(docs), "The installed `readable-output` skill is the canonical quiet-wait contract") {
-		t.Error("review workflow does not identify the canonical quiet-wait owner")
+	if !strings.Contains(string(docs), "The installed `readable-output` skill defines the durable decision checkpoint") {
+		t.Error("review workflow does not identify the canonical decision checkpoint owner")
 	}
 }
 

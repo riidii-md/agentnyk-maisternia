@@ -202,8 +202,10 @@ questions. It registers the current discovery brief, direction, or plan in
 mdmaid.desk, then discusses it in the active conversation until explicit human
 continuation. Focused grill questions and optional human drafts are modes within
 collaboration. A question's answer keeps that checkpoint open. Direction and plan
-retain their explicit AI-review choices and revision-bound decisions. The next
-applicable phase resumes without another command. Other `/work-*` commands remain
+retain their explicit AI-review choices and revision-bound decisions. A desk
+decision saves a pending receipt and ends the turn. After deciding, explicitly
+resume the task unless the host already has an authorized event supervisor.
+Other `/work-*` commands remain
 available for direct phase work; `/work` reports status and the next phase
 without running it.
 Provider rendering decides how commands are installed, and the harness executes
@@ -254,11 +256,15 @@ do not start a review, select a pending AI-review option, or switch its target.
 
 Review and repair authority are separate. An authorized repair review defaults
 to one repair batch and one focused recheck. It then delivers closed and residual
-findings and returns control to the human for the next action. A newly found
-material issue remains a blocker; it does not silently start another review or
-repair batch. The review preset's recheck edges terminate rather than returning
-to dispatch or apply. Required safety, acceptance, and exact-plan decision gates
-remain in force.
+findings. A guided run follows its declared authorized next action when unblocked.
+Standalone reviews return control to the human. A newly found material issue
+can block the affected gate and requires the review exit contract. The
+coordinator retains the finding ledger, cadence, remaining limits, and next
+action in `progress.md`. Formatting-only and narrow authorized corrections
+retain unaffected evidence. The current revision still needs its own approval.
+For sustained delegation, the coordinator scopes the first assignment to an
+early runnable path or one named prerequisite, inspects the path at bounded
+checkpoints, and redirects when the same gap persists without progress.
 
 All harnesses use the same offline report validation command:
 

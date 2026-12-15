@@ -17,8 +17,8 @@ func TestDocumentCheckpointDeliveryContract(t *testing.T) {
 		"Do not report waiting", "safe-link-unavailable", "--attention review", "Do not add `--expect`",
 		"Ordinary clarification", "Registration is not approval", "prior revision",
 		"copied evidence", "Space setup",
-		"`/work-human-review` uses its durable background checkpoint",
-		"Do not use the foreground plan/direction waiter below",
+		"All three use a durable decision checkpoint",
+		"Do not use `--wait`",
 	}); issue != "" {
 		t.Fatal(issue)
 	}

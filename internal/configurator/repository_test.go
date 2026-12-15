@@ -733,21 +733,16 @@ func TestRepositoryReadableOutputUsesMdmaidDeskAsTheReadingHub(t *testing.T) {
 		"mdmaid-desk import <artifact.md>",
 		"--expect plan-decision",
 		"--request-message",
-		"mdmaid-desk review wait <review-id> --json",
-		"keep the current agent turn open",
-		"one long-lived foreground waiter",
-		"longest safe blocking interval allowed by active harness policy",
-		"resume that same process or session until it exits",
-		"Do not start a replacement waiter",
-		"material state changes",
-		"waiter failure or required intervention",
-		"explicit user status request",
-		"final durable result",
-		"Do not narrate unchanged pending checks",
-		"review request ID, exact document revision",
+		"mdmaid-desk review show <review-id> --json",
+		"Save the pending checkpoint",
+		"Return one pending receipt and finish the turn",
+		"On explicit resume or a verified event",
+		"A failed lookup preserves the same checkpoint",
+		"Verify request ID, kind, document ID and revision",
+		"records the consumed result and resulting next action together",
+		"A cancelled task ignores late outcomes",
 		"full absolute HTTP(S) mdmaid.desk document URL as a clickable Markdown link",
-		"Do not return a final response while the review is pending",
-		"surface the received outcome and human response text immediately",
+		"Surface the outcome and preserve the human response text",
 		"changes_requested",
 		"rejected",
 		"stale",
@@ -759,11 +754,11 @@ func TestRepositoryReadableOutputUsesMdmaidDeskAsTheReadingHub(t *testing.T) {
 			t.Errorf("readable-output skill is missing %q", snippet)
 		}
 	}
-	if count := strings.Count(content, "mdmaid-desk review wait <review-id> --json"); count != 1 {
-		t.Errorf("readable-output skill has %d review wait commands, want exactly one", count)
+	if count := strings.Count(content, "mdmaid-desk review show <review-id> --json"); count != 1 {
+		t.Errorf("readable-output skill has %d review lookups, want one on resume", count)
 	}
-	if strings.Contains(content, "heartbeat") {
-		t.Error("readable-output skill permits periodic pending heartbeats")
+	if strings.Contains(content, "mdmaid-desk review wait <review-id> --json") {
+		t.Error("readable-output skill still starts an agent-turn waiter")
 	}
 
 	validation := strings.Index(content, "mdmaid validate <artifact.md> --json")

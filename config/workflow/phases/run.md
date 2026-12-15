@@ -27,8 +27,8 @@ Generic continuation and status questions do not authorize review. In particular
 "why are we stuck reviewing?" requests a status explanation, not another review.
 Bind every review to its user-selected target and next action. The default limit
 is one repair batch and one focused recheck when repair is authorized. On closure
-or a residual blocker, report the result and return control to the human; do not
-switch targets or reopen review. Follow `/work-review`'s review exit contract.
+or a residual blocker, report the result. Follow `/work-review`'s exit contract
+and return control to the human when the next action needs a new choice.
 
 Read the agreed cadence from the plan and current conversation. Do not turn task
 checks, wave barriers, or planned commits into automatic multi-lens reviews.
@@ -80,6 +80,32 @@ current verification evidence, blockers, and the next action. The summary cannot
 change the approved plan. Revalidate saved state against the repository and referenced decisions
 before resuming in a new session. In guided work the coordinator owns writes;
 standalone execution uses the coordinator named by the approved plan.
+
+## Supervise delegated delivery
+
+Before dispatching sustained implementation work, identify an early runnable
+vertical slice through the normal entry point. Record the command or interaction,
+expected observable result, and the smallest approved prerequisites. Use the
+first bounded worker assignment to establish that path or remove a named
+prerequisite. Preserve a single worker when selected.
+
+Set the inspection deadline at dispatch. Inspect at handback, before expanding
+scope or dispatching again, and within the agreed time cap (default 30 minutes
+for a sustained assignment, or sooner if its budget expires). If the harness
+cannot bound or interrupt a sustained worker, use shorter supported assignments
+with handbacks. The coordinator runs or directly inspects the actual integration
+path and records the command, snapshot, observed result, remaining gap, and
+limits. Check claimed prerequisites against the path. Worker liveness, code
+volume, and helper tests alone are insufficient.
+
+At the first unchanged acceptance gap, name the missing seam and constrain the
+next assignment to it. After two consecutive checkpoints with the same gap and
+no demonstrated prerequisite progress, or when a budget is exceeded, pause
+further expansion and redirect the existing worker or integrate what is safe.
+Report the concrete observation and next bounded step. Continue when the
+observable path or a named prerequisite advances within budget and scope.
+Use the existing change gate only for material changes. Save this evidence and
+remaining limits in the coordinator's progress summary before resuming work.
 
 Prefer non-login shell execution for routine commands so startup scripts do not
 add unrelated output or latency.

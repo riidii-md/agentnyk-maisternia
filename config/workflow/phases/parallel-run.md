@@ -50,6 +50,13 @@ parallelism limit. Give every worker a bounded packet containing:
 - token, attempt, and wall-time limits;
 - stop conditions and required evidence.
 
+Use `/work-run`'s delegated delivery checks. At dispatch, name the runnable path
+or prerequisite this assignment will advance and set its inspection deadline.
+Inspect that path at handback or the deadline, before another wave or unrelated
+expansion. Narrow the next assignment at the first unchanged gap. Redirect
+after two such checkpoints without demonstrated prerequisite progress, or
+when the assignment exceeds its budget.
+
 Workers must not broaden scope, modify another task's write paths, integrate
 other work, push, publish, deploy, or weaken acceptance criteria.
 

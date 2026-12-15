@@ -144,9 +144,12 @@ task-and-role path for revisions, validate it, and record its content hash.
 
 Enter `/work-collaborate direction` with the exact candidate. Invite questions,
 tradeoffs, and corrections, and keep discussion open until explicit human
-continuation. Use the existing AI-review choice within this checkpoint; a
-selected review or explicit skip may also express continuation. Revisions return
-to collaboration and a fresh choice, and a human draft remains attributed input.
+continuation. Use the existing AI-review choice when due. A selected review or
+explicit skip may also express continuation. Apply the task-context continuation
+rules to revised directions before reopening a checkpoint. Keep human drafts
+attributed to their authors.
+
+When a candidate choice is due:
 
 Register the exact candidate direction through readable-output passively
 with `--attention review` before presenting the AI-review question. Do not add
@@ -160,7 +163,7 @@ Do not invoke `/work-verify` from this phase, and do not start review lenses or
 candidate-refutation workers.
 
 If the human skips AI review, record that choice, use `readable-output` to
-deliver this exact direction in direction-decision mode, and continue to
+deliver this exact direction through the durable decision checkpoint, and continue to
 `/work-decide direction` only from the explicit response. Skipping review is
 not approval. An agent-produced direction is never self-approved, and detailed
 planning still requires an explicit human direction decision bound to the

@@ -107,9 +107,9 @@ choice: run AI review now, skip AI review, or review later and pause. A selected
 review or explicit skip can also express continuation of discussion. Only the
 selected review authorizes reviewer workers. Then obtain the existing
 authenticated, exact-revision direction or plan decision. Continuation, a draft,
-and an AI-review skip never substitute for approval. Changed direction or plan
-content returns to collaboration and a fresh AI-review choice; prior decisions
-do not transfer to the changed revision.
+and an AI-review skip never substitute for approval. Use the task-context
+continuation rules to decide whether a revision reopens collaboration or the
+review choice. Prior decisions do not transfer to the changed revision.
 
 Use the current conversation for replies today. Do not assume document chat
 exists in mdmaid.desk. Future document conversation may carry the same human

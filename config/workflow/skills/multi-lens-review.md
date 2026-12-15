@@ -10,7 +10,9 @@ Generic continuation and status questions do not authorize review. Resolve the
 explicit review trigger or agreed boundary, target/revision, disposition, repair
 authority, and chosen next action before dispatch. Follow `/work-review`'s review
 exit contract: one repair batch and one focused recheck by default. On closure
-or a residual blocker, deliver the result and return control to the human.
+or a residual blocker, deliver the result. Standalone reviews and blocked actions
+return control to the human. Guided work follows the recorded next action if
+authorized and unblocked.
 Do not switch targets or launch another pass from a status complaint. New or
 unresolved material findings remain explicit blockers; they do not extend the
 episode automatically. These rules apply to all harnesses and routed workers.

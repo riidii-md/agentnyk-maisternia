@@ -350,7 +350,9 @@ a clickable Markdown link when a safe active origin is available; never
 substitute a route, relative path, document ID, or bare URL.
 
 For either decision mode, retain the document ID, document revision, review
-request ID, artifact content hash, and change fingerprint. The authenticated
+request ID, artifact content hash, and change fingerprint. Apply the installed
+`readable-output` durable decision checkpoint to persist the receipt and
+consume the decision once under the task-context contract. The authenticated
 request remains pending in mdmaid.desk after this turn ends. Return the request
 ID, revision, document link, and pending status to the human, then finish the
 turn. Never use repeated agent tool calls to poll for a human response.
@@ -374,8 +376,9 @@ cycled with `x`. Opening or reading the document is not approval.
 
 ## Revalidate And Route The Approval Decision
 
-After a durable response is observed, verify the response document ID and revision, local
-artifact content hash, and a freshly computed change fingerprint. Any mismatch
+After a durable response is observed, verify the response request ID, kind,
+document ID and revision, local artifact content hash, and a freshly computed
+change fingerprint. Any mismatch
 is `stale`, regardless of the button previously pressed.
 
 - `approved`: preserve the response and identities. Continue to `/work-pr` only
