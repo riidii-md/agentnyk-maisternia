@@ -53,10 +53,9 @@ Return:
 - Decision author and time when available
 - Next phase appropriate to the mode
 
-Direction and plan approval are valid only for the recorded content hash.
-Material direction changes invalidate the direction decision and return to
-direction plus its AI review choice; material plan changes invalidate the plan
-decision and return to planning plus its AI review choice. Do not let an agent
+Direction and plan approval are valid only for the recorded revision and content
+hash. Apply the task-context continuation rules to revalidate the affected phase
+and review evidence for a changed revision. Do not let an agent
 approve its own direction or plan, infer approval from silence, or treat
 document registration, opening, or closing as a human decision.
 
@@ -65,8 +64,10 @@ In particular, never let an agent approve its own plan.
 For an authenticated mdmaid.desk `plan-decision` result, verify that its
 document ID, revision, and semantic decision mode identify the delivered
 direction or plan and that the local artifact still matches the recorded
-content hash. Map `approved` to approval, `changes_requested` to the matching
-direction or planning phase and its explicit AI review choice, `rejected` to
-stop or reshape, and `stale` to no decision and fresh publication. Preserve the
+content hash. Verify the saved review request ID before recording approval.
+Map `approved` to approval, `changes_requested` to the affected phase under
+the task-context continuation rules, and `rejected` to stop or reshape.
+A stale result needs current-revision revalidation. A superseded result or
+cancelled task supplies no approval. Preserve the
 human response text verbatim in the decision record for every outcome; never
 replace it with a button label or agent summary.

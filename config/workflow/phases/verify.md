@@ -16,6 +16,19 @@ Routing gate (lazy): load `work-routing` only when `$ARGUMENTS` has a plausible 
 
 Verify the current change using the repository's actual commands.
 
+Resolve one absolute artifact directory from the verified task workspace or an
+authorized output root. Create it once and reuse its absolute log paths from
+nested worktrees and package directories. If the build emits an executable,
+give it an explicit `-o` path in that directory using the repository's supported
+command. Follow repository output requirements where they apply.
+
+Before dependent commands, identify the executable actually selected by the
+runner and check the required version, flags, and report schema against the
+checkout or the tool's documented interface. Reuse the check within that
+environment while its executable and requirements match. On a schema mismatch,
+use the compatible checkout-built tool where authorized or report the specific
+blocker. Preserve the logs and continue independent checks.
+
 ## Go Preflight
 
 When Go checks are required, inspect only GOCACHE, GOMODCACHE, and required

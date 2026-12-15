@@ -117,7 +117,10 @@ blockers, and the next implementation task; it cannot change the review target.
 The default limit is one repair batch and one focused recheck. Freeze the initial
 finding set and apply only authorized repairs. A recheck verifies those repairs
 and their direct regressions; it does not open another full review or a new target.
-On closure, deliver the report and return control to the human. If a recheck leaves
+On closure, deliver the report and return control to the human for standalone
+review or when the next action needs a new choice. In guided work, preserve the
+review episode and continue to the recorded next action when authorized and
+unblocked. If a recheck leaves
 or introduces a material issue, record the residual finding, its evidence, and
 the exact next choices instead of silently extending the episode. A later repair
 batch, broader pass, or target change needs a new explicit human choice. Existing

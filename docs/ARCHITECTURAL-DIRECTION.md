@@ -95,7 +95,8 @@ reader pass before the exact revision is hashed. It optimizes decision readiness
 completeness, and reading effort rather than word count. The pass may restructure
 prose or add a useful table or visual, but it must preserve facts, decisions,
 evidence status, uncertainty, constraints, alternatives, risks, interfaces, and
-open questions. Meaning-changing edits return to review.
+open questions. Meaning-changing edits require revalidation of the affected
+direction and review evidence.
 
 ## Review And Decision
 
@@ -130,10 +131,11 @@ is `plan-decision` with
 message, and local receipt identify semantic mode `direction`.
 
 `/work-decide direction` records the explicit human response against document
-revision and content hash. Approval lets detailed planning start. Requested
-changes return to direction and the review choice; rejection stops or reshapes;
-stale requires a new request for the current revision. Skipping AI review,
-reading, or registering a document never implies approval.
+revision and content hash. Approval lets detailed planning start. A narrow
+authorized repair retains the existing review and receives a focused check.
+Material changes return to the affected direction gates. Rejection stops or
+reshapes the task. A stale decision requires revalidating the current revision
+before a new request. See [Review workflow](REVIEW-WORKFLOW.md).
 
 ## Fewer, Stable Documents
 

@@ -61,8 +61,7 @@ questions, register passively with `--attention review`. Do not add `--expect`
 or a decision waiter for those choices. Retain existing conversational response
 rules for parallel plans, improvement proposals, and preferences. Exact
 direction/plan/change decisions keep their authenticated transport and revision
-binding. Direction and plan decisions use the foreground quiet-wait contract;
-`/work-human-review` uses its durable background checkpoint instead.
+binding. All three use a durable decision checkpoint.
 
 If validation, registration/import, or receipt verification fails, preserve
 the artifact and report **delivery blocked** with the exact recovery command.
@@ -220,15 +219,11 @@ decision controls, or a wait merely because attention is `approval`. Enter
 decision mode only when the calling workflow explicitly requires a human
 direction or plan decision for the exact artifact revision.
 
-For `/work-human-review` and its `change-decision`, follow that command's
-durable background checkpoint: publish the revision-bound request, return the
-receipt, and finish the agent turn. Do not use the foreground plan/direction
-waiter below for that command. A configured event-driven supervisor may use
-`mdmaid-desk review wait` outside the active agent turn; without one, inspect
-the stored response once when the task is resumed.
+For `/work-human-review` and its `change-decision`, also follow that command's
+implementation fingerprint and response requirements.
 
 Before decision-mode delivery, check `mdmaid-desk --help` for
-`--expect plan-decision` and `review wait`. If either capability is absent,
+`--expect plan-decision` and `review show`. If either capability is absent,
 preserve the validated artifact, stop the approval transition, and report that
 the installed mdmaid-desk must be upgraded. Do not silently fall back to an
 attention-only document or a chat-implied approval.
@@ -247,48 +242,44 @@ or `import` command and retain its JSON receipt:
 --request-message "<what the human should decide and any important focus>"
 ```
 
-Read `reviewRequest.id` from the successful result, record it with the document
-ID, revision, artifact path, and locally computed content hash, then start the
-one long-lived foreground waiter in the current agent turn:
+Read `reviewRequest.id` from the successful result. Save the pending checkpoint
+under the shared task-context contract before yielding. Retain the review request
+ID, workspace, document ID and revision, semantic mode, artifact path, local
+content hash, and next action for a valid response. Treat an uncertain
+publication as a recovery case. Reconcile its receipt or recover the matching
+request from the desk before creating another one.
+
+Return one pending receipt and finish the turn. Include the request ID, exact
+document revision, safe clickable document link or safe-link diagnostic,
+response needed, and the next step after the decision. An already configured
+and separately authorized event-driven supervisor may subscribe outside the
+agent turn and resume this checkpoint. It must support deduplication by request
+and outcome and persist delivery across restarts. Without a verified supervisor,
+tell the human to resume explicitly after deciding. A yielded tool ID or detached
+shell process provides no autonomous resume capability.
+
+On explicit resume or a verified event, load the same checkpoint and run one
+lookup for its saved request:
 
 ```bash
-mdmaid-desk review wait <review-id> --json
+mdmaid-desk review show <review-id> --json
 ```
 
-Run it and keep the current agent turn open until that command returns the
-durable result. The external command may sleep without model reasoning, but the
-enclosing turn must remain active. Do not background or detach the waiter.
-Do not return a final response while the review is pending; a
-`waiting_for_approval` receipt is an intermediate update only.
-The initial update must include the review request ID, exact document revision,
-and the full absolute HTTP(S) mdmaid.desk document URL as a clickable Markdown
-link when the safe origin contract above succeeds. Otherwise state that no
-safe clickable URL is currently available; never print only the navigation
-route.
+If it is pending, return the receipt and finish again. A failed lookup preserves
+the same checkpoint for recovery. Verify request ID, kind, document ID and
+revision, the saved semantic mode, and current local hash before routing a
+terminal result. Compare a remote hash when the supported receipt exposes it.
+Verify a reviewed wrapper's source revision and hash as well. Surface the outcome
+and preserve the human response text.
+The single coordinator records the consumed result and resulting next action
+together in the same atomic progress update before advancing. An already consumed
+result resumes the recorded action after revalidating its actual state. It must
+never apply the decision twice or replay an external write after an uncertain
+completion. A cancelled task ignores late outcomes. Record cancellation before
+yielding when possible and report if the desk request is still visible.
 
-If the execution tool yields a process or session ID instead of completed JSON,
-resume that same process or session until it exits. Use the longest safe blocking interval allowed by active harness policy.
-A yielded ID proves only that the waiter is still running;
-it is not permission to finish the turn. Do not start a replacement waiter, create
-nested wait commands, or poll only to demonstrate liveness. Report user-visible
-updates only for material state changes, a waiter failure or required intervention,
-an explicit user status request, or the final durable result.
-Do not narrate unchanged pending checks. When the command exits,
-surface the received outcome and human response text immediately, then apply
-the outcome routing below. Do not wait for another user chat message to inspect
-a completed waiter.
-
-If the active harness cannot keep a foreground tool process attached across the
-human pause, report that limitation before claiming live continuation. The
-durable request remains recoverable, but a detached waiter cannot by itself
-start a new model turn without an external supervisor.
-
-For a live session that does not need the request receipt before blocking, the
-same publication command may include `--wait --json`. The two-step form is
-preferred because another live process can recover the durable request after a
-session interruption. Never configure callback URLs, provider resume commands,
-or process-launch instructions; mdmaid.desk stores the decision but does not
-relaunch a dead agent.
+Do not use `--wait`, start a foreground waiter, poll periodically, or configure
+callbacks or resume commands from the active agent turn.
 
 Treat the returned `reviewRequest.status` as data from the explicit human gate:
 
@@ -296,12 +287,15 @@ Treat the returned `reviewRequest.status` as data from the explicit human gate:
   and pass the exact request ID, document revision, content hash, and human
   response text to the decision/readiness phases;
 - `changes_requested`: preserve the required human response text and return to
-  direction or planning according to the recorded decision mode; publish the
-  changed revision as a new request after review;
+  the affected work under the recorded decision mode. Use the task-context
+  continuation rules before presenting a new exact-revision decision;
 - `rejected`: preserve the human response text and stop or return to shaping as
   directed;
 - `stale`: treat it as no decision, revalidate the current artifact, and create
-  a fresh request for the new revision.
+  a fresh request for the new revision when the gate still applies;
+- `superseded` or cancelled: close this checkpoint without approval. Follow
+  any separately recorded replacement or cancellation. An unknown status
+  blocks advancement and retains the receipt for diagnosis.
 
 Opening, reading, printing, marking done, or closing the document never
 resolves the request. Never translate reading state or attention metadata into

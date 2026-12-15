@@ -21,6 +21,7 @@ func TestReviewValidateCommand(t *testing.T) {
 		want          string
 	}{
 		{"valid", string(valid), 0, "review report valid"},
+		{"old report schema", strings.Replace(string(valid), `"schema_version": 6`, `"schema_version": 5`, 1), 1, "schema"},
 		{"unknown field", strings.Replace(string(valid), `"schema_version": 6`, `"schema_version": 6, "unexpected": true`, 1), 1, "schema"},
 		{"too few reviewers", strings.Replace(string(valid), `"role":"reviewer"`, `"role":"verifier"`, 1), 1, "schema"},
 		{"multiple JSON values", string(valid) + " {}", 1, "JSON"},

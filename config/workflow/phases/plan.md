@@ -36,7 +36,8 @@ Inspect the affected code and, when direction was required, locate the accepted 
 artifact, decision, revision, and content hash. Treat its architecture,
 boundaries, constraints, and accepted risks as inputs rather than silently
 redesigning them. If a required direction is missing, stale, or materially
-contradicted by code, return to direction and its explicit AI review choice.
+contradicted by code, return to the affected direction gate under the
+task-context continuation rules.
 
 When analysis records that direction was not required, include the evidence for
 that skip and propose the simplest viable direction satisfying accepted scope
@@ -204,8 +205,9 @@ or grant approval. Planning alone does not start an implementation run.
 Before the AI-review choice, use `/work-collaborate plan` to discuss the exact
 candidate and its test plan. Keep the checkpoint open until explicit human
 continuation. A selected AI review or explicit skip may also express
-continuation. Requested changes return to planning, collaboration, and a fresh
-AI-review choice. Continuation never substitutes for the plan decision.
+continuation. On a request for changes, apply the task-context continuation
+rules to identify the affected planning and review gates. Continuation never
+substitutes for the plan decision.
 
 ## Test Plan
 
@@ -282,6 +284,13 @@ when one exists, otherwise under `.agent-runs/readable-output/`. Validate it and
 record its exact content hash. When expanded proof is required, complete
 `/work-prove` before presenting the review choice. Once proof is included or
 not needed, proceed to candidate delivery.
+For an existing plan, apply the task-context continuation rules before
+presenting a candidate choice. After an authorized narrow repair, keep the same
+review episode, check the affected obligations, and follow its recorded next
+action. A revised plan still needs its own exact-revision decision.
+
+When a candidate choice is due:
+
 Register the exact candidate through readable-output passively
 with `--attention review` before presenting the question. Do not add `--expect`
 for the AI-review choice. Then present the candidate plan and ask one explicit
@@ -296,15 +305,9 @@ candidate-refutation workers.
 If the human skips AI review, record the AI review skip and use
 `readable-output` to deliver this exact plan through mdmaid.desk in explicit
 `plan-decision` mode. Include a useful request message, record the request ID
-and exact revision, and wait for the durable result; keep the current agent turn open
-while the foreground waiter is pending. `waiting_for_approval` is an
-intermediate update, never a final response. If the execution tool yields a
-process/session ID, resume that same process until it exits.
-Apply the installed `readable-output` quiet-wait contract.
-Surface the outcome and human response text immediately
-when it returns: approval continues to `/work-decide`, requested changes return
-to planning and the review choice, rejection stops or reshapes the work, and a
-stale request requires publication of the current revision.
+and exact revision, and apply the installed `readable-output` durable decision checkpoint.
+On resume, preserve the human response text and route through
+`/work-decide`.
 
 Registration or presentation is not approval. Do not implement code, mark a
 direction or plan accepted, or claim implementation readiness.

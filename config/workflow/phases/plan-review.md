@@ -36,10 +36,11 @@ only because the repository has no implementation diff.
 ## Resolve And Ground The Target
 
 Generic continuation and status questions do not authorize review. Use the
-explicit direction/plan review choice for this exact target. Follow `/work-review`'s
-review exit contract: one repair batch and one focused recheck by default, then
-deliver closed and residual findings and return control to the human. Do not
-silently change the target, start another pass, or treat a question about review
+explicit direction/plan review choice for a fresh review. Follow `/work-review`'s
+review exit contract. The default is one repair batch and one focused recheck.
+Report closed and residual findings. Follow the authorized next action or
+return control to the human when a new choice is needed. Do not silently change
+the target, start another pass, or treat a question about review
 progress as permission to review implementation. Preserve the required exact-plan
 decision; a completed review is not implementation approval.
 
@@ -183,10 +184,11 @@ reviewer. If no distinct verifier is available, record the candidate as
 `unverified`, apply no correction from it, and block. The version 6 report also records coordinator, workers,
 assignments, waves, runtimes, scoped-minimum status, and fallback reason.
 
-Run `maisternia review validate <review.json>` once before delivery. This validates
-the current schema and worker relationships offline; `maisternia doctor` checks
-compatibility. If unavailable, report the missing version/setup rather than
-searching for packages, changing the schema, or writing a temporary validator.
+Check the selected executable and its report schema with `maisternia doctor`
+before dependent review commands. Reuse the check while the environment and
+requirements match. Run
+`maisternia review validate <review.json>` once before delivery to validate the
+report and worker relationships offline.
 
 ## Finalize The Reviewed Direction For Its Reader
 
@@ -210,9 +212,8 @@ Optimize decision readiness, completeness, and reading effort rather than word
 count. Reconcile the adapted revision against the pre-adaptation semantic
 inventory: facts, decisions, evidence, uncertainty, constraints, alternatives,
 risks, interfaces, and open questions. Re-run affected consistency and
-acceptance checks. A meaning-changing edit returns to review; only a
-fidelity-preserving revision may pass before computing its content hash and
-creating the decision request.
+acceptance checks. A meaning-changing edit requires scoped revalidation under
+the task-context continuation rules before requesting a decision.
 
 ## Build The Visual Plan Review
 
@@ -252,13 +253,11 @@ for compatible web readers and add an equivalent traceability `flowchart`.
 Preserve the source plan path and content hash in `plan-review.md`. Then invoke
 `readable-output` to validate and deliver that exact standalone artifact through
 mdmaid.desk as `kind=plan` in explicit `plan-decision` mode. Record its path,
-content hash, document revision, and review request ID. Then keep the current agent turn open on the foreground waiter. Report `waiting_for_approval` only as
-an intermediate update, never as a final response. Resume a yielded process or
-session ID until it exits.
-Apply the installed `readable-output` quiet-wait contract. Surface the outcome and human response text immediately. Approval continues to `/work-decide`; `changes_requested`
-returns to the plan and its explicit AI review choice; rejection stops or
-reshapes the work; and a stale request returns to current-revision publication
-and the explicit AI review choice. Registration is not approval: do not infer a decision from the
+content hash, document revision, and review request ID. Apply the installed
+`readable-output` durable decision checkpoint. On resume, preserve the outcome
+and human response text and route through `/work-decide`. Keep authorized
+narrow repairs and affected rechecks within the same review episode.
+Registration is not approval: do not infer a decision from the
 document being registered, opened, marked done, or closed, and do not begin
 implementation until the human decision is recorded.
 
@@ -271,12 +270,6 @@ the direction implementation-ready. Invoke `readable-output` to validate and
 deliver the exact reviewed direction through mdmaid.desk with an unambiguous
 direction title and request message. Use the currently supported authenticated
 `plan-decision` transport with `kind=decision`, record semantic decision mode `direction` with
-document ID, revision, review request ID, path, and content hash, and keep the
-current agent turn open on the foreground waiter. Approval continues to
-`/work-decide direction`; requested changes return to direction and its explicit
-AI review choice; rejection stops or reshapes; and stale returns to
-current-revision publication and the explicit AI review choice.
+document ID, revision, review request ID, path, and content hash. Apply the same
+durable decision checkpoint and route through `/work-decide direction`.
 Registration, opening, or closing is never direction approval.
-
-Apply the installed `readable-output` quiet-wait contract to direction
-decisions as well.

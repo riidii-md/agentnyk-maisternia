@@ -31,6 +31,10 @@ Keep this compact field set; use links instead of copying plans or source bodies
 Task identity: task ID, repository, base, branch, worktree, updated UTC time
 Goal and scope: requested outcome and exclusions
 Current phase: status and why
+Next action: one named next action, its authority, prerequisites, and required human stops ahead
+Active review: review episode ID, target and revision, selected cadence/disposition, finding ledger or report reference, repair authority, remaining limits
+Pending decision: semantic mode, document and request IDs, revision, artifact hash, status, and consumed outcome if any
+Delegated delivery: runnable acceptance path, latest evidence and remaining gap, next inspect-by checkpoint and remaining limits
 Project document map: relevant sources, sections, status, and unresolved conflicts
 Decision references: artifact paths, revisions, content hashes, and decision receipts when available
 Constraints: safety rules and permitted executor discretion
@@ -39,7 +43,6 @@ Remaining work: unfinished steps and blockers
 Verification evidence: commands, results, evaluated revision or working snapshot, and safe log paths
 Failed approaches: concise causes worth avoiding
 Open questions: unresolved facts and human decisions
-Next action: one concrete step or the exact response needed
 ```
 
 Record unavailable evidence as `unknown`. A summary is not approval or a new
@@ -69,6 +72,29 @@ branch, current files, repository instructions, relevant documents, verification
 evidence, and referenced artifacts and decisions. Follow the existing Git
 preflight and readiness rules. If evidence is missing or stale, inspect the
 affected work or return to the unmet gate. Do not infer approval or completed
-work from the summary. Do not replay recorded commands or external writes
-merely because they appear in the file. Continue from the first unmet valid
-step, preserve unrelated edits, and refresh the summary from verified evidence.
+work from the summary. Check the actual work and any external receipts before
+retrying an interrupted action. Continue from the recorded next action once
+its prerequisites still hold. Preserve unrelated edits and completed evidence.
+Do not replay an external write from a recorded command alone.
+For an older summary, reconstruct only what the original evidence supports.
+Leave an unproven choice or decision pending.
+
+## Continuation after a revision
+
+Keep the selected review episode and its finding ledger after an authorized
+narrow correction. Record the revised target and run the affected consistency,
+acceptance, or regression check within the episode's remaining limits. If it
+passes, proceed to the declared next action. A residual finding blocks the
+affected gate when required and follows the review exit contract.
+
+For formatting-only changes, check semantic fidelity and retain unaffected
+review evidence. A changed revision requires its own exact-revision decision
+where required. Reusing review evidence does not transfer approval. A stale
+decision request alone says nothing about the validity of the review.
+
+For material invalidation of scope, evidence, obligations, or accepted risk,
+identify the affected phase, retain unaffected work, and return to the closest
+gate that can resolve the change. Present a new optional-review choice only
+when the prior selection no longer covers the changed target or the human
+explicitly chooses a new pass. If materiality cannot be established, resolve
+the affected evidence before treating the previous review as sufficient.

@@ -76,6 +76,8 @@ and before context compaction when the harness gives advance notice. Follow the
 shared contract for task identity, fields, privacy, safe writes, and recovery.
 Report the path so another session can resume. The coordinator saves read-only
 phase results outside those phases; brief and scout remain read-only.
+When presenting the run map, surface required human stops and the already
+declared next action for each. Update it when the evidence or authority changes.
 
 ## Advance the workflow
 
@@ -120,8 +122,9 @@ phase results outside those phases; brief and scout remain read-only.
    `/work-plan-review direction` only after the first choice. After a passing
    review, or after recording an explicit AI review skip, wait for the direction
    decision and record it with `/work-decide direction` before detailed
-   planning. Requested changes return to direction and the review choice; a
-   stale revision also returns to that choice.
+   planning. Requested changes return to the affected phase under the
+   task-context continuation rules. A stale decision requires revalidation of
+   the current revision before a fresh exact-revision request.
 5. Create the `/work-plan` document and expand proof when needed. Carry direction's
    material assurance constraints and ensure the consolidated test plan is visible
    before presentation, including a justified no-test-change disposition when
@@ -142,8 +145,10 @@ phase results outside those phases; brief and scout remain read-only.
    authorized implementation and focused checks. At the agreed review boundary,
    continue through `/work-verify` and `/work-review` in repository-required gate
    order. Apply only the authorized repair batch, run its focused recheck,
-   and report completion or remaining blockers. Return control for the next action;
-   do not start another repair batch from a review result alone.
+   and report completion or remaining blockers. Follow the already declared
+   next action when its prerequisites and authority are satisfied. Return
+   control when a human choice is pending or a residual finding blocks the gate.
+   Do not start another repair batch from a review result alone.
    Rerun only affected review obligations invalidated by fixes; do not start
    unrelated review cycles or change cadence without agreement.
 7. Generate the mandatory `/work-human-review implementation-approval`
@@ -171,8 +176,10 @@ Update this command whenever the `standard-work` delivery graph gains a gate.
 Generic continuation and status questions do not authorize review. Bind each
 review to its explicit choice or agreed boundary, target, repair authority, and
 exit. The default limit is one repair batch and one focused recheck. On completion
-or a residual blocker, report the result and return control to the human for the
-next action. Do not interpret a complaint about review as a new review request.
+or a residual blocker, report the result and return control to the human when a
+choice is pending. Guided work follows its recorded action when authorized and
+unblocked.
+Do not interpret a complaint about review as a new review request.
 Follow `/work-review`'s review exit contract before dispatching more workers.
 
 Collaboration is a required part of the flow after analysis and after research,
@@ -182,7 +189,8 @@ the human's draft as attributed input, and keep discussion open until the human
 continues. Do not require another `/work-*` invocation. A review selection or
 explicit skip may express continuation, but it never replaces a direction or
 plan approval. Do not repeat an unchanged checkpoint whose explicit continuation
-is already present in the conversation; material revisions reopen it.
+is already present in the conversation. Use the task-context continuation rules
+to identify which checkpoints a material revision affects.
 
 Before a document-bound checkpoint, complete readable-output's successful
 exact-revision registration and receipt checks. Deliver the stable discovery
@@ -205,27 +213,22 @@ later. Only the first choice authorizes reviewer or candidate-refutation
 workers. The skip is not approval and does not replace the later exact-revision
 direction or plan decision.
 
-For a live mdmaid.desk decision request, keep the current agent turn open and
-wait in the foreground as the phase contract requires. If the harness instead
-returns control at a conversational question, treat the next relevant user
-answer as the response and resume this workflow in the same conversation. Do
-not replace an unanswered required decision with elapsed time, a recommendation,
-or a status message. Do not infer approval from silence, document registration,
-opening a document, or a general request to start work. If an artifact or
-implementation changed while waiting, mark the old decision stale and present
-the current revision again.
-
-Apply the installed `readable-output` quiet-wait contract to every live
-mdmaid.desk decision without weakening its foreground-wait or approval rules.
+Apply the installed `readable-output` durable decision checkpoint to every
+mdmaid.desk decision. On resume, revalidate and look up the recorded request.
+Do not infer approval from silence, document registration, opening a document,
+elapsed time, or a general request to start work. If the artifact or
+implementation changed while pending, revalidate the current revision before
+requesting its decision. Conversation resumes discovery discussion or a review
+choice when the human replies to that checkpoint.
 
 On an answer, incorporate the human's words and update affected artifacts.
 Discussion, grill answers, and drafts remain at the collaboration checkpoint
 until explicit continuation; only then resume the next valid phase.
-Return every changed direction or plan to its explicit AI review choice; do not
-automatically rerun optional AI review. Rerun only mandatory implementation
-verification or the authorized focused recheck invalidated by a repair, within
-the same review episode. After delivery, resume only the human-selected next
-phase. A request for changes loops to the appropriate phase;
+Retain the review episode after an authorized narrow correction and check only
+the affected obligations. Use the task-context continuation rules for material
+changes. "Continue" follows the already declared next action. It cannot select
+review, answer a pending decision, or authorize publication. A request for
+changes returns to the appropriate phase;
 rejection stops the task unless the human explicitly requests reshaping, in
 which case return to analysis. Cancellation stops the task. Ask only for
 information or authority that cannot be derived from existing evidence. Do all

@@ -41,7 +41,8 @@
       "readable-output-skill",
       "readable-output-project-naming",
       "readable-output-space-routing",
-      "readable-output-document-wording"
+      "readable-output-document-wording",
+      "readable-output-task-context"
     ],
     "hooks": [],
     "settings": [

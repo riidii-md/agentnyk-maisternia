@@ -143,11 +143,12 @@ flowchart LR
     CHOICE -->|run AI review now| PLANREVIEW[PLAN REVIEW]
     CHOICE -->|skip AI review| PRESENT[PUBLISH FINAL PLAN]
     CHOICE -->|review later| PAUSE[PAUSE]
-    PLANREVIEW -->|pass| PRESENT
-    PLANREVIEW -->|changes| PLAN
-    PRESENT --> WAIT[FOREGROUND WAIT ON MDMAID.DESK]
+    PLANREVIEW -->|pass or focused recheck passes| PRESENT
+    PLANREVIEW -->|material invalidation| PLAN
+    PRESENT --> WAIT[DURABLE MDMAID.DESK CHECKPOINT]
     WAIT --> DECIDE{HUMAN DECISION + TEXT}
-    DECIDE -->|changes| PLAN
+    DECIDE -->|material changes requested| PLAN
+    DECIDE -->|revalidated revision| PRESENT
     DECIDE -->|approved| READY[READY]
     READY -->|new executor| HANDOFF[HANDOFF]
     READY -->|continuous session| RUN[RUN]
@@ -178,31 +179,27 @@ testable.
 
 After selected review passes, or after an explicit AI review skip, the exact
 final plan revision is validated and delivered through mdmaid.desk with an
-explicit `plan-decision` request. Passive documents
-still have no workflow actions. The installed `readable-output` skill is the canonical quiet-wait contract.
-The producer records the request ID and exact
-revision, keeps its current agent turn open on the foreground waiter, and
-receives both the human outcome and response text. The initial update must
+explicit `plan-decision` request. Passive documents still have no workflow
+actions. The installed `readable-output` skill defines the durable decision checkpoint.
+The producer records the request ID, exact revision and content hash in the
+task's continuation record, returns a pending receipt, and ends the turn.
+The receipt must
 include the review request ID, exact document revision, and the full absolute
 HTTP(S) mdmaid.desk document URL as a clickable Markdown link. It must never
 substitute a bare route, relative path, document ID, or bare URL. When the safe
 origin contract cannot derive that link, it reports that no safe clickable URL
 is currently available and includes the diagnostic retry command instead of
-fabricating a URL. A yielded execution-process ID must be
-resumed until completion with the longest safe blocking interval allowed by
-active harness policy; it is not a reason to finish the turn. The producer keeps one
-long-lived foreground waiter, never starts a replacement or nested waiter, and
-reports only for material state changes, a waiter failure or required
-intervention, an explicit user status request, or the final durable result.
-Do not narrate unchanged pending checks.
-`waiting_for_approval` is an intermediate status only. As soon as the waiter
-returns, the producer surfaces the decision and text and continues the mapped
-workflow without requiring another chat message. Presentation, opening, and
-reading do not imply approval. The human approves, requests changes, or rejects
-the exact content hash; only an approved revision can pass `READY`. Requested
-changes return to planning and the review choice, rejection stops or reshapes
-the work, and a stale request requires publication of the current revision and
-a new review choice. `HANDOFF` is required
+fabricating a URL. On explicit resume, the producer looks up the same request
+once. Only a separately authorized and verified event supervisor can resume
+automatically. The result and next action are recorded together after checking
+the identity and revision. The workflow preserves human response text and
+advances only from a valid result. Only an approved revision can pass `READY`.
+
+An authorized narrow repair retains the finding ledger and uses a focused
+check before requesting a decision on the repaired revision. A materially
+changed target reopens the affected gates. A stale receipt requires checking
+the current revision before requesting its decision. Rejection stops or
+reshapes work as directed. `HANDOFF` is required
 only when execution moves to a fresh agent, provider, worktree, or later
 session.
 
