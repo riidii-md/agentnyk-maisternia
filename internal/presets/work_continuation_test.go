@@ -55,10 +55,16 @@ func TestRenderedContinuationContract(t *testing.T) {
 			required: []string{
 				"early runnable vertical slice", "two consecutive checkpoints", "single worker",
 				"actual integration path", "redirect",
+				"local and delegated work", "current requirement", "already approved simpler direction",
+				"do not reset the gap", "exact missing prerequisite", "switch accounts",
 			},
+			forbidden: []string{"select the first unfinished unblocked task"},
 		},
 		"work-verify": {
-			required: []string{"one absolute artifact directory", "explicit `-o`", "schema mismatch"},
+			required: []string{
+				"one absolute artifact directory", "explicit `-o`", "schema mismatch",
+				"normal entry point", "inspectable result", "unchanged source, scope and environment",
+			},
 		},
 	}
 

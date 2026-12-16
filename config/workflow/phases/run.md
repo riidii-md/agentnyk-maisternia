@@ -1,7 +1,7 @@
 ---
 name: work-run
 description: Execute an approved implementation contract in small verified steps and report only genuinely completed outcomes.
-version: 0.5.0
+version: 0.6.0
 ---
 
 # /work-run - Execute the Approved Plan
@@ -54,15 +54,26 @@ checks. Commit authority remains separate.
 
 ## Execute Each Task
 
+For local and delegated work, identify the first usable result within the
+approved milestone. For implementation, establish an early runnable vertical
+slice through the normal entry point. Name the expected effect and how to
+inspect it. For non-code tasks, use the requested answer or artifact and its
+evidence. Keep the full acceptance criteria in force.
+
 For each pass:
 
-1. Read the approved plan or handoff plus the current session's progress and
-   select the first unfinished unblocked task.
+1. Check the approved plan or handoff and saved progress against the latest
+   user direction and observed result. Within approved dependencies, choose
+   the smallest step that advances that result or removes a demonstrated
+   obstacle. When asked to finish or follow an already approved simpler
+   direction, keep valid work and redirect the next action to the missing
+   step now. Defer optional expansion.
 2. Reconfirm the task against current code and repository rules.
 3. Follow the approved test disposition and repository-required order, including
    tests before implementation when required. Reuse evidence or make no test
    changes when the approved rationale supports it; do not create tests by default.
-4. Implement only that task and its approved focused test changes.
+4. Reuse existing capabilities. Introduce an abstraction only for a current
+   requirement you can name. Implement only that task and its approved tests.
 5. Run the task criteria and smallest relevant checks.
 6. Report result, files, checks, attempt count, and next action to the
    coordinating session.
@@ -81,31 +92,37 @@ change the approved plan. Revalidate saved state against the repository and refe
 before resuming in a new session. In guided work the coordinator owns writes;
 standalone execution uses the coordinator named by the approved plan.
 
-## Supervise delegated delivery
+## Check delivery during execution
 
-Before dispatching sustained implementation work, identify an early runnable
-vertical slice through the normal entry point. Record the command or interaction,
-expected observable result, and the smallest approved prerequisites. Use the
-first bounded worker assignment to establish that path or remove a named
-prerequisite. Preserve a single worker when selected.
+At step boundaries, on resume and before expanding scope, compare the actual
+integration path with the last observation in `progress.md`. Run or inspect
+the relevant part when safe and authorized. A prerequisite advances when
+evidence shows which failure it removes or which required uncertainty it
+resolves. Helper tests, worker activity and status updates alone do not
+reset the gap.
 
-Set the inspection deadline at dispatch. Inspect at handback, before expanding
-scope or dispatching again, and within the agreed time cap (default 30 minutes
-for a sustained assignment, or sooner if its budget expires). If the harness
-cannot bound or interrupt a sustained worker, use shorter supported assignments
-with handbacks. The coordinator runs or directly inspects the actual integration
-path and records the command, snapshot, observed result, remaining gap, and
-limits. Check claimed prerequisites against the path. Worker liveness, code
-volume, and helper tests alone are insufficient.
+For sustained delegation, give the first assignment that path or one such
+prerequisite. Preserve a single worker when selected. Set the inspection
+deadline at dispatch. Inspect at handback, before dispatching again, and
+within the agreed time cap (default 30 minutes, sooner if the budget expires).
+If the harness cannot bound or interrupt a sustained worker, use shorter
+assignments with handbacks. The coordinator directly checks the path and records the
+command or interaction, snapshot, observed result, remaining gap and limits.
 
-At the first unchanged acceptance gap, name the missing seam and constrain the
-next assignment to it. After two consecutive checkpoints with the same gap and
-no demonstrated prerequisite progress, or when a budget is exceeded, pause
-further expansion and redirect the existing worker or integrate what is safe.
+At the first unchanged acceptance gap, name the missing step and act on it
+locally or redirect the existing worker to it. After two consecutive
+checkpoints with the same gap and no demonstrated prerequisite progress,
+or when a budget is exceeded, pause further expansion. Change the approach
+within scope or integrate what is safe.
 Report the concrete observation and next bounded step. Continue when the
 observable path or a named prerequisite advances within budget and scope.
 Use the existing change gate only for material changes. Save this evidence and
 remaining limits in the coordinator's progress summary before resuming work.
+
+If capability, account access or authorization blocks the path, report the
+observed limitation and exact missing prerequisite immediately. State what
+would unblock the next action. Do not switch accounts, bypass safeguards or
+build speculative infrastructure. Continue independent authorized work.
 
 Prefer non-login shell execution for routine commands so startup scripts do not
 add unrelated output or latency.

@@ -1,7 +1,7 @@
 ---
 name: work-verify
 description: Discover and run repository-specific verification gates, preserve evidence, and report readiness accurately.
-version: 0.2.0
+version: 0.3.0
 ---
 
 # /work-verify - Run Repository-Specific Checks
@@ -59,9 +59,17 @@ Discover build, format, lint, typecheck, unit, integration, end-to-end,
 security, migration, and review gates from repository instructions, scripts,
 CI, and hooks.
 
-Run the smallest relevant checks first, then broaden with risk. Preserve full
-logs. Classify failures as regression, environment, flaky, pre-existing, or
-unknown.
+Run required gates and start with the smallest relevant checks. Reuse passing
+evidence for unchanged source, scope and environment where the gate permits.
+Repeat affected checks after changes, failures or uncertainty. Preserve full
+logs. Classify failures as regression, environment, flaky, pre-existing, or unknown.
+
+For implementation, demonstrate the approved behavior through the normal
+entry point. Record the command or interaction, source revision or snapshot,
+expected effect and actual inspectable result. If the path fails or cannot
+be exercised safely with current authority, report the gap and next action
+as incomplete even when internal checks pass. For non-code work, check the
+requested deliverable against its acceptance criteria and supporting evidence.
 
 Check affected documents against the accepted behavior and current implementation.
 Reconcile the plan's document updates or no-document-change rationale. Verify
