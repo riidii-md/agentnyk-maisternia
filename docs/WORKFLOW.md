@@ -429,7 +429,14 @@ Harness selection is invocation metadata, not a second command namespace:
 /work-run-simplify @here -- choose the simplest concrete implementation
 ```
 
-`/work-run` follows the approved implementation contract directly.
+`/work-run` selects the smallest approved step toward a usable result or a
+demonstrated prerequisite. Local and delegated work both check the actual
+path on resume and at step boundaries. An unchanged gap redirects the next
+action. A required investigation can continue while it resolves a specific
+uncertainty. `/work-verify` checks the result through its normal entry point
+and reuses applicable evidence where the required gates allow it.
+See the [delivery replay](DELIVERY-REPLAY.md) for examples and rollout.
+
 `/work-run-simplify` is an opt-in thin alias that preserves the same execution
 and verification gates while applying the simplicity ladder before each task.
 This allows the two execution behaviors to be selected and compared without
