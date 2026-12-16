@@ -1,0 +1,832 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maisternia.invalid/provider-eligibility.schema.json",
+  "title": "Shared provider eligibility policy and owner facts",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "max_fact_age_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3600
+    },
+    "default_decision": {
+      "const": "unresolved"
+    },
+    "fact_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unmodified_runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "const": true
+            },
+            "provenances": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "observed",
+                  "declared"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "value",
+            "provenances"
+          ]
+        },
+        "provider_owned_auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "const": true
+            },
+            "provenances": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "observed",
+                  "declared"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "value",
+            "provenances"
+          ]
+        },
+        "authorized_account": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "const": true
+            },
+            "provenances": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "observed",
+                  "declared"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "value",
+            "provenances"
+          ]
+        },
+        "credential_isolation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "const": true
+            },
+            "provenances": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "observed",
+                  "declared"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "value",
+            "provenances"
+          ]
+        },
+        "entitlement_isolation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "const": true
+            },
+            "provenances": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "observed",
+                  "declared"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "value",
+            "provenances"
+          ]
+        },
+        "model_access": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "const": true
+            },
+            "provenances": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "observed",
+                  "declared"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "value",
+            "provenances"
+          ]
+        },
+        "commercial_terms": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "const": true
+            },
+            "provenances": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "observed",
+                  "declared"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "value",
+            "provenances"
+          ]
+        },
+        "trusted_execution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "const": true
+            },
+            "provenances": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "observed",
+                  "declared"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "value",
+            "provenances"
+          ]
+        }
+      },
+      "required": [
+        "unmodified_runtime",
+        "provider_owned_auth",
+        "authorized_account",
+        "credential_isolation",
+        "entitlement_isolation",
+        "model_access"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 512
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "reviewed_at"
+        ]
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "provider": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "product": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "interfaces": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "cli_interactive",
+                "cli_headless",
+                "acp",
+                "app_server",
+                "agent_sdk",
+                "native_subagent",
+                "provider_api",
+                "credential_proxy"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true
+          },
+          "auth_methods": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "provider_login",
+                "api_key",
+                "enterprise_token",
+                "cloud_provider",
+                "replayed_credentials",
+                "unknown"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "native_session",
+                "native_child",
+                "external_review",
+                "factory_worker",
+                "direct_ci",
+                "editor_frontend",
+                "hosted_service",
+                "raw_inference_backend"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true
+          },
+          "deployments": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "personal_local",
+                "product_local",
+                "hosted"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true
+          },
+          "decision": {
+            "enum": [
+              "eligible",
+              "restricted",
+              "unresolved"
+            ]
+          },
+          "required_facts": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "unmodified_runtime",
+                "provider_owned_auth",
+                "authorized_account",
+                "credential_isolation",
+                "entitlement_isolation",
+                "model_access",
+                "commercial_terms",
+                "trusted_execution"
+              ]
+            },
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "when": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "unmodified_runtime": {
+                "type": "boolean"
+              },
+              "provider_owned_auth": {
+                "type": "boolean"
+              },
+              "authorized_account": {
+                "type": "boolean"
+              },
+              "credential_isolation": {
+                "type": "boolean"
+              },
+              "entitlement_isolation": {
+                "type": "boolean"
+              },
+              "model_access": {
+                "type": "boolean"
+              },
+              "commercial_terms": {
+                "type": "boolean"
+              },
+              "trusted_execution": {
+                "type": "boolean"
+              }
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "reason_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "product",
+          "interfaces",
+          "auth_methods",
+          "uses",
+          "deployments",
+          "decision",
+          "required_facts",
+          "when",
+          "evidence",
+          "reason_code"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "revision",
+    "reviewed_at",
+    "valid_until",
+    "max_fact_age_seconds",
+    "default_decision",
+    "fact_requirements",
+    "evidence",
+    "rules"
+  ],
+  "$defs": {
+    "policy_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "revision", "digest"],
+      "properties": {
+        "id": {"const": "provider-eligibility-v1"},
+        "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "selection", "selection_digest", "policy", "owner_scope", "source_ref", "source_digest", "evaluated_at", "valid_until", "decision", "matched_rule", "reason_codes", "satisfied_facts", "missing_facts", "evidence"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "selection": {"$ref": "#/$defs/selection"},
+        "selection_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "policy": {"$ref": "#/$defs/policy_ref"},
+        "owner_scope": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+        "source_ref": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+        "source_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "evaluated_at": {"type": "string", "format": "date-time"},
+        "valid_until": {"type": "string", "format": "date-time"},
+        "decision": {"enum": ["eligible", "restricted", "unresolved"]},
+        "matched_rule": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+        "reason_codes": {"type": "array", "maxItems": 16, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"}},
+        "satisfied_facts": {"type": "array", "maxItems": 8, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"}},
+        "missing_facts": {"type": "array", "maxItems": 8, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"}},
+        "evidence": {"type": "array", "maxItems": 8, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"}}
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "product": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "interface": {
+          "enum": [
+            "cli_interactive",
+            "cli_headless",
+            "acp",
+            "app_server",
+            "agent_sdk",
+            "native_subagent",
+            "provider_api",
+            "credential_proxy"
+          ]
+        },
+        "native_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.+_-]*$"
+        },
+        "auth_method": {
+          "enum": [
+            "provider_login",
+            "api_key",
+            "enterprise_token",
+            "cloud_provider",
+            "replayed_credentials",
+            "unknown"
+          ]
+        },
+        "account_scope": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "use": {
+          "enum": [
+            "native_session",
+            "native_child",
+            "external_review",
+            "factory_worker",
+            "direct_ci",
+            "editor_frontend",
+            "hosted_service",
+            "raw_inference_backend"
+          ]
+        },
+        "deployment": {
+          "enum": [
+            "personal_local",
+            "product_local",
+            "hosted"
+          ]
+        },
+        "route_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "profile_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"
+        }
+      },
+      "required": [
+        "provider",
+        "product",
+        "interface",
+        "native_version",
+        "auth_method",
+        "account_scope",
+        "use",
+        "deployment",
+        "route_digest",
+        "profile_digest",
+        "model"
+      ]
+    },
+    "fact_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "selection": {
+          "$ref": "#/$defs/selection"
+        },
+        "owner_scope": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "source_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "unmodified_runtime": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "provenance": {
+                  "enum": [
+                    "observed",
+                    "declared",
+                    "unknown"
+                  ]
+                },
+                "source_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                }
+              },
+              "required": [
+                "value",
+                "provenance",
+                "source_ref"
+              ]
+            },
+            "provider_owned_auth": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "provenance": {
+                  "enum": [
+                    "observed",
+                    "declared",
+                    "unknown"
+                  ]
+                },
+                "source_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                }
+              },
+              "required": [
+                "value",
+                "provenance",
+                "source_ref"
+              ]
+            },
+            "authorized_account": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "provenance": {
+                  "enum": [
+                    "observed",
+                    "declared",
+                    "unknown"
+                  ]
+                },
+                "source_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                }
+              },
+              "required": [
+                "value",
+                "provenance",
+                "source_ref"
+              ]
+            },
+            "credential_isolation": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "provenance": {
+                  "enum": [
+                    "observed",
+                    "declared",
+                    "unknown"
+                  ]
+                },
+                "source_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                }
+              },
+              "required": [
+                "value",
+                "provenance",
+                "source_ref"
+              ]
+            },
+            "entitlement_isolation": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "provenance": {
+                  "enum": [
+                    "observed",
+                    "declared",
+                    "unknown"
+                  ]
+                },
+                "source_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                }
+              },
+              "required": [
+                "value",
+                "provenance",
+                "source_ref"
+              ]
+            },
+            "model_access": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "provenance": {
+                  "enum": [
+                    "observed",
+                    "declared",
+                    "unknown"
+                  ]
+                },
+                "source_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                }
+              },
+              "required": [
+                "value",
+                "provenance",
+                "source_ref"
+              ]
+            },
+            "commercial_terms": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "provenance": {
+                  "enum": [
+                    "observed",
+                    "declared",
+                    "unknown"
+                  ]
+                },
+                "source_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                }
+              },
+              "required": [
+                "value",
+                "provenance",
+                "source_ref"
+              ]
+            },
+            "trusted_execution": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "boolean"
+                },
+                "provenance": {
+                  "enum": [
+                    "observed",
+                    "declared",
+                    "unknown"
+                  ]
+                },
+                "source_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                }
+              },
+              "required": [
+                "value",
+                "provenance",
+                "source_ref"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "selection",
+        "owner_scope",
+        "source_ref",
+        "observed_at",
+        "valid_until",
+        "facts"
+      ]
+    }
+  }
+}

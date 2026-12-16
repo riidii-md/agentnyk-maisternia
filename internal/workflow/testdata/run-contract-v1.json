@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "kind": "run-contract-v1",
+  "home_id": "synthetic-home",
+  "task_id": "synthetic-task",
+  "root_run_id": "synthetic-root",
+  "owner_context": "synthetic-owner",
+  "intent": "report_only",
+  "user_intent": "Produce a synthetic report",
+  "constraints": ["No publication"],
+  "completion_criteria": ["Evidence recorded"],
+  "identity_assurance": "local_interactive_owner",
+  "max_uses": 1,
+  "expires_at": "2030-01-01T00:00:00Z",
+  "initial_graph_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "control_policy_digest": "69dfa45c6abbfd3c27c54b9ad177c60d26c2a5a2df6912463b122a7906917f04",
+  "acceptance_policy_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "resource_digests": [
+    "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  ],
+  "requested_targets": [],
+  "grants": {
+    "actions": [
+      "artifact_write"
+    ],
+    "repair_classes": [],
+    "publication_classes": [],
+    "integration_profiles": [],
+    "execution_profiles": [],
+    "model_routes": []
+  },
+  "limits": {
+    "max_activations": 100,
+    "max_graph_revisions": 8,
+    "max_attempts_per_occurrence": 2,
+    "max_loop_iterations": 2,
+    "max_concurrency": 2
+  },
+  "budget": {
+    "assurance": "strict_provider_enforced",
+    "max_model_micro_usd": 0,
+    "max_invocation_micro_usd": 0,
+    "max_concurrent_model_calls": 1,
+    "max_turns": 10,
+    "max_invocation_seconds": 600,
+    "estimated_overshoot_acknowledged": false
+  },
+  "control_policy": {
+    "human_involvement": "autonomous",
+    "graph_adoption": "delegated",
+    "human_checkpoints": [],
+    "delivery": {
+      "repair-cycle": "none"
+    },
+    "adaptation_triggers": [
+      "failed_predicate",
+      "semantic_input_changed"
+    ],
+    "adaptation_scope": "affected_closure",
+    "repeat_rules": [
+      {
+        "id": "repair-failed-checks",
+        "trigger": "failed_predicate",
+        "scope": "affected_closure",
+        "max_iterations": 2
+      }
+    ],
+    "review_cadence": {
+      "repair_batches": 1,
+      "recheck": "focused"
+    },
+    "no_progress": "blocked_no_progress",
+    "exhaustion": "blocked"
+  }
+}

@@ -1,0 +1,256 @@
+package app
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestCompositionCatalogCommandIsReadOnly(t *testing.T) {
+	t.Parallel()
+	for _, args := range [][]string{{"workflow", "catalog"}, {"workflow", "catalog", "--repo", appRepositoryRoot(t)}} {
+		var out, errs bytes.Buffer
+		if code := Run(args, &out, &errs); code != 0 {
+			t.Fatalf("exit=%d err=%s", code, errs.String())
+		}
+		var doc struct {
+			SchemaVersion int               `json:"schema_version"`
+			Resources     []json.RawMessage `json:"resources"`
+		}
+		if err := json.Unmarshal(out.Bytes(), &doc); err != nil || doc.SchemaVersion != 1 || len(doc.Resources) == 0 {
+			t.Fatalf("invalid catalog: %v", err)
+		}
+	}
+	var out, errs bytes.Buffer
+	if code := Run([]string{"workflow", "catalog", "unexpected"}, &out, &errs); code != 2 {
+		t.Fatalf("unexpected argument accepted: %d", code)
+	}
+}
+
+func TestProviderEligibilityPolicyCommandsExposeDefinitionWithoutGrant(t *testing.T) {
+	root := appRepositoryRoot(t)
+	for _, args := range [][]string{
+		{"workflow", "provider-eligibility-policy", "--repo", root},
+		{"workflow", "provider-eligibility-policy"},
+	} {
+		var out, errs bytes.Buffer
+		if code := Run(args, &out, &errs); code != 0 {
+			t.Fatalf("policy read exit=%d: %s", code, errs.String())
+		}
+		var value struct {
+			Digest string `json:"digest"`
+			Policy struct {
+				ID              string `json:"id"`
+				DefaultDecision string `json:"default_decision"`
+			} `json:"policy"`
+		}
+		if err := json.Unmarshal(out.Bytes(), &value); err != nil || len(value.Digest) != 64 || value.Policy.ID != "provider-eligibility-v1" || value.Policy.DefaultDecision != "unresolved" {
+			t.Fatal("missing bounded source policy definition", err)
+		}
+	}
+	var out, errs bytes.Buffer
+	path := filepath.Join(root, "config/policy/provider-eligibility.json")
+	if code := Run([]string{"workflow", "validate-provider-eligibility-policy", "--repo", root, path}, &out, &errs); code != 0 || !strings.Contains(out.String(), "no execution authority") {
+		t.Fatalf("validation exit=%d out=%s err=%s", code, out.String(), errs.String())
+	}
+	out.Reset()
+	errs.Reset()
+	if code := Run([]string{"doctor", "--repo", root, "--home", t.TempDir()}, &out, &errs); code != 0 || !strings.Contains(out.String(), "provider eligibility policy valid") {
+		t.Fatalf("doctor exit=%d out=%s err=%s", code, out.String(), errs.String())
+	}
+}
+
+func TestFactoryPolicyReadAndValidationHaveNoExecutionAuthority(t *testing.T) {
+	root := appRepositoryRoot(t)
+	fixture := filepath.Join(root, "config/workflow/factory-policy.json")
+	for _, args := range [][]string{{"workflow", "factory-policy", "--repo", root}, {"workflow", "factory-policy"}} {
+		var out, errs bytes.Buffer
+		if code := Run(args, &out, &errs); code != 0 {
+			t.Fatalf("exit=%d err=%s", code, errs.String())
+		}
+		var value struct {
+			Digest string `json:"digest"`
+			Policy struct {
+				ID string `json:"id"`
+			} `json:"policy"`
+		}
+		if err := json.Unmarshal(out.Bytes(), &value); err != nil || len(value.Digest) != 64 || value.Policy.ID != "factory-v1" {
+			t.Fatal("missing managed policy reference", err)
+		}
+	}
+	var out, errs bytes.Buffer
+	if code := Run([]string{"workflow", "validate-factory-policy", "--repo", root, fixture}, &out, &errs); code != 0 || !strings.Contains(out.String(), "no execution authority") {
+		t.Fatalf("exit=%d out=%s err=%s", code, out.String(), errs.String())
+	}
+	out.Reset()
+	errs.Reset()
+	if code := Run([]string{"doctor", "--repo", root, "--home", t.TempDir()}, &out, &errs); code != 0 || !strings.Contains(out.String(), "factory policy valid") {
+		t.Fatalf("exit=%d out=%s err=%s", code, out.String(), errs.String())
+	}
+}
+
+func TestValidateCompositionCommand(t *testing.T) {
+	t.Parallel()
+	root := appRepositoryRoot(t)
+	fixture := filepath.Join(root, "internal/workflow/testdata/composition-v1.json")
+	for _, tc := range []struct {
+		name string
+		args []string
+		code int
+		want string
+	}{
+		{"valid", []string{"validate-composition", "--repo", root, fixture}, 0, "proposal valid"},
+		{"embedded catalog", []string{"validate-composition", fixture}, 0, "proposal valid"},
+		{"missing document", []string{"validate-composition", "--repo", root}, 2, "exactly one"},
+		{"extra document", []string{"validate-composition", "--repo", root, fixture, fixture}, 2, "exactly one"},
+		{"missing file", []string{"validate-composition", "--repo", root, filepath.Join(t.TempDir(), "absent.json")}, 1, "read composition"},
+		{"unsupported mutation", []string{"run", fixture}, 2, "Usage"},
+		{"help", []string{"--help"}, 0, "grants no execution authority"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var out, errs bytes.Buffer
+			code := Run(append([]string{"workflow"}, tc.args...), &out, &errs)
+			if code != tc.code || !strings.Contains(out.String()+errs.String(), tc.want) {
+				t.Fatalf("exit=%d out=%s err=%s", code, out.String(), errs.String())
+			}
+		})
+	}
+	invalid := filepath.Join(t.TempDir(), "invalid.json")
+	if err := os.WriteFile(invalid, []byte(`{"approved":true}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	var out, errs bytes.Buffer
+	if code := Run([]string{"workflow", "validate-composition", "--repo", root, invalid}, &out, &errs); code != 1 || strings.Contains(errs.String(), "approved") {
+		t.Fatalf("exit=%d err=%s", code, errs.String())
+	}
+}
+
+func TestPreviewFactoryShowsExactDAGBeforeApproval(t *testing.T) {
+	t.Parallel()
+	var out, errs bytes.Buffer
+	call := func(args ...string) int {
+		out.Reset()
+		errs.Reset()
+		return Run(append([]string{"workflow"}, args...), &out, &errs)
+	}
+	if call("factory-policy") != 0 {
+		t.Fatal(errs.String())
+	}
+	var policy struct{ Digest string }
+	if err := json.Unmarshal(out.Bytes(), &policy); err != nil || len(policy.Digest) != 64 {
+		t.Fatal("missing managed policy digest", err)
+	}
+	fixture := filepath.Join(appRepositoryRoot(t), "internal/workflow/testdata/factory-v1.json")
+	if call("preview-factory", fixture) != 1 || !strings.Contains(errs.String(), "policy digest") || out.Len() != 0 {
+		t.Fatalf("stale policy must block preview: %s %s", out.String(), errs.String())
+	}
+	raw, err := os.ReadFile(fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	doc["factory"].(map[string]any)["policy_ref"].(map[string]any)["digest"] = policy.Digest
+	c := doc["composition"].(map[string]any)
+	graph := c["graph"].(map[string]any)
+	body := graph["body"].(map[string]any)
+	control := c["control_policy"].(map[string]any)
+	path := filepath.Join(t.TempDir(), "proposal.json")
+	preview := func(stop string) {
+		t.Helper()
+		data, _ := json.Marshal(doc)
+		if err := os.WriteFile(path, data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		if call("preview-factory", path) != 0 {
+			t.Fatal(errs.String())
+		}
+		canonical, _ := json.Marshal(graph)
+		for _, want := range []string{"Approval required", "repair-cycle", "Repair failed checks", "repair -> verify", "Verify candidate", "workspace_write", "checks_pass", "Publication: none", stop, fmt.Sprintf("%x", sha256.Sum256(canonical))} {
+			if !strings.Contains(out.String(), want) {
+				t.Fatalf("missing %q in %s", want, out.String())
+			}
+		}
+	}
+	preview("Stops: none")
+	control["human_checkpoints"] = []string{"inspect-result"}
+	policyBytes, _ := json.Marshal(control)
+	graph["control_policy_digest"] = fmt.Sprintf("%x", sha256.Sum256(policyBytes))
+	body["nodes"] = append(body["nodes"].([]any), map[string]any{"id": "inspect-result", "kind": "checkpoint", "checkpoint": "inspect-result", "depends_on": []string{"repair-cycle"}})
+	body["completion_targets"] = []string{"inspect-result"}
+	preview("repair-cycle -> inspect-result")
+	// A coordinator may append a newly selected stop after its dependent.
+	// Show dependencies first without rewriting the user's graph or its digest.
+	nodes := body["nodes"].([]any)
+	body["nodes"] = []any{nodes[1], nodes[0]}
+	preview("repair-cycle -> inspect-result")
+	if strings.Index(out.String(), "stop for approval") < strings.Index(out.String(), "Verify candidate") {
+		t.Fatal("stop shown before its prerequisite", out.String())
+	}
+}
+
+func TestValidateFactoryCommandDoesNotExecute(t *testing.T) {
+	t.Parallel()
+	root := appRepositoryRoot(t)
+	fixture := filepath.Join(root, "internal/workflow/testdata/factory-v1.json")
+	for _, tc := range []struct {
+		args []string
+		code int
+		want string
+	}{
+		{[]string{"validate-factory", "--repo", root, fixture}, 0, "no execution authority"},
+		{[]string{"validate-factory", fixture}, 0, "no execution authority"},
+		{[]string{"validate-factory"}, 2, "exactly one"},
+		{[]string{"run-factory", fixture}, 2, "Usage"},
+	} {
+		var out, errs bytes.Buffer
+		code := Run(append([]string{"workflow"}, tc.args...), &out, &errs)
+		if code != tc.code || !strings.Contains(out.String()+errs.String(), tc.want) {
+			t.Fatalf("exit=%d out=%s err=%s", code, out.String(), errs.String())
+		}
+		if code == 0 && tc.args[0] == "validate-factory" && !strings.Contains(out.String(), "factory binding digest:") {
+			t.Fatal("validated factory choices did not expose their exact contract pin")
+		}
+	}
+}
+
+func TestDoctorChecksCompositionSchemaOffline(t *testing.T) {
+	t.Parallel()
+	schema, err := os.ReadFile(filepath.Join(appRepositoryRoot(t), "config/schema/composed-workflow.schema.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name   string
+		schema []byte
+		code   int
+		want   string
+	}{
+		{"compatible", schema, 0, "composition schema validator compatible"},
+		{"external reference", []byte(`{"$schema":"https://json-schema.org/draft/2020-12/schema","$ref":"https://untrusted.invalid/schema"}`), 1, "compile composition schema"},
+		{"invalid schema", []byte(`{"type":42}`), 1, "compile composition schema"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repo, home := createCLIRepository(t, "codex", ".codex/synthetic.md")
+			path := filepath.Join(repo, "config/schema/composed-workflow.schema.json")
+			if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, tc.schema, 0600); err != nil {
+				t.Fatal(err)
+			}
+			var out, errs bytes.Buffer
+			code := Run([]string{"doctor", "--repo", repo, "--home", home}, &out, &errs)
+			if code != tc.code || !strings.Contains(out.String()+errs.String(), tc.want) {
+				t.Fatalf("exit=%d out=%s err=%s", code, out.String(), errs.String())
+			}
+		})
+	}
+}

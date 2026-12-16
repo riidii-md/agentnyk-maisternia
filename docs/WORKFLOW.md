@@ -16,6 +16,29 @@ Runtime dispatch and live observation are out of scope. Claude Code, Codex CLI,
 Hermes, Antigravity, Kaji, and future harnesses own their own execution loops,
 sessions, approvals, histories, and runtime state.
 
+Read-only [composed-workflow proposal validation](COMPOSED-WORKFLOW.md) is
+implemented separately from Preset schema v1. It supports bounded conditional,
+parallel, nested and repeated graph definitions plus selected human/delivery
+control. Maisternia installs these contracts; Tatami must independently accept
+and adopt them before execution. This does not add a Maisternia runtime.
+
+In the coordinator-led direction, the AI uses installed phase skills to select
+and advance the workflow. Tatami supplies bounded effect, authority, evidence,
+session, budget and recovery operations. The first execution milestone is a
+read-only plain/tmux job; it does not establish a qualified coding factory.
+The [coordinator/runtime boundary](COMPOSED-WORKFLOW.md#coordinator-and-runtime-boundary)
+separates coordinator-checked topology from actual machine guarantees. Full
+graph proposal validation remains available without requiring a Go scheduler
+to choose every transition.
+
+For an explicitly requested ordinary native session, the
+[implementation phase](../config/workflow/phases/run.md#user-directed-ordinary-tatami-child)
+describes how a coordinator binds a named child to the same task, reports its
+inspection target, recovers an uncertain dispatch and independently checks
+the resulting patch. This requires a compatible Tatami with detached tmux
+dispatch. It carries no managed isolation or spending guarantee. Keep prototype
+verification on disposable Homes because opening a store can migrate its schema.
+
 ## Purpose
 
 `maisternia` should let a user manage many providers and harnesses without having

@@ -129,6 +129,12 @@ For external targets or selected model/reasoning lanes, read
 owns authority, disclosure, sanitized staging, provider commands, strategies,
 failures, and receipts.
 
+Technical headless support does not establish account/use eligibility. External
+managed automation requires the installed `provider-eligibility-v1` policy and
+Tatami's exact, current owner-source receipt, as defined in that reference.
+Ordinary local work and native provider subagents keep their native controls;
+they do not mint a standalone factory receipt.
+
 Domain skills may schedule native same-harness subagents locally. Any
 cross-provider worker selection must use this routing contract rather than
 defining another provider picker.

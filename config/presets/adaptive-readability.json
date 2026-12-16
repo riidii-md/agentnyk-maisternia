@@ -40,7 +40,7 @@
       "readable-output-document-wording"
     ],
     "hooks": [],
-    "settings": ["reader-profile-schema", "work-routing-profile-schema"]
+    "settings": ["provider-eligibility-policy", "provider-eligibility-schema", "reader-profile-schema", "work-routing-profile-schema"]
   },
   "targets": ["codex", "claude", "antigravity", "hermes"]
 }

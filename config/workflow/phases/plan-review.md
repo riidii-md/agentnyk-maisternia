@@ -1,10 +1,20 @@
 ---
 name: work-plan-review
 description: Adversarially review a full plan or targeted plan delta against the actual repository, verify every candidate finding, and apply confirmed corrections to the plan artifact.
-version: 0.7.0
+version: 0.8.0
 ---
 
 # /work-plan-review - Review A Plan Before Implementation
+
+## Adopted Graph Control
+
+When invoked in a verified Tatami composed run, read the installed
+`composition-control` contract first. Consume its adopted graph, current/next
+node and accepted checkpoint/delivery/repeat policy. Those controls govern this
+invocation instead of the standalone choreography below. Return phase results
+to the coordinator; do not reopen optional review menus or desk checkpoints.
+Missing source/authority/capability blocks affected execution. Ordinary tool
+guards and mandatory repository requirements remain in force.
 
 When this invocation authors or revises document prose, read the installed
 `readable-output` skill's `references/document-wording.md` and apply it before finalization.

@@ -1,10 +1,20 @@
 ---
 name: work
 description: Conduct provider-neutral work through the smallest useful discovery, decision, execution, verification, and review phases.
-version: 0.5.0
+version: 0.7.0
 ---
 
 # /work - Provider-Neutral Work Conductor
+
+## Adopted Graph Control
+
+When invoked in a verified Tatami composed run, read the installed
+`composition-control` contract first. Consume its adopted graph, current/next
+node and accepted checkpoint/delivery/repeat policy. Those controls govern this
+invocation instead of the standalone choreography below. Return phase results
+to the coordinator; do not reopen optional review menus or desk checkpoints.
+Missing source/authority/capability blocks affected execution. Ordinary tool
+guards and mandatory repository requirements remain in force.
 
 When this invocation authors or revises document prose, read the installed
 `readable-output` skill's `references/document-wording.md` and apply it before finalization.
@@ -20,7 +30,56 @@ Input:
 
 `$ARGUMENTS`
 
-## Behavior
+## Assess and propose the workflow
+
+For new described work, assess the desired outcome, constraints, evidence,
+uncertainties, dependencies/capabilities, completion criteria and requested human
+involvement. Infer routine details from available context; ask only for material
+missing choices. Select existing phases, skills and pinned subflows instead of
+assuming every task needs the same sequence. Explain selected/omitted stages.
+
+Try the verified Tatami handoff or selected owner connection first. Resume the
+matching task; register new work through normal Tatami task registration. Ask
+for task selection when identity is ambiguous. Keep the coordinator and actual
+named worker sessions under that same task with parent/child lineage. A title,
+branch or directory alone does not prove ownership. Missing capability permits
+assessment/proposal only, with explicit setup guidance and no claimed adoption.
+
+Show the proposed graph and its control policy before execution. Include human
+checkpoints and document delivery, conditional paths, parallel joins, nested
+subflows, useful repeat paths, termination/budgets and the named next action.
+Use a short inline graph for small work; no extra document is required just to
+show a graph. Supervised adoption uses the selected exact human decision;
+autonomous adoption uses an already accepted finite delegated envelope. Read
+`composition-control` before composing/adapting a verified run. Do not invent an
+in-run human stop for an autonomous policy or treat proposal validation as a
+registered/adopted run. Tatami owns effect enforcement and recovery. The AI
+coordinator owns workflow composition and continuation; a Go scheduler does not
+choose which skills to invoke.
+
+## Execute the selected workflow
+
+Apply `composition-control`'s coordinator-led procedure for each action. Read the
+saved continuation and verified prerequisites, choose a useful ready phase, and
+invoke its skill or request its named same-task worker through supported owner
+operations. Keep branch decisions, selected parallel members and join results
+explicit. Save the evidence and next named action before advancing or yielding.
+Use the existing task summary and owner records; do not create another runtime
+task store or a fixed phase queue.
+
+Adapt only the remaining work when findings change. Retain valid original
+evidence and the current authority/allowance; changed topology grants no new
+effects or budget. Repeat an affected check only with its saved failure/change,
+corrective action and convergence condition. Stop unchanged failure as
+`blocked_no_progress`. Follow the selected human or autonomous run contract;
+completed review does not select another review or restart planning.
+
+Report which guarantees are coordinator-checked and which the actual owner
+enforces. Missing effect authority, required machine topology enforcement,
+eligibility or spend assurance blocks affected execution. A read-only native
+job primitive cannot establish a qualified factory or metered agent route.
+
+## Standalone compatibility behavior
 
 1. Discover the active task from explicit arguments, the current conversation,
    ticket, branch, worktree, repository, PR, or user-supplied artifact.

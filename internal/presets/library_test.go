@@ -21,8 +21,8 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadLibrary() error = %v", err)
 	}
-	if len(library.Presets) != 24 {
-		t.Fatalf("preset count = %d, want 24", len(library.Presets))
+	if len(library.Presets) != 25 {
+		t.Fatalf("preset count = %d, want 25", len(library.Presets))
 	}
 	var spaceRoutingOwners []string
 	for _, preset := range library.Presets {
@@ -31,7 +31,7 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 		}
 	}
 	slices.Sort(spaceRoutingOwners)
-	wantSpaceRoutingOwners := []string{"adaptive-readability", "harness-improvement", "harness-profile", "herdr-worktrees", "idea-shaping", "machine-cleanup", "multi-lens-review", "parallel-work", "scored-experiment", "session-audit", "standard-work", "workflow-routing"}
+	wantSpaceRoutingOwners := []string{"adaptive-readability", "factories", "harness-improvement", "harness-profile", "herdr-worktrees", "idea-shaping", "machine-cleanup", "multi-lens-review", "parallel-work", "scored-experiment", "session-audit", "standard-work", "workflow-routing"}
 	if !slices.Equal(spaceRoutingOwners, wantSpaceRoutingOwners) {
 		t.Errorf("Space-routing preset owners = %v, want exactly %v", spaceRoutingOwners, wantSpaceRoutingOwners)
 	}
@@ -349,6 +349,7 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 		t.Fatalf("parallel-work skills = %v", got)
 	}
 	if got := parallel.Contents.Settings; !slices.Equal(got, []string{
+		"provider-eligibility-policy", "provider-eligibility-schema",
 		"parallel-work-policy", "parallel-plan-schema", "work-routing-profile-schema",
 	}) {
 		t.Fatalf("parallel-work settings = %v", got)
@@ -399,6 +400,7 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 		t.Fatalf("multi-lens-review skills = %v", got)
 	}
 	if got := multiReview.Contents.Settings; !slices.Equal(got, []string{
+		"provider-eligibility-policy", "provider-eligibility-schema",
 		"review-policy", "review-report-schema", "work-routing-profile-schema",
 	}) {
 		t.Fatalf("multi-lens-review settings = %v", got)
@@ -434,6 +436,7 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 		t.Fatalf("adaptive-readability skills = %v", got)
 	}
 	if got := adaptiveReadability.Contents.Settings; !slices.Equal(got, []string{
+		"provider-eligibility-policy", "provider-eligibility-schema",
 		"reader-profile-schema", "work-routing-profile-schema",
 	}) {
 		t.Fatalf("adaptive-readability settings = %v", got)
@@ -450,11 +453,11 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 	}) {
 		t.Fatalf("harness-profile commands = %v", got)
 	}
-	if got := profile.Contents.Settings; len(got) != 4 ||
-		got[0] != "retrospective-policy" ||
-		got[1] != "retrospective-record-schema" ||
-		got[2] != "retrospective-source-schema" ||
-		got[3] != "work-routing-profile-schema" {
+	if got := profile.Contents.Settings; !slices.Equal(got, []string{
+		"provider-eligibility-policy", "provider-eligibility-schema",
+		"retrospective-policy", "retrospective-record-schema",
+		"retrospective-source-schema", "work-routing-profile-schema",
+	}) {
 		t.Fatalf("harness-profile settings = %v", got)
 	}
 	if got := profile.Contents.Skills; !slices.Equal(got, []string{
@@ -598,9 +601,9 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SelectManifest(scored-experiment) error = %v", err)
 	}
-	if len(experimentManifest.Resources) != 9 {
+	if len(experimentManifest.Resources) != 11 {
 		t.Fatalf(
-			"scored-experiment resource count = %d, want 9",
+			"scored-experiment resource count = %d, want 11",
 			len(experimentManifest.Resources),
 		)
 	}
@@ -614,9 +617,9 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SelectManifest(parallel-work) error = %v", err)
 	}
-	if len(parallelManifest.Resources) != 14 {
+	if len(parallelManifest.Resources) != 16 {
 		t.Fatalf(
-			"parallel-work resource count = %d, want 14",
+			"parallel-work resource count = %d, want 16",
 			len(parallelManifest.Resources),
 		)
 	}
@@ -630,9 +633,9 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SelectManifest(multi-lens-review) error = %v", err)
 	}
-	if len(multiReviewManifest.Resources) != 16 {
+	if len(multiReviewManifest.Resources) != 18 {
 		t.Fatalf(
-			"multi-lens-review resource count = %d, want 16",
+			"multi-lens-review resource count = %d, want 18",
 			len(multiReviewManifest.Resources),
 		)
 	}
@@ -646,9 +649,9 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SelectManifest(adaptive-readability) error = %v", err)
 	}
-	if len(adaptiveReadabilityManifest.Resources) != 15 {
+	if len(adaptiveReadabilityManifest.Resources) != 17 {
 		t.Fatalf(
-			"adaptive-readability resource count = %d, want 15",
+			"adaptive-readability resource count = %d, want 17",
 			len(adaptiveReadabilityManifest.Resources),
 		)
 	}
@@ -662,9 +665,9 @@ func TestRepositoryPresetLibraryIsValid(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SelectManifest(harness-improvement) error = %v", err)
 	}
-	if len(improvementManifest.Resources) != 18 {
+	if len(improvementManifest.Resources) != 20 {
 		t.Fatalf(
-			"harness-improvement resource count = %d, want 18",
+			"harness-improvement resource count = %d, want 20",
 			len(improvementManifest.Resources),
 		)
 	}

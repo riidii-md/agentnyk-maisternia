@@ -1,0 +1,205 @@
+package app
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"strings"
+
+	"github.com/riidii-md/agentnyk-maisternia/internal/workflow"
+)
+
+const workflowUsage = `Usage:
+  maisternia workflow validate-composition [--repo <dir>] <graph.json>
+  maisternia workflow validate-factory [--repo <dir>] <factory.json>
+  maisternia workflow preview-factory [--repo <dir>] <factory.json>
+  maisternia workflow validate-factory-policy [--repo <dir>] <policy.json>
+  maisternia workflow catalog [--repo <dir>]
+  maisternia workflow factory-policy [--repo <dir>]
+  maisternia workflow provider-eligibility-policy [--repo <dir>]
+  maisternia workflow validate-provider-eligibility-policy [--repo <dir>] <policy.json>
+
+Validate a bounded composed-workflow proposal offline.
+Validation grants no execution authority and does not adopt or run the graph.
+`
+
+func runWorkflowCommand(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		fmt.Fprint(stderr, workflowUsage)
+		return 2
+	}
+	if isHelp(args[0]) {
+		fmt.Fprint(stdout, workflowUsage)
+		return 0
+	}
+	if args[0] == "catalog" || args[0] == "factory-policy" || args[0] == "provider-eligibility-policy" {
+		options, positional, code := parseWorkflowOptions("workflow "+args[0], args[1:], true, false, stderr)
+		if code != 0 {
+			return code
+		}
+		if len(positional) != 0 {
+			fmt.Fprintf(stderr, "error: %s accepts no positional arguments\n", args[0])
+			return 2
+		}
+		var value any
+		var err error
+		if args[0] == "catalog" {
+			value, err = workflow.LoadCompositionCatalog(options.repo)
+		} else if args[0] == "provider-eligibility-policy" {
+			var policy workflow.ProviderEligibilityPolicy
+			policy, err = workflow.LoadProviderEligibilityPolicy(options.repo)
+			value = struct {
+				Policy workflow.ProviderEligibilityPolicy `json:"policy"`
+				Digest string                             `json:"digest"`
+			}{policy, policy.Digest}
+		} else {
+			var policy workflow.FactoryPolicy
+			policy, err = workflow.LoadFactoryPolicy(options.repo)
+			value = struct {
+				Policy workflow.FactoryPolicy `json:"policy"`
+				Digest string                 `json:"digest"`
+			}{policy, policy.Digest}
+		}
+		if err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
+		encoder := json.NewEncoder(stdout)
+		encoder.SetIndent("", "  ")
+		if err := encoder.Encode(value); err != nil {
+			fmt.Fprintln(stderr, "error: write composition catalog")
+			return 1
+		}
+		return 0
+	}
+	validate := workflow.ValidateComposition
+	name, noun := "composition", "graph"
+	var factory workflow.FactoryProposal
+	switch args[0] {
+	case "validate-composition":
+	case "validate-factory", "preview-factory":
+		name, noun = "factory", "factory"
+		validate = func(root, path string) error {
+			var err error
+			factory, err = workflow.LoadFactory(root, path)
+			return err
+		}
+	case "validate-factory-policy":
+		validate, name, noun = workflow.ValidateFactoryPolicy, "factory policy", "policy"
+	case "validate-provider-eligibility-policy":
+		validate, name, noun = workflow.ValidateProviderEligibilityPolicy, "provider eligibility policy", "policy"
+	default:
+		fmt.Fprint(stderr, workflowUsage)
+		return 2
+	}
+	options, positional, code := parseWorkflowOptions("workflow "+args[0], args[1:], true, false, stderr)
+	if code != 0 {
+		return code
+	}
+	if len(positional) != 1 {
+		fmt.Fprintf(stderr, "error: %s requires exactly one %s JSON path\n", args[0], noun)
+		return 2
+	}
+	if err := validate(options.repo, positional[0]); err != nil {
+		fmt.Fprintf(stderr, "error: %v\n", err)
+		return 1
+	}
+	if args[0] == "preview-factory" {
+		policy, err := workflow.LoadFactoryPolicy(options.repo)
+		if err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
+		if factory.Factory.PolicyRef.Digest != policy.Digest {
+			fmt.Fprintln(stderr, "error: factory policy digest differs from the managed policy. Recompose against workflow factory-policy.")
+			return 1
+		}
+		if _, err := io.WriteString(stdout, factoryPreview(factory)); err != nil {
+			fmt.Fprintln(stderr, "error: write factory preview")
+			return 1
+		}
+		return 0
+	}
+	fmt.Fprintf(stdout, "%s proposal valid (schema and graph integrity; no execution authority)\n", name)
+	if factory.FactoryDigest != "" {
+		fmt.Fprintf(stdout, "factory binding digest: %s\n", factory.FactoryDigest)
+	}
+	return 0
+}
+
+func factoryPreview(p workflow.FactoryProposal) string {
+	c, f := p.Composition, p.Factory
+	var out strings.Builder
+	list := func(ids []string) string {
+		if len(ids) == 0 {
+			return "none"
+		}
+		return strings.Join(ids, ", ")
+	}
+	fmt.Fprintf(&out, "Approval required · %s · revision %d\n%q\n", f.Entry, c.Graph.Revision, c.Assessment.Outcome)
+	fmt.Fprintf(&out, "Workspace: %s %s/%s   Publication: %s   Stops: %s\n", f.Backend.Kind, f.Backend.Workspace.OS, f.Backend.Workspace.CPU, f.Publication.Kind, list(c.ControlPolicy.HumanCheckpoints))
+	if pr := f.PullRequest; pr != nil {
+		fmt.Fprintf(&out, "PR: %q at %s\n", pr.Reference, pr.ExpectedHead)
+	}
+	fmt.Fprintf(&out, "Limits: %d activations, %d graph revisions, %d repair iterations\n\n", c.Graph.Limits.MaxActivations, c.Graph.Limits.MaxGraphRevisions, f.MaxRepairIterations)
+	var body func(workflow.GraphBody, string)
+	body = func(b workflow.GraphBody, indent string) {
+		// The proposal is already acyclic. Display prerequisites first without
+		// changing the source order bound by the graph digest.
+		pending := make(map[string]workflow.GraphNode, len(b.Nodes))
+		for _, n := range b.Nodes {
+			pending[n.ID] = n
+		}
+		var show func(string)
+		show = func(id string) {
+			n, ok := pending[id]
+			if !ok {
+				return
+			}
+			delete(pending, id)
+			for _, dep := range n.DependsOn {
+				show(dep)
+			}
+			fmt.Fprint(&out, indent)
+			if len(n.DependsOn) != 0 {
+				fmt.Fprintf(&out, "%s -> ", list(n.DependsOn))
+			}
+			fmt.Fprintf(&out, "%s  ", n.ID)
+			switch {
+			case n.Execution != nil:
+				fmt.Fprintf(&out, "%s %q [%s]\n", n.Execution.Kind, n.Execution.Name, n.Resource)
+			case n.Loop != nil:
+				fmt.Fprintf(&out, "loop up to %d times, %ds deadline\n", n.Loop.MaxIterations, n.Loop.DeadlineSeconds)
+				body(n.Loop.Body, indent+"    ")
+			case n.Branch != nil:
+				fmt.Fprintf(&out, "branch on %s\n", n.Branch.Source)
+				for _, route := range n.Branch.Cases {
+					fmt.Fprintf(&out, "%s    %s -> %s\n", indent, list(route.Outcomes), list(route.Targets))
+				}
+			case n.Fork != nil:
+				fmt.Fprintf(&out, "parallel %s -> %s\n", list(n.Fork.Targets), n.Fork.Join)
+			case n.Join != nil:
+				fmt.Fprintf(&out, "join %s (%s)\n", n.Join.Split, n.Join.Policy)
+			case n.Kind == "checkpoint":
+				fmt.Fprintf(&out, "stop for approval [%s]\n", n.Checkpoint)
+			default:
+				fmt.Fprintf(&out, "subflow [%s]\n", n.Resource)
+			}
+		}
+		for _, n := range b.Nodes {
+			show(n.ID)
+		}
+		fmt.Fprintf(&out, "%sFinish: %s\n", indent, list(b.CompletionTargets))
+	}
+	body(c.Graph.Body, "")
+	// Print shared definitions once, even when several nodes invoke them.
+	for _, r := range c.Resources {
+		fmt.Fprintf(&out, "\n%s (%s)  effects: %s  checks: %s\n", r.ID, r.Role, list(r.Effects), list(r.Acceptance))
+		if r.Body != nil {
+			body(*r.Body, "    ")
+		}
+	}
+	fmt.Fprintf(&out, "\nGraph:   %s\nBinding: %s\n", c.GraphDigest, p.FactoryDigest)
+	fmt.Fprintln(&out, "Offline preview only. Runtime support and permissions are unverified. No work started.")
+	return out.String()
+}

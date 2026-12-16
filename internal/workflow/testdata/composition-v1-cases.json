@@ -1,0 +1,46 @@
+[
+  {
+    "file": "composition-v1.json",
+    "valid": true
+  },
+  {
+    "file": "composition-v1-invalid-cycle.json",
+    "valid": false
+  },
+  {
+    "file": "composition-v1-invalid-unbounded.json",
+    "valid": false
+  },
+  {
+    "file": "composition-v1-invalid-autonomous-desk.json",
+    "valid": false
+  },
+  {
+    "file": "composition-v1-fork.json",
+    "valid": true
+  },
+  {
+    "file": "composition-v1-invalid-join.json",
+    "valid": false
+  },
+  {
+    "file": "composition-v1-branch.json",
+    "valid": true
+  },
+  {
+    "file": "composition-v1-invalid-overlap.json",
+    "valid": false
+  },
+  {
+    "file": "composition-v1-subflow.json",
+    "valid": true
+  },
+  {
+    "file": "composition-v1-invalid-pin.json",
+    "valid": false
+  },
+  {
+    "file": "composition-v1-human.json",
+    "valid": true
+  }
+]

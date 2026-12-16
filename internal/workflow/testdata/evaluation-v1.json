@@ -1,0 +1,25 @@
+{
+  "home_id": "synthetic-home",
+  "task_id": "synthetic-task",
+  "root_run_id": "synthetic-root",
+  "occurrence_id": "synthetic-occurrence",
+  "attempt": 1,
+  "producer_run_id": "synthetic-producer",
+  "producer_kind": "agent",
+  "conversation_id": "synthetic-conversation",
+  "role": "verifier",
+  "generation": 1,
+  "outcome": "accepted",
+  "predicates": {
+    "checks_pass": "passed"
+  },
+  "evidence_refs": [
+    "synthetic-evidence"
+  ],
+  "graph_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "input_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "candidate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "profile_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "check_recipe_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

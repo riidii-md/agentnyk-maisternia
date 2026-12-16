@@ -228,6 +228,9 @@ func developerContextFixture(t *testing.T) (string, string) {
 	project := t.TempDir()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	// Do not inspect an inherited harness home while testing temporary projects.
+	// Tests of the explicit override set their own value after this fixture.
+	t.Setenv("CODEX_HOME", "")
 	var err error
 	project, err = filepath.EvalSymlinks(project)
 	if err != nil {

@@ -6,8 +6,10 @@ repository instructions or require every document to be read.
 
 | Topic | Existing sources | Use when |
 |---|---|---|
+| Provider/account eligibility | [Shared T49/T50 contract](PROVIDER-ELIGIBILITY.md), [dated policy](../config/policy/provider-eligibility.json) | Selecting account/use routes, qualifying automated workers, or changing eligibility source/receipt checks. Technical headless support is separate. |
 | Product goals and scope | [Project overview](../README.md), [Configuration boundary](CONFIGURATION-BOUNDARY.md) | Defining user outcomes, supported behavior, or product exclusions. |
 | Architecture | [Configurator architecture](CONFIGURATOR.md), [Workflow configuration](WORKFLOW.md), [Provider adapters](PROVIDERS.md) | Changing components, contracts, provider mappings, or configuration ownership. |
+| Composed workflows and factories | [Proposal validation and resource catalog](COMPOSED-WORKFLOW.md), [shared control policy](../config/workflow/composition-control.md), [factory control](../config/workflow/factory-control.md) | Assessing/composing graphs, selecting checkpoints and execution environments, or changing adoption, repetition and human checkpoint contracts. Runtime state remains Tatami-owned. |
 | Design and interaction | [Admin interface](ADMIN.md), [Approval policy](APPROVAL-POLICY.md), [Installation](INSTALLATION.md), existing code under `internal/admin` | Changing TUI navigation, CLI behavior, previews, conflicts, or confirmation flows. A separate visual design system is not defined. |
 | Security | [Security model](../SECURITY.md), [Configuration boundary](CONFIGURATION-BOUNDARY.md), [Approval policy](APPROVAL-POLICY.md) | Changing paths, files, permissions, secrets, installation, or trust boundaries. |
 | Code conventions | [Repository instructions](../AGENTS.md), [Contributing](../CONTRIBUTING.md), affected code and sibling tests | Implementing or reviewing Go code and configuration contracts. |

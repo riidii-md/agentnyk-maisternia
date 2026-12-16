@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "id": "factory-v1",
+  "revision": 1,
+  "entries": {
+    "new_work": {
+      "command": "work-factory-start",
+      "default_compositions": [
+        "change",
+        "research"
+      ],
+      "repair_classes": [
+        "failed_predicate",
+        "semantic_input_changed"
+      ],
+      "publication_classes": [
+        "create_pr"
+      ]
+    },
+    "pr_review": {
+      "command": "work-factory-pr-review",
+      "default_compositions": [
+        "pr-report",
+        "change"
+      ],
+      "repair_classes": [
+        "failed_predicate",
+        "semantic_input_changed"
+      ],
+      "publication_classes": [
+        "create_pr",
+        "update_pr"
+      ]
+    }
+  },
+  "phase_bindings": {
+    "assess": {
+      "id": "assess",
+      "digest": "19161a43d736991a26b716488352a66f69348d8847793fa8d20710b1e5495b92"
+    },
+    "research": {
+      "id": "research",
+      "digest": "2dc0b6ff6d12a46b43698ec0ac1176a0aaa454151050d9fecd77d654ba2b8277"
+    },
+    "direction": {
+      "id": "direction",
+      "digest": "93b02467b3feba6defa2a2df04aaa6e77ed12c42fd83cf76ae88208af15800bf"
+    },
+    "plan": {
+      "id": "plan",
+      "digest": "bfd63de7e17bb401edc12196d85f79d5514b0f38534a95ac4bf714e74bbfa78d"
+    },
+    "implement": {
+      "id": "implement",
+      "digest": "98be8ff0b142e80101ea9d83d13885b20d49bcf08b41ee75172af5c96c46b03c"
+    },
+    "verify": {
+      "id": "verify",
+      "digest": "90259b755d1d9cd0e3fbca9e47b5c353979f8c7153c3f6ce1fdc00b73a6b786e"
+    },
+    "review": {
+      "id": "review",
+      "digest": "c76748679f865fdec702b45c1272b11091caca9405c52df178ff917d614f5c79"
+    },
+    "result": {
+      "id": "result",
+      "digest": "3554754b8ca140faa75e2cdd04c56c3cbbe94c56cce16647f9f8046f63af1b68"
+    }
+  },
+  "required_capabilities": [
+    "composed-execution-v1",
+    "factory-v1"
+  ],
+  "evidence_rules": {
+    "initial_acceptance": "local_interactive_owner",
+    "phase_acceptance": "source_verified_evaluation",
+    "independent_review": "when_required",
+    "verification": "exact_candidate_required_for_code",
+    "publication": "actual_receipt_manual_merge",
+    "reuse": "original_semantic_binding"
+  },
+  "budget_limits": {
+    "default_repair_iterations": 2,
+    "max_repair_iterations": 20,
+    "max_activations": 4096,
+    "max_graph_revisions": 64,
+    "max_loop_iterations": 20,
+    "max_concurrency": 64,
+    "max_attempts_per_occurrence": 4096,
+    "max_model_micro_usd": 9007199254740991,
+    "max_invocation_micro_usd": 9007199254740991,
+    "max_turns": 4096,
+    "max_invocation_seconds": 604800,
+    "assurances": [
+      "strict_provider_enforced",
+      "estimated_stop"
+    ],
+    "default_assurance": "strict_provider_enforced"
+  }
+}

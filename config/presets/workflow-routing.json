@@ -17,7 +17,7 @@
       "readable-output-document-wording"
     ],
     "hooks": [],
-    "settings": ["work-routing-profile-schema"]
+    "settings": ["provider-eligibility-policy", "provider-eligibility-schema", "work-routing-profile-schema"]
   },
   "targets": ["codex", "claude", "antigravity", "hermes"]
 }

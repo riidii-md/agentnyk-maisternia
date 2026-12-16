@@ -48,11 +48,12 @@ type NativeDoctor struct {
 }
 
 type RunnerContract struct {
-	Supported     bool     `json:"supported"`
-	Headless      bool     `json:"headless"`
-	SafeHeadless  bool     `json:"safe_headless"`
-	Authorities   []string `json:"authorities"`
-	OutputFormats []string `json:"output_formats"`
+	Supported         bool     `json:"supported"`
+	Headless          bool     `json:"headless"`
+	SafeHeadless      bool     `json:"safe_headless"`
+	EligibilityPolicy string   `json:"eligibility_policy,omitempty"`
+	Authorities       []string `json:"authorities"`
+	OutputFormats     []string `json:"output_formats"`
 }
 
 type ParserContract struct {

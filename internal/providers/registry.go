@@ -239,6 +239,12 @@ func ValidateAdapter(adapter Adapter) error {
 	if adapter.Runner.SafeHeadless && len(adapter.Runner.Authorities) == 0 {
 		return fmt.Errorf("safe_headless runner has no authority modes")
 	}
+	if adapter.Runner.SafeHeadless && adapter.Runner.EligibilityPolicy != "provider-eligibility-v1" {
+		return fmt.Errorf("safe_headless requires the separate provider eligibility policy")
+	}
+	if adapter.Runner.EligibilityPolicy != "" && adapter.Runner.EligibilityPolicy != "provider-eligibility-v1" {
+		return fmt.Errorf("unsupported provider eligibility policy binding")
+	}
 	if err := validateSortedUnique(
 		"authority",
 		adapter.Runner.Authorities,

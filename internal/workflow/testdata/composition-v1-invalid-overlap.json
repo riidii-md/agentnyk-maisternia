@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "assessment": {
+    "outcome": "Verify a synthetic change and repair only failed checks",
+    "task_type": "change",
+    "constraints": [
+      "No publication"
+    ],
+    "evidence_refs": [],
+    "uncertainties": [],
+    "required_capabilities": [],
+    "completion_criteria": [
+      "Independent review accepts the candidate"
+    ]
+  },
+  "resources": [
+    {
+      "id": "verify",
+      "kind": "phase",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "role": "verifier",
+      "independence": "candidate_author",
+      "inputs": [
+        {
+          "name": "candidate",
+          "type": "candidate"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "verification",
+          "type": "result"
+        }
+      ],
+      "acceptance": [
+        "checks_pass"
+      ],
+      "capabilities": [],
+      "effects": []
+    },
+    {
+      "id": "repair",
+      "kind": "phase",
+      "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "role": "worker",
+      "independence": "none",
+      "inputs": [
+        {
+          "name": "findings",
+          "type": "evidence"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "candidate",
+          "type": "candidate"
+        }
+      ],
+      "acceptance": [
+        "repair_complete"
+      ],
+      "capabilities": [],
+      "effects": [
+        "workspace_write"
+      ]
+    }
+  ],
+  "control_policy": {
+    "human_involvement": "autonomous",
+    "graph_adoption": "delegated",
+    "human_checkpoints": [],
+    "delivery": {},
+    "adaptation_triggers": [
+      "failed_predicate",
+      "semantic_input_changed"
+    ],
+    "adaptation_scope": "affected_closure",
+    "repeat_rules": [
+      {
+        "id": "repair-failed-checks",
+        "trigger": "failed_predicate",
+        "scope": "affected_closure",
+        "max_iterations": 2
+      }
+    ],
+    "review_cadence": {
+      "repair_batches": 1,
+      "recheck": "focused"
+    },
+    "no_progress": "blocked_no_progress",
+    "exhaustion": "blocked"
+  },
+  "graph": {
+    "home_id": "synthetic-home",
+    "task_id": "synthetic-task",
+    "root_run_id": "synthetic-root",
+    "revision": 1,
+    "expected_execution_revision": 0,
+    "coordinator_generation": 1,
+    "reason": "Initial proposal",
+    "control_policy_digest": "712e134f0da6988739ce453a505237cd105b488858444f581b887320c7746dd4",
+    "limits": {
+      "max_activations": 100,
+      "max_graph_revisions": 8
+    },
+    "body": {
+      "nodes": [
+        {
+          "id": "source",
+          "kind": "phase",
+          "depends_on": [],
+          "resource": "verify",
+          "resource_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "execution": {
+            "kind": "inline"
+          }
+        },
+        {
+          "id": "choose",
+          "kind": "branch",
+          "depends_on": [
+            "source"
+          ],
+          "branch": {
+            "source": "source",
+            "cases": [
+              {
+                "outcomes": [
+                  "accepted"
+                ],
+                "targets": [
+                  "accepted-path"
+                ]
+              },
+              {
+                "outcomes": [
+                  "accepted"
+                ],
+                "targets": [
+                  "failed-path"
+                ]
+              }
+            ],
+            "unknown": "block"
+          }
+        },
+        {
+          "id": "accepted-path",
+          "kind": "phase",
+          "depends_on": [
+            "choose"
+          ],
+          "resource": "verify",
+          "resource_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "execution": {
+            "kind": "inline"
+          }
+        },
+        {
+          "id": "failed-path",
+          "kind": "phase",
+          "depends_on": [
+            "choose"
+          ],
+          "resource": "verify",
+          "resource_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "execution": {
+            "kind": "inline"
+          }
+        }
+      ],
+      "completion_targets": [
+        "accepted-path",
+        "failed-path"
+      ]
+    }
+  }
+}

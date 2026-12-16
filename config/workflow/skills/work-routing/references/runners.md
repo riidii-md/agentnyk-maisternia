@@ -29,6 +29,23 @@ model stays at provider default; otherwise report the lane unavailable.
 
 ## Check eligibility and authority
 
+Separate technical runner/model capability from provider/account/use eligibility.
+Read the installed `provider-eligibility-policy` and its matching schema for an
+external automated route. Its dated rules distinguish provider-owned native
+sessions/subagents from standalone reviews, factory workers, CI, frontends and
+hosted services. `safe_headless` and a routing preference do not prove account
+permission. Use the actual trusted Tatami T50 eligibility operation for managed
+external automation; require the exact current selection, source receipt,
+policy digest and satisfied conditions. Policy JSON or a worker's `eligible`
+assertion is not that receipt. Missing source support remains unresolved and
+blocks the affected external route; give its precise missing condition.
+
+Ordinary supported native sessions and their internal subagents retain the
+provider's own account controls. Do not turn their native capability into a
+standalone-worker receipt, or use an interactive flag/VM to relabel a restricted
+integration. Preserve observed, declared and unknown facts; never inspect raw
+credentials, rotate accounts or enable API billing to repair a blocked route.
+
 Determine the current harness and start with native capability evidence already
 exposed to the coordinating session: available subagent tools, explicit model
 selection, authority controls, and the selected harness's runner result. Do not
@@ -37,7 +54,7 @@ invoke Maisternia merely because a route or model was selected.
 Use read-only provider-configuration inspection only when the user requested a
 configuration diagnosis or when an external route remains genuinely unresolved
 after native evidence and local executable checks. Such inspection may explain
-eligibility, but it is not a runtime prerequisite and must not create task
+technical support; it cannot supply the account/use receipt. It is not a runtime prerequisite and must not create task
 state. Do not run a provider's native doctor or initialize configuration
 automatically.
 
