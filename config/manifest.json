@@ -2,6 +2,119 @@
   "schema_version": 1,
   "resources": [
     {
+      "id": "provider-eligibility-policy",
+      "source": "config/policy/provider-eligibility.json",
+      "targets": [
+        {"agent": "codex", "path": ".codex/maisternia/provider-eligibility.json"},
+        {"agent": "claude", "path": ".claude/maisternia/provider-eligibility.json"},
+        {"agent": "antigravity", "path": ".config/agy/maisternia/provider-eligibility.json"},
+        {"agent": "hermes", "path": ".hermes/maisternia/provider-eligibility.json"}
+      ]
+    },
+    {
+      "id": "provider-eligibility-schema",
+      "source": "config/schema/provider-eligibility.schema.json",
+      "targets": [
+        {"agent": "codex", "path": ".codex/maisternia/provider-eligibility.schema.json"},
+        {"agent": "claude", "path": ".claude/maisternia/provider-eligibility.schema.json"},
+        {"agent": "antigravity", "path": ".config/agy/maisternia/provider-eligibility.schema.json"},
+        {"agent": "hermes", "path": ".hermes/maisternia/provider-eligibility.schema.json"}
+      ]
+    },
+    {
+      "id": "factory-policy-schema",
+      "source": "config/schema/factory-policy.schema.json",
+      "targets": [
+        {"agent": "codex", "path": ".codex/maisternia/factory-policy.schema.json"},
+        {"agent": "claude", "path": ".claude/maisternia/factory-policy.schema.json"},
+        {"agent": "antigravity", "path": ".config/agy/maisternia/factory-policy.schema.json"},
+        {"agent": "hermes", "path": ".hermes/maisternia/factory-policy.schema.json"}
+      ]
+    },
+    {
+      "id": "factory-policy",
+      "source": "config/workflow/factory-policy.json",
+      "targets": [
+        {"agent": "codex", "path": ".codex/maisternia/factory-policy.json"},
+        {"agent": "claude", "path": ".claude/maisternia/factory-policy.json"},
+        {"agent": "antigravity", "path": ".config/agy/maisternia/factory-policy.json"},
+        {"agent": "hermes", "path": ".hermes/maisternia/factory-policy.json"}
+      ]
+    },
+    {
+      "id": "composition-catalog",
+      "source": "config/workflow/composition-catalog.json",
+      "targets": [
+        {"agent": "codex", "path": ".codex/maisternia/composition-catalog.json"},
+        {"agent": "claude", "path": ".claude/maisternia/composition-catalog.json"},
+        {"agent": "antigravity", "path": ".config/agy/maisternia/composition-catalog.json"},
+        {"agent": "hermes", "path": ".hermes/maisternia/composition-catalog.json"}
+      ]
+    },
+    {
+      "id": "factory-control",
+      "source": "config/workflow/factory-control.md",
+      "targets": [
+        {"agent": "codex", "path": ".codex/maisternia/factory-control.md"},
+        {"agent": "claude", "path": ".claude/maisternia/factory-control.md"},
+        {"agent": "antigravity", "path": ".config/agy/maisternia/factory-control.md"},
+        {"agent": "hermes", "path": ".hermes/maisternia/factory-control.md"}
+      ]
+    },
+    {
+      "id": "work-native-qualification",
+      "source": "config/workflow/phases/native-qualification.md",
+      "targets": [
+        {"agent": "codex", "path": ".codex/prompts/work-native-qualification.md"},
+        {"agent": "codex", "path": ".codex/skills/work-native-qualification/SKILL.md"},
+        {"agent": "claude", "path": ".claude/commands/work-native-qualification.md"},
+        {"agent": "antigravity", "path": ".config/agy/prompts/work-native-qualification.md"},
+        {"agent": "hermes", "path": ".hermes/skills/work-native-qualification/SKILL.md"}
+      ]
+    },
+    {
+      "id": "work-factory-start",
+      "source": "config/workflow/phases/factory-start.md",
+      "targets": [
+        {"agent": "codex", "path": ".codex/prompts/work-factory-start.md"},
+        {"agent": "codex", "path": ".codex/skills/work-factory-start/SKILL.md"},
+        {"agent": "claude", "path": ".claude/commands/work-factory-start.md"},
+        {"agent": "antigravity", "path": ".config/agy/prompts/work-factory-start.md"},
+        {"agent": "hermes", "path": ".hermes/skills/work-factory-start/SKILL.md"}
+      ]
+    },
+    {
+      "id": "work-factory-pr-review",
+      "source": "config/workflow/phases/factory-pr-review.md",
+      "targets": [
+        {"agent": "codex", "path": ".codex/prompts/work-factory-pr-review.md"},
+        {"agent": "codex", "path": ".codex/skills/work-factory-pr-review/SKILL.md"},
+        {"agent": "claude", "path": ".claude/commands/work-factory-pr-review.md"},
+        {"agent": "antigravity", "path": ".config/agy/prompts/work-factory-pr-review.md"},
+        {"agent": "hermes", "path": ".hermes/skills/work-factory-pr-review/SKILL.md"}
+      ]
+    },
+    {
+      "id": "composed-workflow-schema",
+      "source": "config/schema/composed-workflow.schema.json",
+      "targets": [
+        {"agent": "codex", "path": ".codex/maisternia/composed-workflow.schema.json"},
+        {"agent": "claude", "path": ".claude/maisternia/composed-workflow.schema.json"},
+        {"agent": "antigravity", "path": ".config/agy/maisternia/composed-workflow.schema.json"},
+        {"agent": "hermes", "path": ".hermes/maisternia/composed-workflow.schema.json"}
+      ]
+    },
+    {
+      "id": "composition-control",
+      "source": "config/workflow/composition-control.md",
+      "targets": [
+        {"agent": "codex", "path": ".codex/maisternia/composition-control.md"},
+        {"agent": "claude", "path": ".claude/maisternia/composition-control.md"},
+        {"agent": "antigravity", "path": ".config/agy/maisternia/composition-control.md"},
+        {"agent": "hermes", "path": ".hermes/maisternia/composition-control.md"}
+      ]
+    },
+    {
       "id": "work-collaborate",
       "source": "config/workflow/phases/collaborate.md",
       "targets": [

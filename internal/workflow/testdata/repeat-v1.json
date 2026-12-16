@@ -1,0 +1,28 @@
+{
+  "occurrence_id": "synthetic-occurrence",
+  "trigger": "failed_predicate",
+  "trigger_evidence": "synthetic-result",
+  "failed_predicate": "checks_pass",
+  "affected_nodes": [
+    "verify"
+  ],
+  "retained_evidence": [
+    "synthetic-review"
+  ],
+  "corrective_action": "Repair the failed assertion",
+  "convergence": {
+    "node": "verify",
+    "outcomes": [
+      "accepted"
+    ]
+  },
+  "iteration": 1,
+  "input_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "finding_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "progress_fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "remaining_allowance": {
+    "activations": 20,
+    "graph_revisions": 3,
+    "model_micro_usd": 0
+  }
+}

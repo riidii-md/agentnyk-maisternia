@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "resources": [
+    {
+      "source_resource": "work-native-qualification",
+      "contract": {
+        "id": "qualify-native",
+        "kind": "phase",
+        "role": "worker",
+        "independence": "none",
+        "inputs": [],
+        "outputs": [{"name": "result", "type": "result"}],
+        "acceptance": ["canary_evidence_preserved"],
+        "capabilities": [],
+        "effects": ["qualification_canary", "artifact_write"]
+      }
+    },
+    {
+      "source_resource": "work-analyze",
+      "contract": {
+        "id": "assess",
+        "kind": "phase",
+        "role": "coordinator",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": [
+          "requirements_complete"
+        ],
+        "capabilities": [],
+        "effects": [
+          "artifact_write",
+          "model_call"
+        ]
+      }
+    },
+    {
+      "source_resource": "work-research",
+      "contract": {
+        "id": "research",
+        "kind": "phase",
+        "role": "worker",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": [
+          "sources_verified"
+        ],
+        "capabilities": [],
+        "effects": [
+          "artifact_write",
+          "model_call"
+        ]
+      }
+    },
+    {
+      "source_resource": "work-direction",
+      "contract": {
+        "id": "direction",
+        "kind": "phase",
+        "role": "coordinator",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": [
+          "direction_consistent"
+        ],
+        "capabilities": [],
+        "effects": [
+          "artifact_write",
+          "model_call"
+        ]
+      }
+    },
+    {
+      "source_resource": "work-plan",
+      "contract": {
+        "id": "plan",
+        "kind": "phase",
+        "role": "coordinator",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": [
+          "plan_ready"
+        ],
+        "capabilities": [],
+        "effects": [
+          "artifact_write",
+          "model_call"
+        ]
+      }
+    },
+    {
+      "source_resource": "work-run",
+      "contract": {
+        "id": "implement",
+        "kind": "phase",
+        "role": "worker",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "candidate",
+            "type": "candidate"
+          }
+        ],
+        "acceptance": [
+          "change_complete"
+        ],
+        "capabilities": [],
+        "effects": [
+          "artifact_write",
+          "workspace_write",
+          "model_call"
+        ]
+      }
+    },
+    {
+      "source_resource": "work-verify",
+      "contract": {
+        "id": "verify",
+        "kind": "phase",
+        "role": "verifier",
+        "independence": "candidate_author",
+        "inputs": [
+          {
+            "name": "candidate",
+            "type": "candidate"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": [
+          "checks_pass"
+        ],
+        "capabilities": [],
+        "effects": [
+          "artifact_write"
+        ]
+      }
+    },
+    {
+      "source_resource": "work-review",
+      "contract": {
+        "id": "review",
+        "kind": "phase",
+        "role": "reviewer",
+        "independence": "candidate_author",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": [
+          "no_blocking_findings"
+        ],
+        "capabilities": [],
+        "effects": [
+          "artifact_write",
+          "model_call"
+        ]
+      }
+    },
+    {
+      "source_resource": "work-brief",
+      "contract": {
+        "id": "result",
+        "kind": "phase",
+        "role": "coordinator",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": [
+          "completion_evidence_preserved"
+        ],
+        "capabilities": [],
+        "effects": [
+          "artifact_write",
+          "model_call"
+        ]
+      }
+    }
+  ],
+  "defaults": [
+    {
+      "id": "change",
+      "task_types": [
+        "change"
+      ],
+      "resources": [
+        "assess",
+        "plan",
+        "implement",
+        "verify",
+        "result"
+      ]
+    },
+    {
+      "id": "pr-report",
+      "task_types": [
+        "review",
+        "report_only"
+      ],
+      "resources": [
+        "assess",
+        "review",
+        "result"
+      ]
+    },
+    {
+      "id": "research",
+      "task_types": [
+        "research"
+      ],
+      "resources": [
+        "assess",
+        "research",
+        "result"
+      ]
+    }
+  ]
+}

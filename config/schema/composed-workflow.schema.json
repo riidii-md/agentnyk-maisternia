@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maisternia.invalid/composed-workflow.schema.json",
+  "title": "Composed workflow v1 proposal (validation grants no authority)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "assessment", "resources", "control_policy", "graph"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "assessment": {"$ref": "#/$defs/assessment"},
+    "resources": {"type": "array", "minItems": 1, "maxItems": 256, "items": {"$ref": "#/$defs/resource"}},
+    "control_policy": {"$ref": "#/$defs/control_policy"},
+    "graph": {"$ref": "#/$defs/graph"},
+    "contract_ref": {"$ref": "#/$defs/contract_ref"}
+  },
+  "$defs": {
+    "execution_target": {
+      "type": "object", "additionalProperties": false, "required": ["os", "cpu"],
+      "properties": {"os": {"enum": ["linux", "macos", "windows"]}, "cpu": {"enum": ["amd64", "arm64"]}}
+    },
+    "pinned_ref": {
+      "type": "object", "additionalProperties": false, "required": ["id", "digest"],
+      "properties": {"id": {"$ref": "#/$defs/opaque_id"}, "digest": {"$ref": "#/$defs/digest"}}
+    },
+    "factory_proposal": {
+      "description": "Factory binding around the shared graph; no qualification, acceptance or execution authority is established by validation.",
+      "type": "object", "additionalProperties": false, "required": ["schema_version", "composition", "factory"],
+      "properties": {"schema_version": {"const": 1}, "composition": {"$ref": "#"}, "factory": {"$ref": "#/$defs/factory_binding"}}
+    },
+    "factory_binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["entry", "policy_ref", "backend", "repair_rule_ids", "max_repair_iterations", "integrations", "verification_targets", "publication"],
+      "properties": {
+        "entry": {"enum": ["new_work", "pr_review"]},
+        "policy_ref": {"$ref": "#/$defs/pinned_ref"},
+        "backend": {
+          "type": "object", "additionalProperties": false, "required": ["kind", "profile_digest", "host", "workspace"],
+          "properties": {
+            "kind": {"enum": ["sbx", "devcontainer", "plain"]}, "profile_digest": {"$ref": "#/$defs/digest"},
+            "host": {"$ref": "#/$defs/execution_target"}, "workspace": {"$ref": "#/$defs/execution_target"}
+          }
+        },
+        "repair_rule_ids": {"$ref": "#/$defs/ids"}, "max_repair_iterations": {"type": "integer", "minimum": 0, "maximum": 20},
+        "integrations": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/pinned_ref"}},
+        "verification_targets": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/execution_target"}},
+        "publication": {
+          "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": {"kind": {"enum": ["none", "github_pull_request"]}, "profile_digest": {"$ref": "#/$defs/digest"}, "merge_policy": {"const": "manual"}},
+          "allOf": [{"if": {"properties": {"kind": {"const": "github_pull_request"}}}, "then": {"required": ["profile_digest", "merge_policy"]}, "else": {"not": {"anyOf": [{"required": ["profile_digest"]}, {"required": ["merge_policy"]}]}}}]
+        },
+        "pull_request": {
+          "type": "object", "additionalProperties": false, "required": ["reference", "expected_head"],
+          "properties": {"reference": {"$ref": "#/$defs/opaque_id"}, "expected_head": {"type": "string", "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$"}}
+        }
+      }
+    },
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,127}$"},
+    "opaque_id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9_.:-]+$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "ids": {"type": "array", "maxItems": 256, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "opaque_ids": {"type": "array", "maxItems": 256, "uniqueItems": true, "items": {"$ref": "#/$defs/opaque_id"}},
+    "texts": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "outcome": {"enum": ["accepted", "needs_repair", "unresolved", "failed"]},
+    "trigger": {"enum": ["failed_predicate", "semantic_input_changed"]},
+    "scope": {"enum": ["affected_closure", "whole_graph"]},
+    "assessment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["outcome", "task_type", "constraints", "evidence_refs", "uncertainties", "required_capabilities", "completion_criteria"],
+      "properties": {
+        "outcome": {"$ref": "#/$defs/text"},
+        "task_type": {"enum": ["change", "review", "research", "report_only", "operation"]},
+        "constraints": {"$ref": "#/$defs/texts"},
+        "evidence_refs": {"$ref": "#/$defs/opaque_ids"},
+        "uncertainties": {"$ref": "#/$defs/texts"},
+        "required_capabilities": {"$ref": "#/$defs/ids"},
+        "completion_criteria": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "dependencies": {"$ref": "#/$defs/opaque_ids"},
+        "risks": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "resource": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "digest", "role", "independence", "inputs", "outputs", "acceptance", "capabilities", "effects"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["phase", "skill", "subflow"]},
+        "digest": {"$ref": "#/$defs/digest"},
+        "role": {"enum": ["coordinator", "worker", "reviewer", "verifier", "deterministic"]},
+        "independence": {"enum": ["none", "candidate_author", "result_producer"]},
+        "inputs": {"$ref": "#/$defs/ports"},
+        "outputs": {"$ref": "#/$defs/ports"},
+        "acceptance": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "capabilities": {"$ref": "#/$defs/ids"},
+        "effects": {"type": "array", "uniqueItems": true, "items": {"enum": ["artifact_write", "workspace_write", "model_call", "integration", "publication", "qualification_canary"]}},
+        "body": {"$ref": "#/$defs/body"}
+      },
+      "allOf": [{"if": {"properties": {"kind": {"const": "subflow"}}}, "then": {"required": ["body"]}, "else": {"not": {"required": ["body"]}}}]
+    },
+    "ports": {
+      "type": "array", "maxItems": 64, "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "type"],
+        "properties": {"name": {"$ref": "#/$defs/id"}, "type": {"enum": ["artifact", "evidence", "candidate", "result", "value"]}}
+      }
+    },
+    "control_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["human_involvement", "graph_adoption", "human_checkpoints", "delivery", "adaptation_triggers", "adaptation_scope", "repeat_rules", "review_cadence", "no_progress", "exhaustion"],
+      "properties": {
+        "human_involvement": {"enum": ["supervised", "autonomous"]},
+        "graph_adoption": {"enum": ["human", "delegated"]},
+        "human_checkpoints": {"$ref": "#/$defs/ids"},
+        "delivery": {"type": "object", "maxProperties": 256, "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"enum": ["chat", "desk", "none"]}},
+        "adaptation_triggers": {"type": "array", "maxItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/trigger"}},
+        "adaptation_scope": {"$ref": "#/$defs/scope"},
+        "repeat_rules": {"type": "array", "maxItems": 64, "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "trigger", "scope", "max_iterations"],
+          "properties": {
+            "id": {"$ref": "#/$defs/id"}, "trigger": {"$ref": "#/$defs/trigger"}, "scope": {"$ref": "#/$defs/scope"},
+            "max_iterations": {"type": "integer", "minimum": 1, "maximum": 20}
+          }
+        }},
+        "review_cadence": {
+          "type": "object", "additionalProperties": false, "required": ["repair_batches", "recheck"],
+          "properties": {"repair_batches": {"type": "integer", "minimum": 0, "maximum": 20}, "recheck": {"enum": ["focused", "whole_graph"]}}
+        },
+        "no_progress": {"const": "blocked_no_progress"},
+        "exhaustion": {"enum": ["blocked", "failed"]}
+      },
+      "allOf": [{"if": {"properties": {"human_involvement": {"const": "autonomous"}}}, "then": {
+        "properties": {"graph_adoption": {"const": "delegated"}, "human_checkpoints": {"maxItems": 0}, "delivery": {"additionalProperties": {"enum": ["chat", "none"]}}}
+      }}]
+    },
+    "graph": {
+      "type": "object", "additionalProperties": false,
+      "required": ["home_id", "task_id", "root_run_id", "revision", "expected_execution_revision", "coordinator_generation", "reason", "control_policy_digest", "limits", "body"],
+      "properties": {
+        "home_id": {"$ref": "#/$defs/opaque_id"}, "task_id": {"$ref": "#/$defs/opaque_id"}, "root_run_id": {"$ref": "#/$defs/opaque_id"},
+        "revision": {"type": "integer", "minimum": 1, "maximum": 64},
+        "predecessor_digest": {"$ref": "#/$defs/digest"},
+        "expected_execution_revision": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "coordinator_generation": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "reason": {"$ref": "#/$defs/text"}, "control_policy_digest": {"$ref": "#/$defs/digest"},
+        "limits": {
+          "type": "object", "additionalProperties": false, "required": ["max_activations", "max_graph_revisions"],
+          "properties": {"max_activations": {"type": "integer", "minimum": 1, "maximum": 4096}, "max_graph_revisions": {"type": "integer", "minimum": 1, "maximum": 64}}
+        },
+        "body": {"$ref": "#/$defs/body"}
+      }
+    },
+    "body": {
+      "type": "object", "additionalProperties": false, "required": ["nodes", "completion_targets"],
+      "properties": {
+        "nodes": {"type": "array", "minItems": 1, "maxItems": 256, "items": {"$ref": "#/$defs/node"}},
+        "completion_targets": {"type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "predicate": {
+      "type": "object", "additionalProperties": false, "required": ["node", "outcomes"],
+      "properties": {"node": {"$ref": "#/$defs/id"}, "outcomes": {"type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": {"$ref": "#/$defs/outcome"}}}
+    },
+    "node": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "depends_on"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "kind": {"enum": ["phase", "branch", "fork", "join", "subflow", "loop", "checkpoint"]},
+        "depends_on": {"$ref": "#/$defs/ids"},
+        "resource": {"$ref": "#/$defs/id"}, "resource_digest": {"$ref": "#/$defs/digest"},
+        "input_bindings": {"type": "object", "maxProperties": 64, "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/opaque_id"}},
+        "evidence_bindings": {"$ref": "#/$defs/opaque_ids"},
+        "execution": {
+          "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": {"kind": {"enum": ["inline", "agent", "job"]}, "name": {"type": "string", "minLength": 1, "maxLength": 128}},
+          "allOf": [{"if": {"properties": {"kind": {"enum": ["agent", "job"]}}}, "then": {"required": ["name"]}}]
+        },
+        "branch": {
+          "type": "object", "additionalProperties": false, "required": ["source", "cases", "unknown"],
+          "properties": {
+            "source": {"$ref": "#/$defs/id"}, "unknown": {"enum": ["block", "recovery"]}, "recovery_targets": {"$ref": "#/$defs/ids"},
+            "cases": {"type": "array", "minItems": 1, "maxItems": 4, "items": {
+              "type": "object", "additionalProperties": false, "required": ["outcomes", "targets"],
+              "properties": {"outcomes": {"type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": {"$ref": "#/$defs/outcome"}}, "targets": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}}
+            }}
+          }
+        },
+        "fork": {
+          "type": "object", "additionalProperties": false, "required": ["targets", "join"],
+          "properties": {"targets": {"type": "array", "minItems": 2, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}, "join": {"$ref": "#/$defs/id"}}
+        },
+        "join": {
+          "type": "object", "additionalProperties": false, "required": ["split", "policy"],
+          "properties": {"split": {"$ref": "#/$defs/id"}, "policy": {"const": "all_required_activated"}}
+        },
+        "checkpoint": {"$ref": "#/$defs/id"},
+        "loop": {
+          "type": "object", "additionalProperties": false,
+          "required": ["purpose", "repeat_rule", "max_iterations", "deadline_seconds", "exhausted", "continue_when", "converged_when", "body"],
+          "properties": {
+            "purpose": {"$ref": "#/$defs/text"}, "repeat_rule": {"$ref": "#/$defs/id"},
+            "max_iterations": {"type": "integer", "minimum": 1, "maximum": 20},
+            "deadline_seconds": {"type": "integer", "minimum": 1, "maximum": 604800},
+            "exhausted": {"enum": ["blocked", "failed"]},
+            "continue_when": {"$ref": "#/$defs/predicate"}, "converged_when": {"$ref": "#/$defs/predicate"},
+            "body": {"$ref": "#/$defs/body"}
+          }
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "phase"}}}, "then": {"required": ["resource", "resource_digest", "execution"]}},
+        {"if": {"properties": {"kind": {"const": "subflow"}}}, "then": {"required": ["resource", "resource_digest"]}},
+        {"if": {"properties": {"kind": {"const": "branch"}}}, "then": {"required": ["branch"]}},
+        {"if": {"properties": {"kind": {"const": "fork"}}}, "then": {"required": ["fork"]}},
+        {"if": {"properties": {"kind": {"const": "join"}}}, "then": {"required": ["join"]}},
+        {"if": {"properties": {"kind": {"const": "loop"}}}, "then": {"required": ["loop"]}},
+        {"if": {"properties": {"kind": {"const": "checkpoint"}}}, "then": {"required": ["checkpoint"]}},
+        {"if": {"properties": {"kind": {"enum": ["phase", "subflow"]}}}, "else": {"not": {"anyOf": [{"required": ["resource"]}, {"required": ["resource_digest"]}, {"required": ["input_bindings"]}, {"required": ["evidence_bindings"]}]}}},
+        {"if": {"properties": {"kind": {"const": "phase"}}}, "else": {"not": {"required": ["execution"]}}},
+        {"if": {"properties": {"kind": {"const": "branch"}}}, "else": {"not": {"required": ["branch"]}}},
+        {"if": {"properties": {"kind": {"const": "fork"}}}, "else": {"not": {"required": ["fork"]}}},
+        {"if": {"properties": {"kind": {"const": "join"}}}, "else": {"not": {"required": ["join"]}}},
+        {"if": {"properties": {"kind": {"const": "loop"}}}, "else": {"not": {"required": ["loop"]}}},
+        {"if": {"properties": {"kind": {"const": "checkpoint"}}}, "else": {"not": {"required": ["checkpoint"]}}}
+      ]
+    },
+    "digests": {"type": "array", "maxItems": 256, "uniqueItems": true, "items": {"$ref": "#/$defs/digest"}},
+    "money": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "eligibility_policy_ref": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "revision", "digest"],
+      "properties": {
+        "id": {"const": "provider-eligibility-v1"},
+        "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "qualification_selection": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "provider": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+        "product": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+        "interface": {"enum": ["cli_interactive", "cli_headless", "acp", "app_server", "agent_sdk", "native_subagent", "provider_api", "credential_proxy"]},
+        "native_version": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9][A-Za-z0-9.+_-]*$"},
+        "auth_method": {"enum": ["provider_login", "api_key", "enterprise_token", "cloud_provider", "replayed_credentials", "unknown"]},
+        "account_scope": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+        "use": {"enum": ["native_session", "native_child", "external_review", "factory_worker", "direct_ci", "editor_frontend", "hosted_service", "raw_inference_backend"]},
+        "deployment": {"enum": ["personal_local", "product_local", "hosted"]},
+        "route_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "profile_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "model": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"}
+      },
+      "required": ["provider", "product", "interface", "native_version", "auth_method", "account_scope", "use", "deployment", "route_digest", "profile_digest", "model"]
+    },
+    "qualification_scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "selection", "prompt_digest", "recipe_digest", "auth_source_digest", "max_calls", "account_use_authorized", "unproven_accounting_acknowledged"],
+      "properties": {
+        "kind": {"const": "native-model-canary-v1"},
+        "selection": {"$ref": "#/$defs/qualification_selection"},
+        "prompt_digest": {"const": "f48263fabcfa356c4346d75b2e1021fe9e132b680b92f49a59990ef51a1e1170"},
+        "recipe_digest": {"$ref": "#/$defs/digest"}, "max_calls": {"const": 1},
+        "auth_source_digest": {"$ref": "#/$defs/digest"},
+        "account_use_authorized": {"const": true}, "unproven_accounting_acknowledged": {"const": true}
+      }
+    },
+    "run_contract": {
+      "description": "Exact preserved draft; only an owner-source decision and single-root admission can establish acceptance.",
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "kind", "home_id", "task_id", "root_run_id", "owner_context", "intent", "user_intent", "constraints", "completion_criteria", "identity_assurance", "max_uses", "expires_at", "initial_graph_digest", "control_policy_digest", "control_policy", "acceptance_policy_digest", "resource_digests", "requested_targets", "grants", "limits", "budget"],
+      "properties": {
+        "schema_version": {"const": 1}, "kind": {"const": "run-contract-v1"},
+        "home_id": {"$ref": "#/$defs/opaque_id"}, "task_id": {"$ref": "#/$defs/opaque_id"}, "root_run_id": {"$ref": "#/$defs/opaque_id"},
+        "owner_context": {"$ref": "#/$defs/text"}, "intent": {"enum": ["start", "pr_review", "research", "report_only", "qualification"]},
+        "user_intent": {"$ref": "#/$defs/text"}, "constraints": {"$ref": "#/$defs/texts"},
+        "completion_criteria": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "identity_assurance": {"const": "local_interactive_owner"}, "max_uses": {"const": 1},
+        "expires_at": {"type": "string", "format": "date-time", "maxLength": 64},
+        "initial_graph_digest": {"$ref": "#/$defs/digest"}, "control_policy_digest": {"$ref": "#/$defs/digest"}, "acceptance_policy_digest": {"$ref": "#/$defs/digest"},
+        "factory_policy_digest": {"$ref": "#/$defs/digest"},
+        "eligibility_policy": {"$ref": "#/$defs/eligibility_policy_ref"},
+        "qualification_scope": {"$ref": "#/$defs/qualification_scope"},
+        "control_policy": {"$ref": "#/$defs/control_policy"},
+        "resource_digests": {"type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": {"$ref": "#/$defs/digest"}},
+        "repository_scope": {
+          "type": "object", "additionalProperties": false, "required": ["repository", "base_ref", "base_commit", "head_ref", "head_commit"],
+          "properties": {
+            "repository": {"$ref": "#/$defs/text"}, "base_ref": {"$ref": "#/$defs/text"}, "head_ref": {"$ref": "#/$defs/text"},
+            "base_commit": {"type": "string", "pattern": "^(unborn|[a-f0-9]{40}|[a-f0-9]{64})$"}, "head_commit": {"type": "string", "pattern": "^(unborn|[a-f0-9]{40}|[a-f0-9]{64})$"},
+            "pull_request": {"$ref": "#/$defs/text"}
+          }
+        },
+        "requested_targets": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {
+          "type": "object", "additionalProperties": false, "required": ["os", "cpu"],
+          "properties": {"os": {"enum": ["linux", "macos", "windows"]}, "cpu": {"enum": ["amd64", "arm64"]}}
+        }},
+        "grants": {
+          "type": "object", "additionalProperties": false, "required": ["actions", "repair_classes", "publication_classes", "integration_profiles", "execution_profiles", "model_routes"],
+          "properties": {
+            "actions": {"type": "array", "maxItems": 8, "uniqueItems": true, "items": {"enum": ["command_job", "model_call", "artifact_write", "workspace_write", "repair", "publication", "integration", "qualification_canary"]}},
+            "repair_classes": {"$ref": "#/$defs/ids"},
+            "publication_classes": {"type": "array", "maxItems": 2, "uniqueItems": true, "items": {"enum": ["create_pr", "update_pr"]}},
+            "integration_profiles": {"$ref": "#/$defs/digests"}, "execution_profiles": {"$ref": "#/$defs/digests"}, "model_routes": {"$ref": "#/$defs/digests"}
+          }
+        },
+        "limits": {
+          "type": "object", "additionalProperties": false, "required": ["max_activations", "max_graph_revisions", "max_attempts_per_occurrence", "max_loop_iterations", "max_concurrency"],
+          "properties": {
+            "max_activations": {"type": "integer", "minimum": 1, "maximum": 4096}, "max_graph_revisions": {"type": "integer", "minimum": 1, "maximum": 64},
+            "max_attempts_per_occurrence": {"type": "integer", "minimum": 1, "maximum": 4096}, "max_loop_iterations": {"type": "integer", "minimum": 1, "maximum": 20},
+            "max_concurrency": {"type": "integer", "minimum": 1, "maximum": 64}
+          }
+        },
+        "budget": {
+          "type": "object", "additionalProperties": false, "required": ["assurance", "max_model_micro_usd", "max_invocation_micro_usd", "max_concurrent_model_calls", "max_turns", "max_invocation_seconds", "estimated_overshoot_acknowledged"],
+          "properties": {
+            "assurance": {"enum": ["strict_provider_enforced", "estimated_stop", "qualification_candidate"], "default": "strict_provider_enforced"},
+            "max_model_micro_usd": {"$ref": "#/$defs/money"}, "max_invocation_micro_usd": {"$ref": "#/$defs/money"},
+            "max_concurrent_model_calls": {"type": "integer", "minimum": 1, "maximum": 64}, "max_turns": {"type": "integer", "minimum": 1, "maximum": 4096},
+            "max_invocation_seconds": {"type": "integer", "minimum": 1, "maximum": 604800}, "estimated_overshoot_acknowledged": {"type": "boolean"}
+          },
+          "allOf": [{"if": {"properties": {"assurance": {"enum": ["estimated_stop", "qualification_candidate"]}}}, "then": {"properties": {"estimated_overshoot_acknowledged": {"const": true}}}, "else": {"properties": {"estimated_overshoot_acknowledged": {"const": false}}}}]
+        }
+      },
+      "allOf": [{"if": {"properties": {"grants": {"properties": {"actions": {"contains": {"const": "model_call"}}}}}}, "then": {"required": ["eligibility_policy"]}}]
+    },
+    "contract_ref": {
+      "description": "A source reference only; admission must resolve the actual owner decision and exact artifact.",
+      "type": "object", "additionalProperties": false,
+      "required": ["home_id", "task_id", "root_run_id", "decision_id", "artifact_id", "artifact_revision", "artifact_digest", "initial_graph_digest", "control_policy_digest"],
+      "properties": {
+        "home_id": {"$ref": "#/$defs/opaque_id"}, "task_id": {"$ref": "#/$defs/opaque_id"}, "root_run_id": {"$ref": "#/$defs/opaque_id"},
+        "decision_id": {"$ref": "#/$defs/opaque_id"}, "artifact_id": {"$ref": "#/$defs/opaque_id"},
+        "artifact_revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "artifact_digest": {"$ref": "#/$defs/digest"}, "initial_graph_digest": {"$ref": "#/$defs/digest"}, "control_policy_digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "repeat_decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["occurrence_id", "trigger", "trigger_evidence", "affected_nodes", "retained_evidence", "corrective_action", "convergence", "iteration", "input_fingerprint", "finding_fingerprint", "progress_fingerprint", "remaining_allowance"],
+      "properties": {
+        "occurrence_id": {"$ref": "#/$defs/opaque_id"}, "trigger": {"$ref": "#/$defs/trigger"},
+        "trigger_evidence": {"$ref": "#/$defs/opaque_id"}, "failed_predicate": {"$ref": "#/$defs/id"}, "changed_binding": {"$ref": "#/$defs/id"},
+        "affected_nodes": {"type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "retained_evidence": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/opaque_id"}},
+        "corrective_action": {"$ref": "#/$defs/text"}, "convergence": {"$ref": "#/$defs/predicate"},
+        "iteration": {"type": "integer", "minimum": 1, "maximum": 20},
+        "input_fingerprint": {"$ref": "#/$defs/digest"}, "finding_fingerprint": {"$ref": "#/$defs/digest"}, "progress_fingerprint": {"$ref": "#/$defs/digest"},
+        "remaining_allowance": {
+          "type": "object", "additionalProperties": false, "required": ["activations", "graph_revisions", "model_micro_usd"],
+          "properties": {"activations": {"type": "integer", "minimum": 0, "maximum": 4096}, "graph_revisions": {"type": "integer", "minimum": 0, "maximum": 64}, "model_micro_usd": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}}
+        }
+      },
+      "allOf": [{"if": {"properties": {"trigger": {"const": "failed_predicate"}}}, "then": {"required": ["failed_predicate"], "not": {"required": ["changed_binding"]}}, "else": {"required": ["changed_binding"], "not": {"required": ["failed_predicate"]}}}]
+    },
+    "node_evaluation": {
+      "description": "A captured evaluation proposal. Runtime source/authority/independence checks are still required.",
+      "type": "object", "additionalProperties": false,
+      "required": ["home_id", "task_id", "root_run_id", "graph_digest", "occurrence_id", "attempt", "producer_run_id", "producer_kind", "role", "generation", "input_digest", "policy_digest", "candidate_digest", "profile_digest", "check_recipe_digest", "outcome", "predicates", "evidence_refs"],
+      "properties": {
+        "home_id": {"$ref": "#/$defs/opaque_id"}, "task_id": {"$ref": "#/$defs/opaque_id"}, "root_run_id": {"$ref": "#/$defs/opaque_id"},
+        "graph_digest": {"$ref": "#/$defs/digest"}, "occurrence_id": {"$ref": "#/$defs/opaque_id"},
+        "attempt": {"type": "integer", "minimum": 1, "maximum": 4096},
+        "producer_run_id": {"$ref": "#/$defs/opaque_id"}, "conversation_id": {"$ref": "#/$defs/opaque_id"},
+        "producer_kind": {"enum": ["agent", "job", "inline"]},
+        "role": {"enum": ["coordinator", "worker", "reviewer", "verifier", "deterministic"]},
+        "generation": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "input_digest": {"$ref": "#/$defs/digest"}, "policy_digest": {"$ref": "#/$defs/digest"}, "candidate_digest": {"$ref": "#/$defs/digest"},
+        "profile_digest": {"$ref": "#/$defs/digest"}, "check_recipe_digest": {"$ref": "#/$defs/digest"},
+        "outcome": {"$ref": "#/$defs/outcome"},
+        "predicates": {"type": "object", "minProperties": 1, "maxProperties": 64, "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"enum": ["passed", "failed", "unknown"]}},
+        "evidence_refs": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/opaque_id"}}
+      },
+      "allOf": [{"if": {"properties": {"producer_kind": {"const": "agent"}}}, "then": {"required": ["conversation_id"]}, "else": {"not": {"required": ["conversation_id"]}}}]
+    }
+  }
+}

@@ -1,0 +1,285 @@
+# Composed workflow contract
+
+Maisternia validates and installs `composed-workflow-v1` proposals and the skills
+that an AI coordinator uses to carry them out. The coordinator chooses the
+workflow and its next useful action. Tatami owns accepted authority, bounded
+effects, task/session lineage, evidence, budgets and recovery. Successful
+proposal validation grants no permission to run work. The factory runtime and
+backend qualification remain implementation work; installing these resources
+does not provide an executable or qualified factory.
+
+## Read-only validation
+
+```sh
+maisternia workflow validate-composition proposal.json
+maisternia workflow validate-composition --repo /path/to/catalog proposal.json
+maisternia workflow validate-factory factory.json
+maisternia workflow preview-factory factory.json
+maisternia workflow catalog
+maisternia workflow factory-policy
+maisternia workflow validate-factory-policy policy.json
+```
+
+Exit status is 0 for a structurally valid proposal, 1 for an invalid document or
+catalog, and 2 for invalid command usage. The installed/embedded catalog is the
+default. `doctor` compiles the schema offline when present. No command in this
+group adopts a graph, creates a task, launches an agent or modifies a Home.
+
+Use `preview-factory` to show the user the proposed DAG before approval.
+The command validates the proposal against the selected catalog and checks
+the managed policy digest. It shows the named workers, dependency edges,
+approval stops, allowed effects, checks and publication scope. The graph
+digest identifies the DAG and its pinned control policy. The binding digest
+identifies the environment and delivery choices. A change to the DAG can
+leave the binding digest unchanged. Compare both when reviewing a revision.
+
+The preview runs offline, so it cannot verify installed skill bytes on the
+execution host, confirm a qualified agent route or record consent. Show the
+exact run contract with the preview before asking for approval. The owner
+must still verify that contract and the selected resources before launch.
+
+The [schema](../config/schema/composed-workflow.schema.json) defines a strict
+proposal with assessment, pinned resources, control policy and graph. An optional
+contract reference identifies a decision/artifact to resolve at admission; it
+cannot prove acceptance. `$defs/run_contract` defines its exact preserved draft:
+one root/use, initial graph, embedded control policy and matching digest, pinned
+resources/acceptance policy, scope/profile grants, expiry and finite lifetime
+and model-spend limits. Estimated stopping requires explicit overshoot
+acknowledgement; a parsed draft cannot establish eligibility or spend assurance.
+The exact draft also pins the user's intent, constraints and completion criteria;
+mutable task text cannot silently widen that scope.
+
+The optional `qualification_scope` defines a separate synthetic canary draft.
+It requires `intent: qualification`, the `qualification_canary` action and
+`qualification_candidate` accounting. It pins the exact T49 selection, fixed
+prompt digest and launch recipe. The envelope permits one call and one turn,
+with no retry, graph revision, project scope, repair, publication or integration.
+The total and invocation target must match and be at most 1,000,000 microUSD;
+the deadline must be at most 120 seconds. These are validation ceilings, not a
+spending grant or a guaranteed bill cap. The actual target still needs exact
+human acceptance with acknowledged estimated overshoot and unproven accounting.
+The control policy requires human graph adoption and no repeat or adaptation.
+
+Before approval, capture the observed `provider_owned_auth` fact through the
+owner source. Set `auth_source_digest` to SHA256 of that fact's UTF-8 `source_ref`.
+This pins the observed native login, not a configured account label. Every later
+capture and permit check must match this pin. Fresh evidence with the same login
+can refresh its observation time; a changed authentication source needs a new
+exact owner decision. The pin retains no raw account details or credentials.
+
+This draft cannot establish a runtime qualification permit. Tatami must derive
+that permit from the genuine current owner decision, verified native integrity,
+fresh provider-owned authentication and the exact fixed launch boundary. A known
+restricted tuple remains forbidden. The permit cannot authorize ordinary factory
+workers. Qualification accounting retains any observed estimate but holds the
+full reservation while accounting or process closure remains unproven. A reply
+does not qualify whole-tree spending or every isolation condition. Normal factory
+eligibility requires a separate source-based recomputation after evidence exists.
+The shared validator supports this draft; the runtime qualification path remains
+implementation work.
+
+`$defs/node_evaluation` and `$defs/repeat_decision`
+define separate captured-result and corrective-work proposals. Runtime consumers
+must independently check source, ownership, binding, freshness, independence,
+authority and available lifetime allowance before any effect.
+Evaluations identify their producer as an agent, job or inline operation. Only
+agent producers carry a conversation identity; command jobs and inline work
+cannot invent one. The runtime must verify this producer binding at acceptance.
+
+The [synthetic fixture](../internal/workflow/testdata/composition-v1.json)
+illustrates a bounded repair/verification loop. Its resource digests and
+identities are synthetic. It cannot resolve real resources or an accepted grant.
+
+## Coordinator and runtime boundary
+
+The implementation direction is coordinator-led. Branches, parallel paths,
+joins, reusable subflows and repair loops remain useful ways to describe the
+work. The coordinator selects and advances them through existing skills, under
+the selected human or autonomous run contract. A general Go workflow scheduler
+is not a prerequisite for the first usable execution route.
+
+Tatami must still check authority, scope, current revision/generation, source
+identity, effect claims, finite allowances and recovery for each supported
+operation. A proposed prerequisite list or coordinator-authored artifact cannot
+provide its own acceptance or independent verification. After loss, reconcile
+unresolved effects before another dispatch; preserve the original evidence and
+allowances. The installed [coordinator procedure](../config/workflow/composition-control.md)
+defines continuation and evidence-driven repetition in one place.
+
+The thinner route does not claim deterministic enforcement of the complete
+workflow's branch membership, joins, nested loops or delegated step order.
+Those relationships are coordinator-checked unless the selected owner explicitly
+supports the corresponding machine checks. A run requiring an unavailable check
+is unsupported. Preserve this distinction in graph previews and results; plain
+execution and an effect ledger do not establish complete workflow compliance.
+
+The existing graph schema, offline validators and experimental runtime code
+remain preserved. Further graph-engine expansion, timed driver leases and a new
+candidate storage system are deferred while the first production route is proved.
+The Tatami development route now exposes a trusted, bounded, read-only plain/tmux
+command job with a named same-task child. It is an execution primitive; coding
+agents, model-spend assurance, candidate verification, isolated backends and PR
+delivery require their own subsequent qualification.
+
+### Bounded native primitive
+
+In a Tatami build that supplies these commands, use
+`tatami work composed plain-profile --json` to discover its compiled checkout
+inspection recipe and exact profile pin. Discovery creates no Home or grant.
+`accept-contract` and `adopt-graph` consume preserved references and an existing
+genuine owner decision; request JSON cannot supply approval. `plain-step`
+executes one explicitly selected flat job through the normal prepare/claim/native
+journal. `plain-reconcile`, `plain-inspect` and `plain-stop` use the same scoped
+owner and original target. Inspect the build's `work composed --help` for exact
+input and revision/generation requirements. No arbitrary command, Go inline
+phase, coding catalog, model or forge operation is enabled by this route.
+
+The temporary-Home native source test passes dispatch, retained completion,
+inspection of the same pane from a new process and replay without another child
+or task completion. Its human response is simulated; it does not qualify a
+genuine foreground approval journey. Its stop check replays an already-ended
+result, so live CLI cancellation remains a separate proof obligation. This route
+does not advertise full `composed-execution-v1` or `factory-v1` capability.
+
+## Graph integrity
+
+Node kinds are phase, branch, fork, join, subflow, loop and checkpoint. Sibling
+dependencies form a DAG; repetition belongs in a structured loop body. Every
+definition must contribute to a declared completion target. Branches inspect a
+specified typed result and declare outcome routes; unknown results block or
+use a declared recovery route. Unselected paths are skipped, not accepted.
+The schema's join is `all_required_activated`, paired with a fork. A route that
+claims machine-enforced joins must freeze actual occurrence membership,
+including invocation and iteration paths. The thinner route must disclose that
+the coordinator checks this relationship. Static reachability is not a runtime
+success receipt.
+
+Resources pin existing phases/skills or embedded subflows. Inputs and outputs
+declare names and types; resolving a resource grants no capabilities/effects.
+Subflow content digests bind the canonical body. Invocations remain under the
+same task/root; recursive definitions are rejected. Actual agent/job phases
+require a meaningful name. Inline phases create no additional process.
+
+Loops declare purpose, evidence/result predicates for continuation and
+convergence, selected repeat rule, deadline, maximum iterations and blocked or
+failed exhaustion. Their predicates must refer to completion evidence. The
+runtime must still require a verified RepeatDecision and reject repetition
+without progress; static validation cannot establish that work made progress.
+
+Limits are 1 MiB per proposal, 256 node definitions, 1,024 statically expanded
+nodes, nesting depth 8, 64 fork arms, 20 iterations per loop, 4,096 lifetime
+activations including attempts and 64 adopted graph revisions. Evaluation
+proposals are at most 256 KiB with 64 evidence references. Effective runtime
+limits are the intersection of contract, resource and runtime limits. Restart,
+graph edits and retries never replenish lifetime allowances.
+
+JSON is one value with no duplicate object members or unknown fields. Loading
+requires valid UTF-8, enforces the size bound on both raw and canonical bytes,
+and rejects nonregular/symlink files and oversize data. Schema loading uses guarded
+catalog paths and cannot fetch external URL/file references. Diagnostics do not
+print proposal instance values. Identifiers are references, not executable
+expressions, filesystem includes or shell commands.
+
+## Digests and authority
+
+V1 canonical bytes are Go `encoding/json.Marshal` over a decoded JSON value:
+sorted object keys, compact separators, JSON/HTML string escaping, no trailing
+newline. Numbers are integral and restricted to the exact JSON integer range
+where used for revisions/allowances. SHA256 is lowercase hexadecimal. Consumers
+must reproduce these bytes; this is not a claim of RFC 8785 compliance.
+
+The graph binds the control-policy digest. Revision 1 has no predecessor;
+subsequent revisions require one. If an initial contract reference is supplied,
+its Home/task/root, policy and initial graph digest must match. Source acceptance
+and CAS adoption still belong to Tatami; a well-formed invented reference remains
+an untrusted proposal.
+
+## Human involvement and continuation
+
+The [installed control contract](../config/workflow/composition-control.md)
+defines graph preview/adoption, selected human checkpoints, stage delivery,
+evidence reuse, finite repetition and visible current/next-node continuation.
+Autonomous policies cannot hide a human adoption step, human checkpoint or desk
+delivery. A revised filename or document alone does not restart review.
+
+`standard-work` installs this contract and the schema for every target without
+changing Preset schema v1. Phase wrappers use it only in a verified composed run;
+their standalone workflows retain explicit decisions and ordinary guards.
+Missing Tatami capabilities refuse composed execution instead of silently
+creating an unregistered worker or another human approval workflow. No installer
+apply, runtime installation or provider configuration change follows validation.
+
+## Factory choices and resource catalog
+
+`$defs/factory_proposal` wraps the shared composition with entry intent,
+execution profiles, targets, integration pins, repair rules and delivery scope.
+Both entries require human approval of the exact DAG before execution. Set
+`human_involvement` to `supervised` and `graph_adoption` to `human`. Use an empty
+`human_checkpoints` list for uninterrupted execution after approval, or add the
+specific checkpoint nodes needed for this task. An explicit instruction to
+skip optional review leaves repository requirements and exact candidate checks
+in force. Earlier draft `mode` and `mode_bindings` fields are rejected. Rebuild
+old proposals from their intended stops and get approval for the resulting DAG.
+Backend choice is independent. Plain describes the
+native host; the current isolated choices describe Linux workspaces. Validation
+can represent Intel Macs and Windows ARM64 without claiming a qualified runtime.
+PR review additionally pins an evidence reference and exact expected head.
+
+The loader derives a hash of the factory metadata; `validate-factory` prints
+that binding digest without reloading the input. Keep that digest with the
+proposal. Tatami resolves `factory_policy_digest` against the managed policy
+returned by `workflow factory-policy`, also referenced by `policy_ref`. The two
+hashes cover different inputs. Structural validation alone does not establish
+that a selected backend or delivery scope is available or authorized.
+The installed [factory control](../config/workflow/factory-control.md) and
+`/work-factory-start` / `/work-factory-pr-review` entries require both negotiated
+`composed-execution-v1` and `factory-v1`. Those executable owner capabilities are
+still being implemented. Entries return read-only guidance when unsupported.
+
+`workflow catalog` resolves the managed
+[resource descriptors and default compositions](../config/workflow/composition-catalog.json).
+Each source is a manifest resource, read through the guarded catalog paths.
+The output includes its SHA256 source hash and a resource hash over canonical
+`{"contract": <unresolved descriptor>, "source_digest": <source hash>}`.
+The unresolved descriptor omits `digest`. Changing source bytes or descriptor
+semantics changes that pin. Catalog resolution is offline and cannot confer
+effect authority. Runtime admission must compare the resolved full descriptor
+against its trusted catalog and accepted grants.
+
+The coordinator can consider other skills and commands exposed by the active
+harness. The CLI catalog lists managed resources only. Offline validation can
+check a supplied skill descriptor and its references, but cannot authenticate
+a local installation or establish permission to invoke it. Execution requires
+a trusted source for the selected bytes and effects.
+
+The managed `implement` resource emits a typed `candidate`; `verify` consumes
+that candidate through an explicit producer-node/output binding. Verification is
+a non-model job independent of the candidate author. The runtime must resolve
+the retained candidate bytes and evaluation, distinct verification target and
+qualified recipe before execution. Compatible descriptors alone do not enable
+a model producer or qualify a check.
+
+Defaults are optional starting sequences for change, PR report and research
+assessment. They are not executable graphs, fixed phase gates or approval
+policies. The coordinator selects, omits and expands them for the actual task,
+binds semantic inputs and qualified execution/evaluation profiles, and previews
+the resulting graph and finite control policy. Publication and corrective loops
+must be selected explicitly; a default does not authorize either.
+
+The managed [factory policy](../config/workflow/factory-policy.json) has its own
+strict [schema](../config/schema/factory-policy.schema.json). It pins catalog
+phases, entry defaults, evidence requirements
+and finite ceilings. The default repair allowance remains two. Protocol money
+ceilings are not default spend allocations; every run needs a separately accepted
+finite amount. Strict assurance is the default, and estimated stopping still
+requires the exact run's overshoot acknowledgement. Effective limits are the
+intersection of policy, accepted run contract and qualified runtime.
+
+`factory-policy` returns the validated policy plus its canonical digest for a
+proposal's `policy_ref`. `validate-factory-policy` checks a selected document and
+its shared catalog references; `doctor` checks the managed pair when present.
+Unknown fields, changed pins, obsolete mode fields and unbounded values fail.
+The policy is also independently parsed by Tatami's standard-library decoder;
+successful parsing never provides its source acceptance or eligibility proof.
+The opt-in `factories` preset installs these entries, shared phases and controls
+for all four targets. Preset schema v1 and opt-in `apply` remain unchanged.

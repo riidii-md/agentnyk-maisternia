@@ -105,6 +105,19 @@ func TestRepositoryRegistryDefinesCanonicalProviders(t *testing.T) {
 	}
 }
 
+func TestHeadlessSafetyRequiresSeparateEligibilityPolicyBinding(t *testing.T) {
+	registry, err := LoadRegistry(providerRepositoryRoot(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{Codex, Claude, Antigravity} {
+		adapter, found := registry.Resolve(id)
+		if !found || !adapter.Runner.SafeHeadless || adapter.Runner.EligibilityPolicy != "provider-eligibility-v1" {
+			t.Fatal("technical headless safety lacks the account/use policy boundary")
+		}
+	}
+}
+
 func TestValidateAdapterRejectsContractContradictions(t *testing.T) {
 	t.Parallel()
 

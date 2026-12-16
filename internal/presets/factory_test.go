@@ -1,0 +1,100 @@
+package presets
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/riidii-md/agentnyk-maisternia/internal/configurator"
+)
+
+func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
+	t.Parallel()
+	root := repositoryRoot(t)
+	manifest, err := configurator.LoadManifest(root, "config/manifest.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	library, err := LoadLibrary(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	preset, ok := library.Get("standard-work")
+	if !ok {
+		t.Fatal("missing standard-work")
+	}
+	for _, id := range []string{"work-factory-start", "work-factory-pr-review"} {
+		if !slices.Contains(preset.Contents.Commands, id) {
+			t.Fatalf("missing entry %s", id)
+		}
+	}
+	if !slices.Contains(preset.Contents.Settings, "factory-control") {
+		t.Fatal("missing factory control")
+	}
+	for _, id := range []string{"factory-policy", "factory-policy-schema"} {
+		if !slices.Contains(preset.Contents.Settings, id) {
+			t.Fatalf("missing factory policy resource %s", id)
+		}
+	}
+	factory, ok := library.Get("factories")
+	if !ok {
+		t.Fatal("missing opt-in factory preset")
+	}
+	for _, id := range []string{"work-factory-start", "work-factory-pr-review", "work-native-qualification", "work-analyze", "work-plan", "work-run", "work-verify", "work-review"} {
+		if !slices.Contains(factory.Contents.Commands, id) {
+			t.Fatalf("factory preset lacks shared phase %s", id)
+		}
+	}
+	factoryManifest, err := SelectManifest(factory, manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	factoryOutput := filepath.Join(t.TempDir(), "factory-rendered")
+	if err := configurator.Render(root, factoryOutput, factoryManifest, "all"); err != nil {
+		t.Fatal(err)
+	}
+	for _, provider := range []string{".codex", ".claude", ".config/agy", ".hermes"} {
+		for _, name := range []string{"factory-policy.json", "factory-policy.schema.json", "composition-catalog.json"} {
+			if _, err := os.ReadFile(filepath.Join(factoryOutput, filepath.FromSlash(provider), "maisternia", name)); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	selected, err := SelectManifest(preset, manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(t.TempDir(), "rendered")
+	if err := configurator.Render(root, dest, selected, "all"); err != nil {
+		t.Fatal(err)
+	}
+	for _, provider := range []string{".codex", ".claude", ".config/agy", ".hermes"} {
+		data, err := os.ReadFile(filepath.Join(dest, filepath.FromSlash(provider), "maisternia/factory-control.md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range []string{"composed-execution-v1", "factory-v1", "LocalInteractiveOwner", "factory_policy_digest", "same task", "blocked_no_progress", "user-installed", "manual merge", "installed skills and commands", "human_checkpoints", "DAG approval", "T50", "unsupported"} {
+			if !strings.Contains(string(data), want) {
+				t.Errorf("%s missing %q", provider, want)
+			}
+		}
+	}
+	for _, resource := range selected.Resources {
+		if resource.ID != "work-factory-start" && resource.ID != "work-factory-pr-review" {
+			continue
+		}
+		for _, target := range resource.Targets {
+			data, err := os.ReadFile(filepath.Join(dest, filepath.FromSlash(target.Path)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, want := range []string{"composition-control", "factory-control", "DAG", "approval", "read-only"} {
+				if !strings.Contains(string(data), want) {
+					t.Errorf("%s missing %q", target.Path, want)
+				}
+			}
+		}
+	}
+}

@@ -145,6 +145,13 @@ approval boundaries.
 These are conservative declarations. Adding a capability requires an executable
 adapter, a bounded authority mapping, parser behavior, and tests.
 
+`safe_headless=true` also requires the runner to name
+`eligibility_policy: provider-eligibility-v1`. This reference requires a separate
+account/use check; it does not grant one. Routed presets install the shared
+[eligibility policy and schema](PROVIDER-ELIGIBILITY.md). Tatami resolves the
+actual owner facts and rechecks their retained receipt before managed automation.
+Unknown or stale facts cannot be replaced by the adapter's technical safety flag.
+
 ## Configuration Roots
 
 Provider inspection checks paths and file types only. It does not read settings,

@@ -6,6 +6,16 @@ version: 0.6.0
 
 # /work-run - Execute the Approved Plan
 
+## Adopted Graph Control
+
+When invoked in a verified Tatami composed run, read the installed
+`composition-control` contract first. Consume its adopted graph, current/next
+node and accepted checkpoint/delivery/repeat policy. Those controls govern this
+invocation instead of the standalone choreography below. Return phase results
+to the coordinator; do not reopen optional review menus or desk checkpoints.
+Missing source/authority/capability blocks affected execution. Ordinary tool
+guards and mandatory repository requirements remain in force.
+
 When this invocation authors or revises document prose, read the installed
 `readable-output` skill's `references/document-wording.md` and apply it before finalization.
 Before requesting a human response to an actual document, use that skill's
@@ -123,6 +133,44 @@ If capability, account access or authorization blocks the path, report the
 observed limitation and exact missing prerequisite immediately. State what
 would unblock the next action. Do not switch accounts, bypass safeguards or
 build speculative infrastructure. Continue independent authorized work.
+
+### User-directed ordinary Tatami child
+
+Use this path only for an explicitly selected, authorized native task session
+outside managed execution. It runs as the same OS user, without a factory spend
+cap or isolation guarantee. Never use it as a factory fallback. Keep the
+existing routing, disclosure and write permissions. A saved context alone
+does not authorize delegation.
+
+1. Check the selected Tatami executable's help for `actions choices` and
+   `--detach` before opening a store. Never point a development build at a
+   live Home. Use the handoff's exact executable, store and owner registry.
+   Resolve the launching action with `work actions show --id` and its run
+   with `work runs show --id`. Verify Home, task, owner and lineage. Reconcile
+   any existing child before starting another.
+2. Use `work actions choices --context` for the prepared child workspace.
+   Verify its base and approved scope. Require a separate linked worktree for
+   Git writes. Preserve the outcome, allowed files, checks, result location
+   and stop conditions with `work roles preserve-instructions`. Use fresh task
+   revision and Home generation plus a stable operation ID for each mutation.
+3. Prepare one `start-agent` with `work actions prepare`. Bind the selected
+   profile, harness, version, namespace, route, location, context and revision,
+   task, `Runtime: tmux`, meaningful `SessionName`, launching run as `ParentRun`
+   and preserved `Instructions` ID. Set `Writer` only for approved writes.
+   Save the returned action and run IDs and a stable dispatch ID before
+   `work actions dispatch --id <action> --dispatch <dispatch> --detach`.
+   On an uncertain reply, inspect and use `work actions recover` with those
+   same IDs. Do not issue a replacement launch.
+4. Report the child name, run ID, task Sessions inspection target and next
+   check in the launching session. Recheck the exact run and the requested
+   output at handback or deadline. Report missing evidence and interrupted
+   work explicitly. A dispatch receipt proves no task result.
+5. For a patch, compare the full change set against the agreed base, including
+   untracked files and protected tests. Independently apply the scoped patch
+   in a separate clean checkout and run the agreed checks on those exact bytes.
+   Report candidate identity, commands, results and remaining gaps separately
+   from the child's claims. Keep any required independent reviewer or qualified
+   verifier gate in force. A passing patch cannot complete an interrupted run.
 
 Prefer non-login shell execution for routine commands so startup scripts do not
 add unrelated output or latency.

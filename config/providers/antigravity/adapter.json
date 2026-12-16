@@ -47,6 +47,7 @@
     "supported": true,
     "headless": true,
     "safe_headless": true,
+    "eligibility_policy": "provider-eligibility-v1",
     "authorities": [
       "read_only"
     ],

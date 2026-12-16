@@ -48,6 +48,7 @@
     ],
     "hooks": [],
     "settings": [
+      "provider-eligibility-policy", "provider-eligibility-schema",
       "parallel-work-policy", "parallel-plan-schema",
       "work-routing-profile-schema"
     ]

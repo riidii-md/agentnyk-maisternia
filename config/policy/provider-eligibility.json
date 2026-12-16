@@ -1,0 +1,925 @@
+{
+  "schema_version": 1,
+  "id": "provider-eligibility-v1",
+  "revision": 1,
+  "reviewed_at": "2026-12-16T07:14:23Z",
+  "valid_until": "2027-01-15T07:14:23Z",
+  "max_fact_age_seconds": 300,
+  "default_decision": "unresolved",
+  "fact_requirements": {
+    "unmodified_runtime": {
+      "value": true,
+      "provenances": [
+        "observed"
+      ]
+    },
+    "provider_owned_auth": {
+      "value": true,
+      "provenances": [
+        "observed"
+      ]
+    },
+    "authorized_account": {
+      "value": true,
+      "provenances": [
+        "observed",
+        "declared"
+      ]
+    },
+    "credential_isolation": {
+      "value": true,
+      "provenances": [
+        "observed"
+      ]
+    },
+    "entitlement_isolation": {
+      "value": true,
+      "provenances": [
+        "observed"
+      ]
+    },
+    "model_access": {
+      "value": true,
+      "provenances": [
+        "observed"
+      ]
+    },
+    "commercial_terms": {
+      "value": true,
+      "provenances": [
+        "observed",
+        "declared"
+      ]
+    },
+    "trusted_execution": {
+      "value": true,
+      "provenances": [
+        "observed"
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "id": "agy-faq",
+      "url": "https://antigravity.google/docs/faq/",
+      "reviewed_at": "2026-12-15T22:02:19Z"
+    },
+    {
+      "id": "agy-auth",
+      "url": "https://antigravity.google/docs/install/",
+      "reviewed_at": "2026-12-15T22:02:19Z"
+    },
+    {
+      "id": "claude-legal",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "reviewed_at": "2026-12-15T22:02:19Z"
+    },
+    {
+      "id": "codex-auth",
+      "url": "https://learn.chatgpt.com/docs/auth",
+      "reviewed_at": "2026-12-15T22:02:19Z"
+    },
+    {
+      "id": "codex-sdk",
+      "url": "https://learn.chatgpt.com/docs/codex-sdk",
+      "reviewed_at": "2026-12-15T22:02:19Z"
+    },
+    {
+      "id": "codex-app-server",
+      "url": "https://learn.chatgpt.com/docs/app-server",
+      "reviewed_at": "2026-12-16T07:14:23Z"
+    }
+  ],
+  "rules": [
+    {
+      "id": "agy-supported-native",
+      "provider": "antigravity",
+      "product": "antigravity",
+      "interfaces": [
+        "cli_interactive",
+        "cli_headless",
+        "acp",
+        "native_subagent"
+      ],
+      "auth_methods": [
+        "provider_login",
+        "api_key",
+        "cloud_provider"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "eligible",
+      "required_facts": [
+        "unmodified_runtime",
+        "provider_owned_auth",
+        "authorized_account",
+        "credential_isolation",
+        "entitlement_isolation",
+        "model_access"
+      ],
+      "when": {},
+      "evidence": [
+        "agy-faq",
+        "agy-auth"
+      ],
+      "reason_code": "agy-supported-native"
+    },
+    {
+      "id": "claude-personal-native",
+      "provider": "claude",
+      "product": "claude_code",
+      "interfaces": [
+        "cli_interactive",
+        "cli_headless",
+        "native_subagent"
+      ],
+      "auth_methods": [
+        "provider_login",
+        "api_key",
+        "cloud_provider"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service"
+      ],
+      "deployments": [
+        "personal_local"
+      ],
+      "decision": "eligible",
+      "required_facts": [
+        "unmodified_runtime",
+        "provider_owned_auth",
+        "authorized_account",
+        "credential_isolation",
+        "entitlement_isolation",
+        "model_access"
+      ],
+      "when": {},
+      "evidence": [
+        "claude-legal"
+      ],
+      "reason_code": "claude-personal-native"
+    },
+    {
+      "id": "claude-product-native",
+      "provider": "claude",
+      "product": "claude_code",
+      "interfaces": [
+        "cli_interactive",
+        "cli_headless",
+        "native_subagent"
+      ],
+      "auth_methods": [
+        "provider_login",
+        "api_key",
+        "cloud_provider"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service"
+      ],
+      "deployments": [
+        "product_local",
+        "hosted"
+      ],
+      "decision": "eligible",
+      "required_facts": [
+        "unmodified_runtime",
+        "provider_owned_auth",
+        "authorized_account",
+        "credential_isolation",
+        "entitlement_isolation",
+        "model_access",
+        "commercial_terms"
+      ],
+      "when": {},
+      "evidence": [
+        "claude-legal"
+      ],
+      "reason_code": "claude-product-native"
+    },
+    {
+      "id": "claude-sdk-api",
+      "provider": "claude",
+      "product": "claude_code",
+      "interfaces": [
+        "agent_sdk"
+      ],
+      "auth_methods": [
+        "api_key",
+        "cloud_provider"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "eligible",
+      "required_facts": [
+        "unmodified_runtime",
+        "provider_owned_auth",
+        "authorized_account",
+        "credential_isolation",
+        "entitlement_isolation",
+        "model_access",
+        "commercial_terms"
+      ],
+      "when": {},
+      "evidence": [
+        "claude-legal"
+      ],
+      "reason_code": "claude-sdk-api"
+    },
+    {
+      "id": "codex-native-entry",
+      "provider": "codex",
+      "product": "codex",
+      "interfaces": [
+        "cli_interactive",
+        "native_subagent"
+      ],
+      "auth_methods": [
+        "provider_login",
+        "api_key",
+        "enterprise_token"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "editor_frontend"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "eligible",
+      "required_facts": [
+        "unmodified_runtime",
+        "provider_owned_auth",
+        "authorized_account",
+        "credential_isolation",
+        "entitlement_isolation",
+        "model_access"
+      ],
+      "when": {},
+      "evidence": [
+        "codex-auth",
+        "codex-app-server"
+      ],
+      "reason_code": "codex-native-entry"
+    },
+    {
+      "id": "codex-programmatic-auth",
+      "provider": "codex",
+      "product": "codex",
+      "interfaces": [
+        "cli_headless",
+        "agent_sdk"
+      ],
+      "auth_methods": [
+        "api_key",
+        "enterprise_token"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "eligible",
+      "required_facts": [
+        "unmodified_runtime",
+        "provider_owned_auth",
+        "authorized_account",
+        "credential_isolation",
+        "entitlement_isolation",
+        "model_access",
+        "trusted_execution"
+      ],
+      "when": {},
+      "evidence": [
+        "codex-auth",
+        "codex-sdk"
+      ],
+      "reason_code": "codex-programmatic-auth"
+    },
+    {
+      "id": "codex-personal-app-server",
+      "provider": "codex",
+      "product": "codex",
+      "interfaces": [
+        "app_server"
+      ],
+      "auth_methods": [
+        "provider_login",
+        "api_key",
+        "enterprise_token"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "editor_frontend"
+      ],
+      "deployments": [
+        "personal_local"
+      ],
+      "decision": "eligible",
+      "required_facts": [
+        "unmodified_runtime",
+        "provider_owned_auth",
+        "authorized_account",
+        "credential_isolation",
+        "entitlement_isolation",
+        "model_access"
+      ],
+      "when": {},
+      "evidence": [
+        "codex-auth",
+        "codex-app-server"
+      ],
+      "reason_code": "codex-personal-app-server"
+    },
+    {
+      "id": "codex-personal-app-server-programmatic",
+      "provider": "codex",
+      "product": "codex",
+      "interfaces": [
+        "app_server"
+      ],
+      "auth_methods": [
+        "api_key",
+        "enterprise_token"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service"
+      ],
+      "deployments": [
+        "personal_local"
+      ],
+      "decision": "eligible",
+      "required_facts": [
+        "unmodified_runtime",
+        "provider_owned_auth",
+        "authorized_account",
+        "credential_isolation",
+        "entitlement_isolation",
+        "model_access",
+        "trusted_execution"
+      ],
+      "when": {},
+      "evidence": [
+        "codex-auth",
+        "codex-sdk",
+        "codex-app-server"
+      ],
+      "reason_code": "codex-personal-app-server-programmatic"
+    },
+    {
+      "id": "codex-hosted-app-server-login",
+      "provider": "codex",
+      "product": "codex",
+      "interfaces": [
+        "app_server"
+      ],
+      "auth_methods": [
+        "provider_login"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service",
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "hosted"
+      ],
+      "decision": "restricted",
+      "required_facts": [],
+      "when": {},
+      "evidence": [
+        "codex-app-server"
+      ],
+      "reason_code": "codex-hosted-app-server-login"
+    },
+    {
+      "id": "codex-nonlocal-app-server-unresolved",
+      "provider": "codex",
+      "product": "codex",
+      "interfaces": [
+        "app_server"
+      ],
+      "auth_methods": [
+        "provider_login",
+        "api_key",
+        "enterprise_token"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service",
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "product_local",
+        "hosted"
+      ],
+      "decision": "unresolved",
+      "required_facts": [],
+      "when": {},
+      "evidence": [
+        "codex-app-server"
+      ],
+      "reason_code": "codex-nonlocal-app-server-unresolved"
+    },
+    {
+      "id": "codex-subscription-automation-unresolved",
+      "provider": "codex",
+      "product": "codex",
+      "interfaces": [
+        "cli_headless",
+        "agent_sdk",
+        "app_server"
+      ],
+      "auth_methods": [
+        "provider_login"
+      ],
+      "uses": [
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "hosted_service"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "unresolved",
+      "required_facts": [],
+      "when": {},
+      "evidence": [
+        "codex-auth",
+        "codex-sdk"
+      ],
+      "reason_code": "codex-subscription-automation-unresolved"
+    },
+    {
+      "id": "antigravity-replayed-credentials",
+      "provider": "antigravity",
+      "product": "antigravity",
+      "interfaces": [
+        "cli_interactive",
+        "cli_headless",
+        "acp",
+        "app_server",
+        "agent_sdk",
+        "native_subagent",
+        "provider_api",
+        "credential_proxy"
+      ],
+      "auth_methods": [
+        "replayed_credentials"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service",
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "restricted",
+      "required_facts": [],
+      "when": {},
+      "evidence": [
+        "agy-faq"
+      ],
+      "reason_code": "antigravity-replayed-credentials"
+    },
+    {
+      "id": "claude-replayed-credentials",
+      "provider": "claude",
+      "product": "claude_code",
+      "interfaces": [
+        "cli_interactive",
+        "cli_headless",
+        "acp",
+        "app_server",
+        "agent_sdk",
+        "native_subagent",
+        "provider_api",
+        "credential_proxy"
+      ],
+      "auth_methods": [
+        "replayed_credentials"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service",
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "restricted",
+      "required_facts": [],
+      "when": {},
+      "evidence": [
+        "claude-legal"
+      ],
+      "reason_code": "claude-replayed-credentials"
+    },
+    {
+      "id": "codex-replayed-credentials",
+      "provider": "codex",
+      "product": "codex",
+      "interfaces": [
+        "cli_interactive",
+        "cli_headless",
+        "acp",
+        "app_server",
+        "agent_sdk",
+        "native_subagent",
+        "provider_api",
+        "credential_proxy"
+      ],
+      "auth_methods": [
+        "replayed_credentials"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service",
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "restricted",
+      "required_facts": [],
+      "when": {},
+      "evidence": [
+        "codex-auth"
+      ],
+      "reason_code": "codex-replayed-credentials"
+    },
+    {
+      "id": "antigravity-native-credential-proxy",
+      "provider": "antigravity",
+      "product": "antigravity",
+      "interfaces": [
+        "credential_proxy"
+      ],
+      "auth_methods": [
+        "provider_login",
+        "replayed_credentials"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service",
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "restricted",
+      "required_facts": [],
+      "when": {},
+      "evidence": [
+        "agy-faq"
+      ],
+      "reason_code": "antigravity-native-credential-proxy"
+    },
+    {
+      "id": "antigravity-modified-native-runtime",
+      "provider": "antigravity",
+      "product": "antigravity",
+      "interfaces": [
+        "cli_interactive",
+        "cli_headless",
+        "acp",
+        "app_server",
+        "agent_sdk",
+        "native_subagent",
+        "provider_api",
+        "credential_proxy"
+      ],
+      "auth_methods": [
+        "provider_login",
+        "api_key",
+        "enterprise_token",
+        "cloud_provider",
+        "replayed_credentials",
+        "unknown"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service",
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "restricted",
+      "required_facts": [],
+      "when": {
+        "unmodified_runtime": false
+      },
+      "evidence": [
+        "agy-faq"
+      ],
+      "reason_code": "antigravity-modified-native-runtime"
+    },
+    {
+      "id": "antigravity-individual-entitlement-sharing",
+      "provider": "antigravity",
+      "product": "antigravity",
+      "interfaces": [
+        "cli_interactive",
+        "cli_headless",
+        "acp",
+        "app_server",
+        "agent_sdk",
+        "native_subagent",
+        "provider_api",
+        "credential_proxy"
+      ],
+      "auth_methods": [
+        "provider_login"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service",
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "restricted",
+      "required_facts": [],
+      "when": {
+        "entitlement_isolation": false
+      },
+      "evidence": [
+        "agy-faq"
+      ],
+      "reason_code": "antigravity-individual-entitlement-sharing"
+    },
+    {
+      "id": "claude-native-credential-proxy",
+      "provider": "claude",
+      "product": "claude_code",
+      "interfaces": [
+        "credential_proxy"
+      ],
+      "auth_methods": [
+        "provider_login",
+        "replayed_credentials"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service",
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "restricted",
+      "required_facts": [],
+      "when": {},
+      "evidence": [
+        "claude-legal"
+      ],
+      "reason_code": "claude-native-credential-proxy"
+    },
+    {
+      "id": "claude-modified-native-runtime",
+      "provider": "claude",
+      "product": "claude_code",
+      "interfaces": [
+        "cli_interactive",
+        "cli_headless",
+        "acp",
+        "app_server",
+        "agent_sdk",
+        "native_subagent",
+        "provider_api",
+        "credential_proxy"
+      ],
+      "auth_methods": [
+        "provider_login",
+        "api_key",
+        "enterprise_token",
+        "cloud_provider",
+        "replayed_credentials",
+        "unknown"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service",
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "restricted",
+      "required_facts": [],
+      "when": {
+        "unmodified_runtime": false
+      },
+      "evidence": [
+        "claude-legal"
+      ],
+      "reason_code": "claude-modified-native-runtime"
+    },
+    {
+      "id": "claude-individual-entitlement-sharing",
+      "provider": "claude",
+      "product": "claude_code",
+      "interfaces": [
+        "cli_interactive",
+        "cli_headless",
+        "acp",
+        "app_server",
+        "agent_sdk",
+        "native_subagent",
+        "provider_api",
+        "credential_proxy"
+      ],
+      "auth_methods": [
+        "provider_login"
+      ],
+      "uses": [
+        "native_session",
+        "native_child",
+        "external_review",
+        "factory_worker",
+        "direct_ci",
+        "editor_frontend",
+        "hosted_service",
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "restricted",
+      "required_facts": [],
+      "when": {
+        "entitlement_isolation": false
+      },
+      "evidence": [
+        "claude-legal"
+      ],
+      "reason_code": "claude-individual-entitlement-sharing"
+    },
+    {
+      "id": "agy-raw-harness-proxy",
+      "provider": "antigravity",
+      "product": "antigravity",
+      "interfaces": [
+        "cli_interactive",
+        "cli_headless",
+        "acp",
+        "app_server",
+        "agent_sdk",
+        "native_subagent",
+        "provider_api",
+        "credential_proxy"
+      ],
+      "auth_methods": [
+        "provider_login",
+        "api_key",
+        "enterprise_token",
+        "cloud_provider",
+        "replayed_credentials",
+        "unknown"
+      ],
+      "uses": [
+        "raw_inference_backend"
+      ],
+      "deployments": [
+        "personal_local",
+        "product_local",
+        "hosted"
+      ],
+      "decision": "restricted",
+      "required_facts": [],
+      "when": {},
+      "evidence": [
+        "agy-faq"
+      ],
+      "reason_code": "agy-raw-harness-proxy"
+    }
+  ]
+}

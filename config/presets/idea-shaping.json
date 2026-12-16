@@ -84,6 +84,7 @@
     ],
     "hooks": [],
     "settings": [
+      "provider-eligibility-policy", "provider-eligibility-schema",
       "design-graph-policy", "review-policy", "review-report-schema",
       "work-routing-profile-schema"
     ]

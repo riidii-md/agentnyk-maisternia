@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maisternia.invalid/factory-policy.schema.json",
+  "title": "Managed factory-policy-v1 limits (not execution authority)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "revision",
+    "entries",
+    "phase_bindings",
+    "required_capabilities",
+    "evidence_rules",
+    "budget_limits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "const": "factory-v1"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "entries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "new_work",
+        "pr_review"
+      ],
+      "properties": {
+        "new_work": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "default_compositions",
+            "repair_classes",
+            "publication_classes"
+          ],
+          "properties": {
+            "command": {
+              "const": "work-factory-start"
+            },
+            "default_compositions": {
+              "type": "array",
+              "maxItems": 256,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,127}$"
+              },
+              "minItems": 1
+            },
+            "repair_classes": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 2,
+              "items": {
+                "enum": [
+                  "failed_predicate",
+                  "semantic_input_changed"
+                ]
+              }
+            },
+            "publication_classes": {
+              "const": [
+                "create_pr"
+              ]
+            }
+          }
+        },
+        "pr_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "default_compositions",
+            "repair_classes",
+            "publication_classes"
+          ],
+          "properties": {
+            "command": {
+              "const": "work-factory-pr-review"
+            },
+            "default_compositions": {
+              "type": "array",
+              "maxItems": 256,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,127}$"
+              },
+              "minItems": 1
+            },
+            "repair_classes": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 2,
+              "items": {
+                "enum": [
+                  "failed_predicate",
+                  "semantic_input_changed"
+                ]
+              }
+            },
+            "publication_classes": {
+              "const": [
+                "create_pr",
+                "update_pr"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "phase_bindings": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 256,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_.-]{0,127}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "required_capabilities": {
+      "const": [
+        "composed-execution-v1",
+        "factory-v1"
+      ]
+    },
+    "evidence_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initial_acceptance",
+        "phase_acceptance",
+        "independent_review",
+        "verification",
+        "publication",
+        "reuse"
+      ],
+      "properties": {
+        "initial_acceptance": {
+          "const": "local_interactive_owner"
+        },
+        "phase_acceptance": {
+          "const": "source_verified_evaluation"
+        },
+        "independent_review": {
+          "const": "when_required"
+        },
+        "verification": {
+          "const": "exact_candidate_required_for_code"
+        },
+        "publication": {
+          "const": "actual_receipt_manual_merge"
+        },
+        "reuse": {
+          "const": "original_semantic_binding"
+        }
+      }
+    },
+    "budget_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_repair_iterations",
+        "max_repair_iterations",
+        "max_activations",
+        "max_graph_revisions",
+        "max_loop_iterations",
+        "max_concurrency",
+        "max_attempts_per_occurrence",
+        "max_model_micro_usd",
+        "max_invocation_micro_usd",
+        "max_turns",
+        "max_invocation_seconds",
+        "assurances",
+        "default_assurance"
+      ],
+      "properties": {
+        "default_repair_iterations": {
+          "const": 2
+        },
+        "max_repair_iterations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "max_activations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "max_graph_revisions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "max_loop_iterations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "max_concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "max_attempts_per_occurrence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "max_model_micro_usd": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "max_invocation_micro_usd": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "max_turns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "max_invocation_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800
+        },
+        "assurances": {
+          "const": [
+            "strict_provider_enforced",
+            "estimated_stop"
+          ]
+        },
+        "default_assurance": {
+          "const": "strict_provider_enforced"
+        }
+      }
+    }
+  }
+}

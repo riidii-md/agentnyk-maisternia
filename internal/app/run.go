@@ -38,6 +38,14 @@ Usage:
   maisternia apply [options] --yes
   maisternia event validate [options] <event.json>
   maisternia review validate [options] <review.json>
+  maisternia workflow validate-composition [options] <graph.json>
+  maisternia workflow validate-factory [options] <factory.json>
+  maisternia workflow preview-factory [options] <factory.json>
+  maisternia workflow validate-factory-policy [options] <policy.json>
+  maisternia workflow catalog [options]
+  maisternia workflow factory-policy [options]
+  maisternia workflow provider-eligibility-policy [options]
+  maisternia workflow validate-provider-eligibility-policy [options] <policy.json>
   maisternia provider list [options]
   maisternia provider inspect [options] <provider>
   maisternia provider doctor [options] [provider|all]
@@ -99,6 +107,8 @@ func RunWithIO(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return runEventCommand(args[1:], stdout, stderr)
 	case "review":
 		return runReviewCommand(args[1:], stdout, stderr)
+	case "workflow":
+		return runWorkflowCommand(args[1:], stdout, stderr)
 	case "provider":
 		return runProviderCommand(args[1:], stdout, stderr)
 	case "doctor", "inventory", "plan", "render", "apply":
@@ -122,6 +132,42 @@ func RunWithIO(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 	switch command {
 	case "doctor":
+		eligibilityPresent, err := workflow.ProviderEligibilityPolicyPresent(options.repo)
+		if err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
+		if eligibilityPresent {
+			if _, err := workflow.LoadProviderEligibilityPolicy(options.repo); err != nil {
+				fmt.Fprintf(stderr, "error: %v\n", err)
+				return 1
+			}
+			fmt.Fprintln(stdout, "provider eligibility policy valid: dated sources and fact requirements (no execution authority)")
+		}
+		compositionPresent, err := workflow.CompositionSchemaPresent(options.repo)
+		if err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
+		if compositionPresent {
+			if err := workflow.CheckCompositionSchema(options.repo); err != nil {
+				fmt.Fprintf(stderr, "error: %v\n", err)
+				return 1
+			}
+			fmt.Fprintln(stdout, "composition schema validator compatible: JSON Schema 2020-12 (offline)")
+		}
+		factoryPresent, err := workflow.FactoryPolicyPresent(options.repo)
+		if err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
+		if factoryPresent {
+			if _, err := workflow.LoadFactoryPolicy(options.repo); err != nil {
+				fmt.Fprintf(stderr, "error: %v\n", err)
+				return 1
+			}
+			fmt.Fprintln(stdout, "factory policy valid: offline schema, shared phase pins and finite execution limits (no execution authority)")
+		}
 		reviewPresent, err := workflow.ReviewSchemaPresent(options.repo)
 		if err != nil {
 			fmt.Fprintf(stderr, "error: %v\n", err)

@@ -131,6 +131,9 @@
     "runner": {
       "type": "object",
       "additionalProperties": false,
+      "allOf": [
+        {"if": {"properties": {"safe_headless": {"const": true}}}, "then": {"required": ["eligibility_policy"]}}
+      ],
       "required": [
         "supported",
         "headless",
@@ -142,6 +145,7 @@
         "supported": {"type": "boolean"},
         "headless": {"type": "boolean"},
         "safe_headless": {"type": "boolean"},
+        "eligibility_policy": {"const": "provider-eligibility-v1"},
         "authorities": {
           "type": "array",
           "items": {

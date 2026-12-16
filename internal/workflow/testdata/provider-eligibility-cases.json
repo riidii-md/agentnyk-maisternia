@@ -1,0 +1,1538 @@
+{
+  "schema_version": 1,
+  "policy_id": "provider-eligibility-v1",
+  "policy_revision": 1,
+  "cases": [
+    {
+      "name": "agy-own-native-headless-review",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "antigravity",
+          "product": "antigravity",
+          "interface": "cli_headless",
+          "native_version": "1.5.31",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "external_review",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "eligible"
+    },
+    {
+      "name": "agy-own-native-worker",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "antigravity",
+          "product": "antigravity",
+          "interface": "cli_headless",
+          "native_version": "1.5.31",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "eligible"
+    },
+    {
+      "name": "agy-raw-proxy-visible",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "antigravity",
+          "product": "antigravity",
+          "interface": "cli_interactive",
+          "native_version": "1.5.31",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "raw_inference_backend",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "restricted"
+    },
+    {
+      "name": "agy-raw-proxy-headless",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "antigravity",
+          "product": "antigravity",
+          "interface": "cli_headless",
+          "native_version": "1.5.31",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "raw_inference_backend",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "restricted"
+    },
+    {
+      "name": "agy-replayed-credential",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "antigravity",
+          "product": "antigravity",
+          "interface": "cli_headless",
+          "native_version": "1.5.31",
+          "auth_method": "replayed_credentials",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "restricted"
+    },
+    {
+      "name": "agy-modified-runtime",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "antigravity",
+          "product": "antigravity",
+          "interface": "cli_headless",
+          "native_version": "1.5.31",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "external_review",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": false,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "restricted"
+    },
+    {
+      "name": "agy-unknown-runtime-is-not-false",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "antigravity",
+          "product": "antigravity",
+          "interface": "cli_headless",
+          "native_version": "1.5.31",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "external_review",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": false,
+            "provenance": "unknown",
+            "source_ref": "fixture-unavailable"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "unresolved"
+    },
+    {
+      "name": "claude-personal-native-own-login",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "claude",
+          "product": "claude_code",
+          "interface": "cli_headless",
+          "native_version": "2.1.332",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "eligible"
+    },
+    {
+      "name": "claude-hosted-agreement",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "claude",
+          "product": "claude_code",
+          "interface": "cli_headless",
+          "native_version": "2.1.332",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "hosted",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "eligible"
+    },
+    {
+      "name": "claude-hosted-no-agreement",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "claude",
+          "product": "claude_code",
+          "interface": "cli_headless",
+          "native_version": "2.1.332",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "hosted",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "unresolved"
+    },
+    {
+      "name": "claude-sdk-api",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "claude",
+          "product": "claude_code",
+          "interface": "agent_sdk",
+          "native_version": "2.1.332",
+          "auth_method": "api_key",
+          "account_scope": "fixture-account",
+          "use": "external_review",
+          "deployment": "hosted",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "eligible"
+    },
+    {
+      "name": "claude-sdk-subscription-unresolved",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "claude",
+          "product": "claude_code",
+          "interface": "agent_sdk",
+          "native_version": "2.1.332",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "unresolved"
+    },
+    {
+      "name": "codex-native-subagent",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "codex",
+          "product": "codex",
+          "interface": "native_subagent",
+          "native_version": "0.172.0",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "native_child",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "eligible"
+    },
+    {
+      "name": "codex-app-server-frontend",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "codex",
+          "product": "codex",
+          "interface": "app_server",
+          "native_version": "0.172.0",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "editor_frontend",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "eligible"
+    },
+    {
+      "name": "codex-cli-api-worker",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "codex",
+          "product": "codex",
+          "interface": "cli_headless",
+          "native_version": "0.172.0",
+          "auth_method": "api_key",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "eligible"
+    },
+    {
+      "name": "codex-enterprise-token-ci",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "codex",
+          "product": "codex",
+          "interface": "cli_headless",
+          "native_version": "0.172.0",
+          "auth_method": "enterprise_token",
+          "account_scope": "fixture-account",
+          "use": "direct_ci",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "eligible"
+    },
+    {
+      "name": "codex-subscription-worker-unresolved",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "codex",
+          "product": "codex",
+          "interface": "cli_headless",
+          "native_version": "0.172.0",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "unresolved"
+    },
+    {
+      "name": "codex-unknown-model-access",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "codex",
+          "product": "codex",
+          "interface": "cli_headless",
+          "native_version": "0.172.0",
+          "auth_method": "api_key",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "unresolved"
+    },
+    {
+      "name": "technical-fact-declaration-is-insufficient",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "claude",
+          "product": "claude_code",
+          "interface": "cli_headless",
+          "native_version": "2.1.332",
+          "auth_method": "api_key",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "unresolved"
+    },
+    {
+      "name": "stale-facts",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "antigravity",
+          "product": "antigravity",
+          "interface": "cli_headless",
+          "native_version": "1.5.31",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "personal_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:04:23Z",
+        "valid_until": "2026-12-16T08:14:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "unresolved"
+    },
+    {
+      "name": "codex-hosted-app-server-login",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "codex",
+          "product": "codex",
+          "interface": "app_server",
+          "native_version": "0.172.0",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "editor_frontend",
+          "deployment": "hosted",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "restricted"
+    },
+    {
+      "name": "codex-product-local-app-server-login",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "codex",
+          "product": "codex",
+          "interface": "app_server",
+          "native_version": "0.172.0",
+          "auth_method": "provider_login",
+          "account_scope": "fixture-account",
+          "use": "editor_frontend",
+          "deployment": "product_local",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "unresolved"
+    },
+    {
+      "name": "codex-hosted-app-server-api",
+      "at": "2026-12-16T07:15:23Z",
+      "snapshot": {
+        "schema_version": 1,
+        "selection": {
+          "provider": "codex",
+          "product": "codex",
+          "interface": "app_server",
+          "native_version": "0.172.0",
+          "auth_method": "api_key",
+          "account_scope": "fixture-account",
+          "use": "factory_worker",
+          "deployment": "hosted",
+          "route_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "model": "fixture-model"
+        },
+        "owner_scope": "fixture-owner",
+        "source_ref": "fixture-metadata",
+        "observed_at": "2026-12-16T07:14:53Z",
+        "valid_until": "2026-12-16T07:17:23Z",
+        "facts": {
+          "unmodified_runtime": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "provider_owned_auth": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "authorized_account": {
+            "value": true,
+            "provenance": "declared",
+            "source_ref": "fixture-native-metadata"
+          },
+          "credential_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "entitlement_isolation": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "model_access": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "commercial_terms": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          },
+          "trusted_execution": {
+            "value": true,
+            "provenance": "observed",
+            "source_ref": "fixture-native-metadata"
+          }
+        }
+      },
+      "expected": "unresolved"
+    }
+  ]
+}
