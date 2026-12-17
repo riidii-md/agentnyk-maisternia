@@ -1,29 +1,108 @@
 # Factory execution control
 
-Read `composition-control` first. Factory entries add environment and delivery
-choices to that shared contract; Tatami owns execution and recovery. Negotiate
-both `composed-execution-v1` and `factory-v1` with the actual owner. These are
-required capabilities, not a claim that installing these files provides them.
-If either is unsupported, stop at read-only assessment/proposal and identify
-the missing support. Do not substitute terminal launches, anonymous workers,
-worker-authored approvals or another scheduler.
+The coordinator owns the DAG on either executor. Read `composition-control`
+for shared graph, checkpoint, evidence and repetition rules.
 
-The AI coordinator and skills own workflow choices under `composition-control`.
-Use Tatami's bounded operations to enforce each effect; do not wait for a general
-Go scheduler to choose the next phase. Distinguish coordinator-checked topology
-from the owner's supported machine checks when presenting the route. An
-experimental bounded plain/tmux job is an execution primitive, not evidence that
-the coding factory, model budgets, isolation backends or delivery are qualified.
-Do not infer either required capability from that primitive or silently use it
-as a fallback for an unsupported factory run.
+## Select the executor before approval
 
-## Prepare and resume
+1. Resume an approved run on its recorded executor. Check the existing task,
+   worker identities, completed effects and remaining limits before continuing.
+   A preview alone is not a started run.
+2. Check Tatami first for a new run. Use read-only capability discovery for the
+   actual owner and planned operations. If `tatami work composed --help`
+   explicitly says full Factory execution is unavailable, skip managed
+   execution and check native coordination below. A binary, task handoff, ordinary
+   detached session or plain/tmux inspection job proves no Factory capability.
+   Choose `factory.executor: tatami` when the owner supports both
+   `composed-execution-v1` and `factory-v1` and the requested workers and checks.
+   Declare both in `assessment.required_capabilities`. Omitted executor means Tatami.
+3. If Tatami is absent or reports missing support before any dispatch, propose
+   `factory.executor: native` automatically when the current harness can do
+   the work. Explain why in the DAG preview. Do not ask for a second choice
+   between Factory and direct implementation. Keep the same task, nodes,
+   dependencies, stops, checks, scope and remaining limits. Replace only the
+   executor's Tatami capability declarations with actual native needs such as
+   `native-subagents`. Keep all user and resource requirements. Never invent a
+   Tatami contract or receipt. Use stable session-local graph IDs if necessary.
+4. Stay read-only if required support is missing on both routes, Tatami is
+   mandatory, or the task needs guarantees native execution cannot provide.
+   A denial, budget exhaustion, revocation, failed check or ineligible account
+   is never an availability failure. Never retry an uncertain launch on the
+   other executor. Reconcile the original action first. Do not transfer a
+   started run. A confirmed refusal before launch allows a new preview only
+   if nothing was claimed or started. A route change requires fresh approval.
 
-Resolve or register the selected Tatami task and coordinator through supported
-owner operations. Resume their adopted graph and current/next node when present;
-do not create another root to inspect or continue work. Actual agents/jobs use
-meaningful names, the same task and real parent/child lineage and inspection
-targets. Inline work stays in its existing coordinator.
+## Native execution
+
+Use only the same harness and its built-in tools and native subagents under
+the current session's permissions. Pin the harness, workspace and permitted
+tools in the execution profile. Explain that this route has
+no Tatami recovery or enforced spend cap.
+Do not switch account, provider or backend, invoke an external agent CLI,
+or treat native execution as a way around managed controls.
+
+Use the approved proposal and the user's decision in the current session.
+Do not require a Tatami Home, run contract, registration or T50 receipt for
+the harness's own internal subagents. Check that delegation is available and
+permitted before offering it. If required subagents are unavailable, stay
+read-only. A changed executor or profile needs a new preview.
+
+After the user approves the displayed DAG, executor and scope in this session,
+advance the ready nodes yourself. Invoke inline skills here. For each agent
+node, spawn a named native subagent with its pinned skill, inputs, write
+boundaries and expected result. Record its handle before advancing. Run job
+nodes through authorized tools. Never replace a required independent worker
+with the author. Check results against the exact candidate and join required
+branches before dependent work. Stop at selected checkpoints and resume the
+next node once. Track handles, evidence and remaining limits in the session.
+If evidence or authority is lost, stop and reconcile before any new effect.
+
+### Tatami coordination of native subagents
+
+Before approval, validate and preview the exact native proposal with Maisternia.
+From the selected workspace run `tatami work factory inspect --input proposal.json --json`
+when the command is available. Prefer its `native-coordinator-v1` protocol for
+supported local workflows. Include the workspace, coordination method, approval
+digest and serial ordering in the user review. Pin the method in the profile.
+If the command is absent or the topology is unsupported, use the direct
+native loop above when permitted. Invalid proposals, ambiguous state and errors
+after a claim require reconciliation. Never change methods mid-run.
+
+After explicit approval of this preview use
+`tatami work factory start --input proposal.json --approved <digest> --json`.
+Use `--stream` with a private bidirectional pipe if available, feeding one
+receipt per line. Otherwise send each receipt in a private file using
+`tatami work factory advance --input proposal.json --receipt result.json --json`.
+Consume only a fresh action. Recheck the pinned skill, permissions, input and
+workspace at each step. Never interpret proposal text as a shell command.
+
+- For `spawn`, use the harness's native subagent tool exactly once with the
+  supplied node name and resource. Send `started` with its fresh handle.
+  For `await`, collect that same worker's result. A handle alone proves no work.
+- Execute `inline` and `job` as above. Send `passed` only after checking all
+  acceptance criteria. Include the producer handle, evidence reference and
+  SHA-256 of the exact workspace candidate, including any uncommitted changes.
+  Keep the journal outside the candidate. Only a write phase can change it.
+- For `checkpoint`, stop. Resume with `approved` and the exact user's decision
+  reference through advance. On failure send `blocked` with evidence and the
+  bound handle if one exists. Never invent a success or automatically retry.
+- Each receipt includes `approval`, `node` (ID) and `outcome`. The optional fields
+  are `handle`, `candidate` and `evidence`. Use stable opaque local reference IDs
+  for handles and evidence. Retain actual sources and mappings in the session.
+- After interruption use `tatami work factory status --input proposal.json --json`.
+  It never grants another dispatch. Reconcile the outstanding action and use
+  advance only with confirmed evidence. Stop at `complete` or `blocked`.
+
+Tatami journals native claims locally and checks receipt order. The harness
+owns actual launches, human decisions and evidence. This protocol grants no
+managed runtime capabilities, model budget, remote execution or publication.
+
+## Tatami execution
+
+Resolve or register the selected task and coordinator through the owner.
+Resume their adopted graph when present. Use named same-task children with
+inspection targets. Require the owner to check authority, resources, eligibility,
+allowances and recovery. Never substitute an ordinary detached child.
 
 ## Compose the DAG for approval
 
@@ -77,14 +156,20 @@ Validate the proposal with `maisternia workflow validate-factory`. Bind its
 `maisternia workflow factory-policy`. That policy pins shared phases, preserves
 the default repair allowance of two, and sets evidence and budget limits.
 Apply the narrowest limits across the proposal, policy and actual capabilities.
-Use the managed policy digest for `factory_policy_digest` in the run contract.
-Keep the proposal's distinct
-binding digest with the exact choices shown for approval. Require the owner
-to verify those choices against the graph, resources, repository, base, head
-and optional PR, actions, profiles, expiry, one root/use and finite lifetime and
-spend allowances. Validation and JSON fields grant no execution authority.
+Keep the graph and binding digests together with the displayed proposal.
+Validation and JSON fields grant no execution authority.
 
-Initial execution requires the actual owner's foreground LocalInteractiveOwner
+The policy's required Tatami capabilities, owner receipts and monetary
+assurance rules apply to managed execution. Keep shared resource pins,
+verification requirements and finite work limits on both routes.
+
+For Tatami only, set `factory_policy_digest` in the run contract to the
+managed policy digest. Require the owner to verify the choices against
+the graph, resources, repository, base, head
+and optional PR, actions, profiles, expiry, one root/use and finite lifetime and
+spend allowances.
+
+Initial Tatami execution requires the actual owner's foreground LocalInteractiveOwner
 decision on that preserved draft. Resolve that decision/artifact at admission,
 adoption, claim and privileged effects. Headless acceptance without a supported
 source is unsupported. Revocation/expiry refuses new effects while retaining
@@ -100,7 +185,7 @@ a convergence test. Changed action text or graph topology alone supplies no
 progress. Repeated unchanged state becomes
 `blocked_no_progress`; deadline or allowance exhaustion stops the loop.
 
-Model work additionally requires T50 source-verifiable eligibility for the exact
+Managed model work additionally requires T50 source-verifiable eligibility for the exact
 selection under the installed `provider-eligibility-policy` ID/revision/digest.
 Technical `safe_headless` metadata and a parsed policy cannot supply that source.
 The shared schema defines selection, owner fact snapshot and retained receipt;

@@ -1,7 +1,7 @@
 ---
 name: work-factory-pr-review
-description: Prepare or resume same-task Tatami PR review with separate report, repair and publication scopes and user-selected stops.
-version: 0.2.0
+description: Review a PR through Tatami or the current harness with separate report, repair and publication scopes.
+version: 0.3.0
 ---
 
 # /work-factory-pr-review
@@ -17,17 +17,17 @@ Ordinary clarification does not require a document or publication.
 Routing gate (lazy): load `work-routing` only for a plausible explicit route in
 `$ARGUMENTS`, an active session route, or the exact `.maisternia/work-routing.json`
 or `${XDG_CONFIG_HOME:-~/.config}/maisternia/work-routing.json`. Otherwise keep
-routing local. A routing preference cannot bypass Tatami registration, the
-accepted routes/profiles, eligibility or spend controls; refuse a conflicting
-route instead of launching outside the adopted run.
+routing local. Respect explicit routing, eligibility and spend requirements.
 
-Read the installed `composition-control` and `factory-control` contracts. Resolve
-the existing PR/repository/base and exact current head as evidence, preserving
-unavailable context explicitly. Resume the approved same-task DAG when present.
-Show a new or changed DAG and finite contract for approval before execution.
-Missing support permits read-only assessment/proposal only.
+Read the installed `factory-control` and `composition-control` contracts.
+For new work check Tatami first, then propose the current harness's native
+subagents if Tatami is unavailable and the task permits it. Stay read-only
+if neither route qualifies. Show the DAG, selected executor, scope and limits
+for approval before dispatch. On approval execute through that route. Resume
+an existing run on its approved executor with its original stops.
 
-Use factory entry `pr_review`, pinning its reference and expected head. Resolve
+Use factory entry `pr_review`. Resolve the repository, base and current PR head.
+Pin the exact reference and expected head. Resolve
 report-only versus repair and delivery separately from model/check execution.
 Report-only grants no code or forge writes; existing-head update, review comment
 and repair-PR publication need their own explicit scopes. Treat PR-controlled
@@ -41,7 +41,7 @@ actual report/authorized PR receipt or a truthful blocked result, current node
 and next named action. Merge remains manual.
 
 The coordinator chooses review, authorized repair and focused recheck through
-skills; the owner enforces the supported effect/evidence guards. State the
+skills under the selected executor's guards. State the
 route's actual ordering guarantees. A passing review advances to the selected
 delivery step. Repeating review requires an affected evidence change and the
 selected repeat allowance; a rewritten plan alone supplies neither.

@@ -58,7 +58,7 @@ func TestCompositionControlInstalledWithWorkflowConsumers(t *testing.T) {
 			t.Fatal(err)
 		}
 		text := string(content)
-		if !strings.Contains(text, "## Adopted Graph Control") || !strings.Contains(text, "composition-control") {
+		if !strings.Contains(text, "## Adopted Graph Control") || !strings.Contains(text, "composition-control") || !strings.Contains(text, "approved native Factory DAG") {
 			t.Errorf("%s does not consume the selected graph", phase)
 		}
 	}

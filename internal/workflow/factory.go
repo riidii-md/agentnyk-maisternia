@@ -17,6 +17,7 @@ type FactoryProposal struct {
 
 type FactoryBinding struct {
 	Entry               string              `json:"entry"`
+	Executor            string              `json:"executor,omitempty"`
 	PolicyRef           PinnedReference     `json:"policy_ref"`
 	Backend             FactoryBackend      `json:"backend"`
 	RepairRuleIDs       []string            `json:"repair_rule_ids"`
@@ -91,8 +92,26 @@ func (p FactoryProposal) validateBinding() error {
 	if f.PolicyRef.ID != "factory-v1" {
 		return bad("a managed factory-v1 policy reference is required")
 	}
-	if !slices.Contains(c.Assessment.RequiredCapabilities, "composed-execution-v1") || !slices.Contains(c.Assessment.RequiredCapabilities, "factory-v1") {
-		return bad("required Tatami capabilities must be declared")
+	caps := c.Assessment.RequiredCapabilities
+	switch f.Executor {
+	case "", "tatami": // Existing proposals keep their original executor and digest.
+		if !slices.Contains(caps, "composed-execution-v1") || !slices.Contains(caps, "factory-v1") {
+			return bad("required Tatami capabilities must be declared")
+		}
+	case "native":
+		needsTatami := func(required []string) bool {
+			return slices.Contains(required, "composed-execution-v1") || slices.Contains(required, "factory-v1")
+		}
+		if c.ContractRef != nil || needsTatami(caps) {
+			return bad("native execution cannot inherit a Tatami contract or require its runtime")
+		}
+		for _, r := range c.Resources {
+			if needsTatami(r.Capabilities) || slices.Contains(r.Effects, "qualification_canary") {
+				return bad("native execution cannot use a Tatami-only resource")
+			}
+		}
+	default:
+		return bad("unknown executor")
 	}
 	if c.ControlPolicy.GraphAdoption != "human" || c.ControlPolicy.HumanInvolvement != "supervised" {
 		return bad("factory execution requires human approval of the proposed DAG")

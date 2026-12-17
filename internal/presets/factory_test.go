@@ -75,6 +75,11 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		for _, rule := range []string{"tatami work factory inspect", "tatami work factory start", "tatami work factory advance", "tatami work factory status", "Check Tatami first", "factory.executor", "native subagents", "before any dispatch", "Never retry an uncertain launch", "fresh approval", "same harness", "no Tatami recovery or enforced spend cap"} {
+			if !strings.Contains(string(data), rule) {
+				t.Errorf("%s missing Factory route rule %q", provider, rule)
+			}
+		}
 		for _, want := range []string{"composed-execution-v1", "factory-v1", "LocalInteractiveOwner", "factory_policy_digest", "same task", "blocked_no_progress", "user-installed", "manual merge", "installed skills and commands", "human_checkpoints", "DAG approval", "T50", "unsupported"} {
 			if !strings.Contains(string(data), want) {
 				t.Errorf("%s missing %q", provider, want)
@@ -89,6 +94,9 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 			data, err := os.ReadFile(filepath.Join(dest, filepath.FromSlash(target.Path)))
 			if err != nil {
 				t.Fatal(err)
+			}
+			if !strings.Contains(string(data), "Tatami first") || !strings.Contains(string(data), "current harness") {
+				t.Errorf("%s omits Tatami-first selection or native fallback", target.Path)
 			}
 			for _, want := range []string{"composition-control", "factory-control", "DAG", "approval", "read-only"} {
 				if !strings.Contains(string(data), want) {

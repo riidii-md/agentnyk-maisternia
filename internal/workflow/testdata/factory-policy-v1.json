@@ -36,35 +36,35 @@
   "phase_bindings": {
     "assess": {
       "id": "assess",
-      "digest": "19161a43d736991a26b716488352a66f69348d8847793fa8d20710b1e5495b92"
+      "digest": "548d1952568988676a432493f9ca482f1f68cb5f74e155cf58f0cc8226454abc"
     },
     "research": {
       "id": "research",
-      "digest": "2dc0b6ff6d12a46b43698ec0ac1176a0aaa454151050d9fecd77d654ba2b8277"
+      "digest": "17aaec5648bbbeaa60f7476e325d3ad01eda1cfba6465da25a6ad3768580f5ee"
     },
     "direction": {
       "id": "direction",
-      "digest": "93b02467b3feba6defa2a2df04aaa6e77ed12c42fd83cf76ae88208af15800bf"
+      "digest": "6a05d33fccfc1c3b2aa77387af913a70f957ab909a81be892e091ded3d737872"
     },
     "plan": {
       "id": "plan",
-      "digest": "bfd63de7e17bb401edc12196d85f79d5514b0f38534a95ac4bf714e74bbfa78d"
+      "digest": "974b73fb3ad4473ebb9b93303191c4d5a71fc5a405f11d38f765815bbdb946a7"
     },
     "implement": {
       "id": "implement",
-      "digest": "98be8ff0b142e80101ea9d83d13885b20d49bcf08b41ee75172af5c96c46b03c"
+      "digest": "f84e68f87326bd1de49828537241cc0cad9de2e6d353fedae681bbc0040652dd"
     },
     "verify": {
       "id": "verify",
-      "digest": "90259b755d1d9cd0e3fbca9e47b5c353979f8c7153c3f6ce1fdc00b73a6b786e"
+      "digest": "8379bd69211d5d708ce22814768904ff0f301dc8eb2d526ed4ef260cdd423ed2"
     },
     "review": {
       "id": "review",
-      "digest": "c76748679f865fdec702b45c1272b11091caca9405c52df178ff917d614f5c79"
+      "digest": "a8e1c8b0e60b20ebcb43beeae9b5be620ca930660013e9ca6d60c302afa83173"
     },
     "result": {
       "id": "result",
-      "digest": "3554754b8ca140faa75e2cdd04c56c3cbbe94c56cce16647f9f8046f63af1b68"
+      "digest": "52954263402dd4f2579d37c8c2bb5f53788d637b021bf071cd5ca0feb387448d"
     }
   },
   "required_capabilities": [

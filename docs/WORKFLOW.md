@@ -19,8 +19,12 @@ sessions, approvals, histories, and runtime state.
 Read-only [composed-workflow proposal validation](COMPOSED-WORKFLOW.md) is
 implemented separately from Preset schema v1. It supports bounded conditional,
 parallel, nested and repeated graph definitions plus selected human/delivery
-control. Maisternia installs these contracts; Tatami must independently accept
-and adopt them before execution. This does not add a Maisternia runtime.
+control. Maisternia installs these contracts. Factory checks Tatami first.
+If managed support is unavailable, the coordinator can propose the current
+harness and its own subagents before approval. For supported local DAGs,
+`tatami work factory` sequences native tool requests and tracks their receipts.
+Other eligible native runs use direct harness coordination. Tatami independently accepts
+managed runs. Maisternia itself never launches workers.
 
 In the coordinator-led direction, the AI uses installed phase skills to select
 and advance the workflow. Tatami supplies bounded effect, authority, evidence,

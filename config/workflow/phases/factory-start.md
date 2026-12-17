@@ -1,7 +1,7 @@
 ---
 name: work-factory-start
-description: Prepare or resume Tatami factory delivery with a task-specific DAG and user-selected stops.
-version: 0.2.0
+description: Run an approved Factory DAG through Tatami or the current harness with user-selected stops.
+version: 0.3.0
 ---
 
 # /work-factory-start
@@ -17,15 +17,14 @@ Ordinary clarification does not require a document or publication.
 Routing gate (lazy): load `work-routing` only for a plausible explicit route in
 `$ARGUMENTS`, an active session route, or the exact `.maisternia/work-routing.json`
 or `${XDG_CONFIG_HOME:-~/.config}/maisternia/work-routing.json`. Otherwise keep
-routing local. A routing preference cannot bypass Tatami registration, the
-accepted routes/profiles, eligibility or spend controls; refuse a conflicting
-route instead of launching outside the adopted run.
+routing local. Respect explicit routing, eligibility and spend requirements.
 
-Read the installed `composition-control` and `factory-control` contracts. Assess
-new implementation work and prepare or resume its same-task graph. Show the DAG
-and finite contract for approval before execution. On resume, verify the
-existing approval and preserve its selected stops. Return read-only proposal/setup guidance
-when runtime capability, authority, eligibility or qualification is missing.
+Read the installed `factory-control` and `composition-control` contracts.
+For new work check Tatami first, then propose the current harness's native
+subagents if Tatami is unavailable and the task permits it. Stay read-only
+if neither route qualifies. Show the DAG, selected executor, scope and limits
+for approval before dispatch. On approval execute through that route. Resume
+an existing run on its approved executor with its original stops.
 
 Use factory entry `new_work`. Preserve the user's outcome, constraints and chosen
 completion target. Compose from discovered and pinned resources, reuse
@@ -33,7 +32,7 @@ valid evidence, and follow the adopted current/next transition. Do not restart
 the standalone delivery pipeline or reopen optional review/desk checkpoints.
 Report the current node, actual result, blockers and next named action.
 
-The coordinator invokes skills and chooses each transition; use the owner's
-supported operations for effects and evidence. State which ordering guarantees
+The coordinator invokes skills and chooses each transition. Use the selected
+executor for effects and evidence. State which ordering guarantees
 the route enforces. Do not start another planning or review cycle after a
 completed phase without its selected repeat cause and remaining allowance.
