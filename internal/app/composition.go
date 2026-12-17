@@ -137,6 +137,11 @@ func factoryPreview(p workflow.FactoryProposal) string {
 		return strings.Join(ids, ", ")
 	}
 	fmt.Fprintf(&out, "Approval required · %s · revision %d\n%q\n", f.Entry, c.Graph.Revision, c.Assessment.Outcome)
+	if f.Executor == "native" {
+		fmt.Fprintln(&out, "Executor: current harness · native subagents · no Tatami recovery or enforced spend cap")
+	} else {
+		fmt.Fprintln(&out, "Executor: Tatami · requires composed-execution-v1 and factory-v1")
+	}
 	fmt.Fprintf(&out, "Workspace: %s %s/%s   Publication: %s   Stops: %s\n", f.Backend.Kind, f.Backend.Workspace.OS, f.Backend.Workspace.CPU, f.Publication.Kind, list(c.ControlPolicy.HumanCheckpoints))
 	if pr := f.PullRequest; pr != nil {
 		fmt.Fprintf(&out, "PR: %q at %s\n", pr.Reference, pr.ExpectedHead)

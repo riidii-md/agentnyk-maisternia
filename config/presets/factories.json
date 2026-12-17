@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "factories",
   "name": "Factories",
-  "description": "Opt-in Tatami factory entries, shared phases and user-approved workflows with selected stops. Execution and backend qualification require supported Tatami owner capabilities and user-installed dependencies.",
+  "description": "Compose and approve a task-specific DAG with selected stops. Prefer Tatami and use the current harness's native subagents when the task allows it.",
   "tags": ["workflow/factory", "workflow/delivery"],
   "pipelines": [],
   "contents": {

@@ -2,11 +2,9 @@
 
 Maisternia validates and installs `composed-workflow-v1` proposals and the skills
 that an AI coordinator uses to carry them out. The coordinator chooses the
-workflow and its next useful action. Tatami owns accepted authority, bounded
-effects, task/session lineage, evidence, budgets and recovery. Successful
-proposal validation grants no permission to run work. The factory runtime and
-backend qualification remain implementation work; installing these resources
-does not provide an executable or qualified factory.
+workflow and its next useful action. Factory prefers Tatami and can run in
+the current interactive harness when managed execution is unavailable.
+Proposal validation grants no permission to run work.
 
 ## Read-only validation
 
@@ -30,13 +28,50 @@ The command validates the proposal against the selected catalog and checks
 the managed policy digest. It shows the named workers, dependency edges,
 approval stops, allowed effects, checks and publication scope. The graph
 digest identifies the DAG and its pinned control policy. The binding digest
-identifies the environment and delivery choices. A change to the DAG can
+identifies the executor, environment and delivery choices. A change to the DAG can
 leave the binding digest unchanged. Compare both when reviewing a revision.
 
 The preview runs offline, so it cannot verify installed skill bytes on the
 execution host, confirm a qualified agent route or record consent. Show the
-exact run contract with the preview before asking for approval. The owner
-must still verify that contract and the selected resources before launch.
+selected executor, scope and limits with the preview. For managed execution,
+also show the exact run contract. Tatami verifies it before launch.
+
+## Choosing a Factory executor
+
+Both Factory entries use the same selection procedure. The coordinator
+checks Tatami before launching any work. If the owner cannot support the
+requested workflow, the coordinator offers the same DAG on the current
+harness when its built-in tools can satisfy the task. The user approves the
+route and DAG together. The offline CLI displays the choice made by the
+coordinator and never probes the user's Home.
+
+| Proposal | Requirements and behavior |
+|---|---|
+| `factory.executor` omitted or `"tatami"` | Require `composed-execution-v1` and `factory-v1` in the assessment and on the owner. Preserve the original managed approval and recovery rules. |
+| `factory.executor: "native"` | Declare the actual harness needs, such as `native-subagents`, instead of the two Tatami runtime capabilities. Pin the current harness profile. Use the user's in-session approval, built-in subagents and tools. No managed contract reference, qualification canary or Tatami-only resource is valid here. |
+
+For a native proposal, the coordinator first checks `tatami work factory inspect`
+in the target workspace. On supported plain DAGs, Tatami orders one ready
+action at a time and journals its claim before handing it to the harness.
+The harness launches the subagent, checks its evidence and feeds back receipts.
+An older binary or unsupported topology can use direct harness coordination
+when permitted. Identify the selected method before approval. Keep that
+method for the run. The [coordinator instructions](../config/workflow/factory-control.md)
+describe the receipt fields and interruption rules.
+
+For example, a coordinator can propose a native repair agent, a selected
+checkpoint and an independent verification job. After approval it spawns the
+agent, records the handle, checks the result, pauses at the checkpoint and
+then runs the agreed checks on the same patch. It retains progress in the
+session. Native execution has no Tatami recovery or enforced spend cap.
+Required isolation, permissions, mandatory reviews and publication restrictions
+still apply. External automated model calls retain their own eligibility rules.
+
+Keep existing runs on the approved executor. An ambiguous launch needs
+reconciliation on its original route. Only a confirmed pre-dispatch
+availability failure can lead to a replacement preview, and the changed
+binding requires fresh approval. A denied action or exhausted budget cannot
+trigger fallback.
 
 The [schema](../config/schema/composed-workflow.schema.json) defines a strict
 proposal with assessment, pinned resources, control policy and graph. An optional
@@ -205,8 +240,7 @@ delivery. A revised filename or document alone does not restart review.
 `standard-work` installs this contract and the schema for every target without
 changing Preset schema v1. Phase wrappers use it only in a verified composed run;
 their standalone workflows retain explicit decisions and ordinary guards.
-Missing Tatami capabilities refuse composed execution instead of silently
-creating an unregistered worker or another human approval workflow. No installer
+Missing required Tatami capabilities block the managed route. No installer
 apply, runtime installation or provider configuration change follows validation.
 
 ## Factory choices and resource catalog
@@ -231,10 +265,10 @@ proposal. Tatami resolves `factory_policy_digest` against the managed policy
 returned by `workflow factory-policy`, also referenced by `policy_ref`. The two
 hashes cover different inputs. Structural validation alone does not establish
 that a selected backend or delivery scope is available or authorized.
-The installed [factory control](../config/workflow/factory-control.md) and
-`/work-factory-start` / `/work-factory-pr-review` entries require both negotiated
-`composed-execution-v1` and `factory-v1`. Those executable owner capabilities are
-still being implemented. Entries return read-only guidance when unsupported.
+The installed [factory control](../config/workflow/factory-control.md) applies
+the [executor rules](#choosing-a-factory-executor) to both
+`/work-factory-start` and `/work-factory-pr-review`. Both stay read-only
+when neither executor can meet the requirements.
 
 `workflow catalog` resolves the managed
 [resource descriptors and default compositions](../config/workflow/composition-catalog.json).
@@ -270,10 +304,12 @@ The managed [factory policy](../config/workflow/factory-policy.json) has its own
 strict [schema](../config/schema/factory-policy.schema.json). It pins catalog
 phases, entry defaults, evidence requirements
 and finite ceilings. The default repair allowance remains two. Protocol money
-ceilings are not default spend allocations; every run needs a separately accepted
-finite amount. Strict assurance is the default, and estimated stopping still
+ceilings are not default spend allocations. Every managed run needs a separately
+accepted finite amount. Strict assurance is the managed default. Estimated stopping
 requires the exact run's overshoot acknowledgement. Effective limits are the
-intersection of policy, accepted run contract and qualified runtime.
+intersection of policy, accepted run contract and qualified runtime. The
+policy's owner capabilities and monetary assurances are specific to Tatami.
+The native route retains the resource pins, checks and finite work limits.
 
 `factory-policy` returns the validated policy plus its canonical digest for a
 proposal's `policy_ref`. `validate-factory-policy` checks a selected document and

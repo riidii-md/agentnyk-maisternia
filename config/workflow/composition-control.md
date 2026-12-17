@@ -1,6 +1,12 @@
 # Shared composed-workflow control
 
-Read this contract when a coordinator selects a Tatami-backed workflow. Resolve
+For Factory, follow `factory-control` to select Tatami or the current harness
+before approval. For an approved native Factory DAG, use the native execution
+instructions there. Apply the shared preview, dependency, checkpoint, evidence
+and repetition rules here. Tatami registration, owner receipts and durable
+recovery apply only to the Tatami route.
+
+For a Tatami-backed workflow, resolve
 the selected Home/task/root and current adopted graph, control-policy digest,
 execution revision and coordinator generation through the actual supported
 owner operations. A full `composed-execution-v1` run requires that negotiated
@@ -8,8 +14,8 @@ capability. An explicitly selected bounded owner primitive retains its narrower
 guarantees and does not advertise the full capability. A title, directory, worker
 message or JSON proposal supplies no authority. Validate proposals with
 `maisternia workflow validate-composition`; validation does not adopt them.
-No Tatami or missing required operation means read-only assessment/proposal and
-setup guidance for affected work. Do not claim registration/recovery or launch
+No Tatami support for a required managed operation means read-only assessment
+and setup guidance for affected work. Do not claim registration/recovery or launch
 an unregistered worker. Never substitute a narrower route without selecting it
 and disclosing its guarantees.
 
@@ -32,7 +38,7 @@ Use only the topology guarantees the selected owner actually implements; do not
 describe coordinator-checked ordering as machine-enforced ordering. A required
 unsupported guarantee blocks that route.
 
-For each next action:
+For each next action on Tatami:
 
 1. Resolve the current contract, graph revision, coordinator generation and
    unresolved owner actions. Reconcile an uncertain effect before replacement;
@@ -111,7 +117,7 @@ Restarting, editing the graph or opening a new phase never resets lifetime
 counters. Resume requires an applicable changed action/authority, not a claim
 that an unchanged failure has converged.
 
-## Task and workers
+## Tatami task and workers
 
 Resume the verified task and coordinator; ambiguity needs task selection.
 Actual delegated agents/jobs get meaningful names, a same-task parent/child

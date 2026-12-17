@@ -32,6 +32,7 @@
       "required": ["entry", "policy_ref", "backend", "repair_rule_ids", "max_repair_iterations", "integrations", "verification_targets", "publication"],
       "properties": {
         "entry": {"enum": ["new_work", "pr_review"]},
+        "executor": {"enum": ["tatami", "native"], "description": "Omission retains Tatami. Native means the current interactive harness and its own subagents."},
         "policy_ref": {"$ref": "#/$defs/pinned_ref"},
         "backend": {
           "type": "object", "additionalProperties": false, "required": ["kind", "profile_digest", "host", "workspace"],

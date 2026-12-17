@@ -8,8 +8,8 @@ version: 0.4.0
 
 ## Adopted Graph Control
 
-When invoked in a verified Tatami composed run, read the installed
-`composition-control` contract first. Consume its adopted graph, current/next
+In a verified Tatami run or an approved native Factory DAG, read the installed
+`composition-control` contract first. Consume the approved graph, current/next
 node and accepted checkpoint/delivery/repeat policy. Those controls govern this
 invocation instead of the standalone choreography below. Return phase results
 to the coordinator; do not reopen optional review menus or desk checkpoints.

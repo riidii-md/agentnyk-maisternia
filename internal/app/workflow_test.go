@@ -180,6 +180,15 @@ func TestPreviewFactoryShowsExactDAGBeforeApproval(t *testing.T) {
 		}
 	}
 	preview("Stops: none")
+	if !strings.Contains(out.String(), "Executor: Tatami") {
+		t.Fatal("legacy proposals must retain Tatami execution", out.String())
+	}
+	doc["factory"].(map[string]any)["executor"] = "native"
+	c["assessment"].(map[string]any)["required_capabilities"] = []string{"native-subagents"}
+	preview("Executor: current harness")
+	if !strings.Contains(out.String(), "no Tatami recovery or enforced spend cap") {
+		t.Fatal("native preview omitted limitations", out.String())
+	}
 	control["human_checkpoints"] = []string{"inspect-result"}
 	policyBytes, _ := json.Marshal(control)
 	graph["control_policy_digest"] = fmt.Sprintf("%x", sha256.Sum256(policyBytes))

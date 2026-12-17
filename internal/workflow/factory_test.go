@@ -48,6 +48,81 @@ func factoryFile(t *testing.T, doc map[string]any) string {
 	return path
 }
 
+func TestFactoryNativeExecutorBindsRouteAndPreservesGraph(t *testing.T) {
+	doc := factoryDocument(t)
+	root := repositoryRoot(t)
+	load := func() FactoryProposal {
+		t.Helper()
+		p, err := LoadFactory(root, factoryFile(t, doc))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	managed := load()
+	f := compositionMap(doc["factory"])
+	c := compositionMap(doc["composition"])
+	assessment := compositionMap(c["assessment"])
+	f["executor"] = "native"
+	assessment["required_capabilities"] = []string{"native-subagents"}
+	native := load()
+	if managed.FactoryDigest == native.FactoryDigest || managed.Composition.GraphDigest != native.Composition.GraphDigest {
+		t.Fatal("native selection must change the approved binding without rewriting the DAG")
+	}
+	g := managed.Composition.Graph
+	c["contract_ref"] = AcceptedRunContractRef{
+		HomeID: g.HomeID, TaskID: g.TaskID, RootRunID: g.RootRunID,
+		DecisionID: "synthetic-decision", ArtifactID: "synthetic-artifact",
+		ArtifactRevision: 1, ArtifactDigest: strings.Repeat("d", 64),
+		InitialGraphDigest: managed.Composition.GraphDigest, ControlPolicyDigest: g.ControlPolicyDigest,
+	}
+	if err := ValidateFactory(root, factoryFile(t, doc)); err == nil || !strings.Contains(err.Error(), "cannot inherit") {
+		t.Fatalf("expected native route to reject a valid managed reference, got %v", err)
+	}
+	delete(c, "contract_ref")
+	f["entry"] = "pr_review"
+	f["pull_request"] = map[string]any{"reference": "SYNTHETIC:PR", "expected_head": strings.Repeat("a", 40)}
+	assessment["evidence_refs"] = []string{"SYNTHETIC:PR"}
+	load()
+	assessment["evidence_refs"] = []string{}
+	if err := ValidateFactory(root, factoryFile(t, doc)); err == nil {
+		t.Fatal("native review lost its exact PR binding")
+	}
+}
+
+func TestFactoryNativeCannotBypassManagedRequirements(t *testing.T) {
+	for _, name := range []string{"legacy", "tatami", "unrecognized", "factory-v1", "composed-execution-v1", "resource", "qualification", "delegated", "publication"} {
+		t.Run(name, func(t *testing.T) {
+			doc := factoryDocument(t)
+			f := compositionMap(doc["factory"])
+			c := compositionMap(doc["composition"])
+			r := compositionMap(c["resources"].([]any)[1])
+			a := compositionMap(c["assessment"])
+			f["executor"] = "native"
+			a["required_capabilities"] = []string{}
+			switch name {
+			case "legacy":
+				delete(f, "executor")
+			case "tatami", "unrecognized":
+				f["executor"] = name
+			case "factory-v1", "composed-execution-v1":
+				a["required_capabilities"] = []string{name}
+			case "resource":
+				r["capabilities"] = []string{"factory-v1"}
+			case "qualification":
+				r["effects"] = []string{"qualification_canary"}
+			case "delegated":
+				compositionMap(c["control_policy"])["graph_adoption"] = "delegated"
+			case "publication":
+				r["effects"] = []string{"publication"}
+			}
+			if err := ValidateFactory(repositoryRoot(t), factoryFile(t, doc)); err == nil {
+				t.Fatalf("allowed invalid executor or scope: %s", name)
+			}
+		})
+	}
+}
+
 func TestFactoryAcceptsOnlySelectedStops(t *testing.T) {
 	for _, stops := range [][]string{{}, {"architecture"}, {"architecture", "before-publish"}} {
 		t.Run("stops-"+strings.Join(stops, "-"), func(t *testing.T) {
