@@ -57,7 +57,7 @@ If these legacy arguments are supplied, explain that PR publication belongs
 to `/work-start-pr-review` and continue with the requested diff analysis in
 mdmaid.desk. Do not automatically invoke the PR-publication workflow.
 
-All modes are read-only. A request to deliver to mdmaid.desk does not select
+Both modes are read-only when requesting a decision. The passive Factory report is also read-only. A request to deliver to mdmaid.desk does not select
 implementation-approval or grant repair authority. Select implementation-approval
 only when the user explicitly requests that gate or the active approved delivery
 workflow reaches it. Write only task-owned explanatory artifacts; preserve the

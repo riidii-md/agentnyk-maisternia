@@ -62,6 +62,10 @@
       "id": "review",
       "digest": "a8e1c8b0e60b20ebcb43beeae9b5be620ca930660013e9ca6d60c302afa83173"
     },
+    "change-review": {
+      "id": "change-review",
+      "digest": "2c9f91898fe0cfaaac380196e43fad005303bfd24f1ed6754ce07dfca72726ac"
+    },
     "result": {
       "id": "result",
       "digest": "52954263402dd4f2579d37c8c2bb5f53788d637b021bf071cd5ca0feb387448d"
