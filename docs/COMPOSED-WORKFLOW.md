@@ -48,33 +48,83 @@ coordinator and never probes the user's Home.
 | Proposal | Requirements and behavior |
 |---|---|
 | `factory.executor` omitted or `"tatami"` | Require `composed-execution-v1` and `factory-v1` in the assessment and on the owner. Preserve the original managed approval and recovery rules. |
-| `factory.executor: "native"` | Declare the actual harness needs, such as `native-subagents`, instead of the two Tatami runtime capabilities. Pin the current harness profile. Record the user's verified decision in the session and use built-in subagents and tools. No managed contract reference, qualification canary or Tatami-only resource is valid here. |
+| `factory.executor: "native"` | Declare the actual harness needs, such as `native-subagents`, instead of the two Tatami runtime capabilities. Pin the current harness profile. Record the user's verified decision in the session and use built-in subagents or verified same-provider Tatami children. No managed contract reference, qualification canary or Tatami-only resource is valid here. |
 
-For initial approval or a replacement DAG that needs fresh approval, the
-coordinator defaults to a readable mdmaid.desk plan decision. A repair
-document explains the failed checks, proposed fixes, remaining limits and
-verification. The coordinator links the decision in chat and checks the exact
-revision and proposal on resume. A chat result preference does not change
-where the decision is presented. Users can explicitly choose chat-only
-approval. If the desk is unavailable and optional, show the complete proposal
-in the session. This adds no stops to an approved DAG.
+Show the initial DAG in the launching chat. Ask the user to approve the
+displayed workflow and scope. Name the pinned skills, actual commands,
+worker assignments, reasons, parallelism and repair limits. The offline
+preview maps resource IDs to catalog names only when their digests match.
+The coordinator supplies any additional harness-specific command details.
+
+For example, to propose automatic retrospective analysis and leave the
+worktree in place, use a verified tracker ID in the offline preview.
+
+```sh
+maisternia workflow preview-factory --retrospective run --cleanup skip \
+  --improvement-target tatami:maisternia proposal.json
+```
+
+The tracker ID is a label for a destination resolved by the coordinator.
+Omitting it keeps findings as drafts. Preview flags describe the proposed
+session behavior. They do not change the Tatami digest or grant write access.
+
+Set retrospective and cleanup independently to run, ask or skip in the
+proposal. Default to one combined question at session close for any unset
+choices. Keep these choices with the session across resumes. When authorized,
+file deduplicated actionable findings in the agreed tracker, normally the
+Maisternia project for skill improvements. Keep a draft if filing fails.
+Inventory last and retain anything unfinished or outside explicit authority. Keep the exact digest with the coordinator.
+A Desk document is only needed for initial approval when explicitly requested
+or required. An existing pending decision keeps its original channel.
+
+For a replacement or repair that requires fresh approval, default to a
+readable mdmaid.desk plan decision. Explain the failed checks, proposed fixes,
+remaining limits and verification. Verify the exact revision and proposal on
+resume. This adds no stops to an approved DAG.
 
 For a native proposal, the coordinator first checks `tatami work factory inspect`
 in the target workspace. On supported plain DAGs, Tatami orders one ready
 action at a time and journals its claim before handing it to the harness.
 The harness launches the subagent, checks its evidence and feeds back receipts.
+Keep one private `--stream` process open between checkpoints when supported.
+Use repeatable `--report node=/absolute/path` arguments to preserve the selected
+reports as their receipts pass. Use `--desk-workspace` for passive Desk
+imports of every shareable output with a verified link and local text.
+A report carries no approval request. This avoids separate host permission requests
+for routine updates. A checkpoint or interruption still requires the normal
+decision or recovery procedure.
 An older binary or unsupported topology can use direct harness coordination
 when permitted. Identify the selected method before approval. Keep that
 method for the run. The [coordinator instructions](../config/workflow/factory-control.md)
 describe the receipt fields and interruption rules.
 
 When a saved Tatami handoff identifies the launching task, the coordinator
-can mirror the DAG to Workflow and show its native workers beneath the
-parent in Sessions. Passing a selected phase document copies its contents
+uses `tatami work factory preview --handoff` before approval so Workflow
+shows the proposal. After approval, named workers appear beneath their
+parent in Sessions. Link selected Desk documents with `--desk-url` and
+`--title` on preview or sync. Passing a selected phase document copies its contents
 into Links / Documents so a temporary source path can disappear. The journal
 can live separately from the task Home. Outside Tatami these views are
 optional. A failed copy leaves the approved execution and receipts intact.
 Use `tatami work factory sync` to catch up without starting a worker.
+
+The optional `factory.permission_profile` selects supervised host prompts,
+a local journal in a private directory, or an isolated sbx/devcontainer
+workspace. Existing plain proposals retain supervised behavior. The preview
+checks CLI availability without starting a container. The coordinator must
+verify the actual environment and permissions. The native Tatami protocol
+accepts only the plain profiles.
+
+For native execution, `factory.worker_mode` defaults to `subagent`. Use
+`session` for ordinary, authorized named Tatami tmux children on the same
+task and workspace. Native subagents remain accessible in their provider's
+parent session. A verified Tatami child opens directly from the tree.
+
+The optional `factory.repair_path` identifies an independent review and an
+ordered list of conditional write/recheck pairs already present in the DAG.
+The preview shows each trigger. A clean review skips unused pairs, and an
+unchanged or repeated failed candidate stops the run. See the
+[repair binding and limits](../config/workflow/factory-control.md#automatic-repair-on-the-serial-tatami-route).
 
 For example, a coordinator can propose a native repair agent, a selected
 checkpoint and an independent verification job. After approval it spawns the

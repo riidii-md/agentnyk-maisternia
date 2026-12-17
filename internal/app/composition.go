@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os/exec"
 	"strings"
 
 	"github.com/riidii-md/agentnyk-maisternia/internal/workflow"
@@ -12,7 +13,8 @@ import (
 const workflowUsage = `Usage:
   maisternia workflow validate-composition [--repo <dir>] <graph.json>
   maisternia workflow validate-factory [--repo <dir>] <factory.json>
-  maisternia workflow preview-factory [--repo <dir>] <factory.json>
+  maisternia workflow preview-factory [--repo <dir>] [--retrospective run|ask|skip]
+      [--cleanup run|ask|skip] [--improvement-target <tracker-id>] <factory.json>
   maisternia workflow validate-factory-policy [--repo <dir>] <policy.json>
   maisternia workflow catalog [--repo <dir>]
   maisternia workflow factory-policy [--repo <dir>]
@@ -114,7 +116,14 @@ func runWorkflowCommand(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "error: factory policy digest differs from the managed policy. Recompose against workflow factory-policy.")
 			return 1
 		}
-		if _, err := io.WriteString(stdout, factoryPreview(factory)); err != nil {
+		catalog, _ := workflow.LoadCompositionCatalog(options.repo) // Custom proposals may have no local catalog.
+		closePlan := fmt.Sprintf("Session close · retrospective=%s · cleanup=%s", options.retrospective, options.cleanup)
+		if options.improvementTarget != "" {
+			closePlan += " · improvement tasks in " + options.improvementTarget
+		} else if options.retrospective != "skip" {
+			closePlan += " · draft findings only"
+		}
+		if _, err := fmt.Fprintln(stdout, factoryPreview(factory, catalog)+closePlan); err != nil {
 			fmt.Fprintln(stderr, "error: write factory preview")
 			return 1
 		}
@@ -127,7 +136,7 @@ func runWorkflowCommand(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-func factoryPreview(p workflow.FactoryProposal) string {
+func factoryPreview(p workflow.FactoryProposal, catalog workflow.CompositionCatalog) string {
 	c, f := p.Composition, p.Factory
 	var out strings.Builder
 	list := func(ids []string) string {
@@ -137,12 +146,41 @@ func factoryPreview(p workflow.FactoryProposal) string {
 		return strings.Join(ids, ", ")
 	}
 	fmt.Fprintf(&out, "Approval required · %s · revision %d\n%q\n", f.Entry, c.Graph.Revision, c.Assessment.Outcome)
-	if f.Executor == "native" {
+	profile := f.PermissionProfile
+	if profile == "" {
+		profile = "supervised"
+		if f.Backend.Kind != "plain" {
+			profile = "isolated"
+		}
+	}
+	fmt.Fprintf(&out, "Permissions · %s\n", profile)
+	switch profile {
+	case "local":
+		fmt.Fprintln(&out, "Use the private run directory, writable caches and one stream where supported. Host permissions still apply.")
+	case "isolated":
+		if _, err := exec.LookPath(f.Backend.Kind); err != nil {
+			fmt.Fprintf(&out, "%s unavailable on this host · verify the selected isolated runtime before dispatch · no host fallback\n", f.Backend.Kind)
+		} else {
+			fmt.Fprintln(&out, "Confirm the isolated runtime, workspace and mounts before dispatch · no host fallback")
+		}
+	case "supervised":
+		fmt.Fprintln(&out, "Use the existing permission prompts and state directory.")
+	}
+	if f.Executor == "native" && f.WorkerMode == "session" {
+		fmt.Fprintln(&out, "Executor: named Tatami sessions · same coordinator, workspace and provider · detached tmux")
+	} else if f.Executor == "native" {
 		fmt.Fprintln(&out, "Executor: current harness · native subagents · no Tatami recovery or enforced spend cap")
 	} else {
 		fmt.Fprintln(&out, "Executor: Tatami · requires composed-execution-v1 and factory-v1")
 	}
 	fmt.Fprintf(&out, "Workspace: %s %s/%s   Publication: %s   Stops: %s\n", f.Backend.Kind, f.Backend.Workspace.OS, f.Backend.Workspace.CPU, f.Publication.Kind, list(c.ControlPolicy.HumanCheckpoints))
+	if path := f.RepairPath; path != nil {
+		prior := path.Review
+		for _, b := range path.Batches {
+			fmt.Fprintf(&out, "Only on findings · %s → %s → %s · skip remaining repairs on pass\n", prior, b.Repair, b.Recheck)
+			prior = b.Recheck
+		}
+	}
 	if pr := f.PullRequest; pr != nil {
 		fmt.Fprintf(&out, "PR: %q at %s\n", pr.Reference, pr.ExpectedHead)
 	}
@@ -198,8 +236,16 @@ func factoryPreview(p workflow.FactoryProposal) string {
 	}
 	body(c.Graph.Body, "")
 	// Print shared definitions once, even when several nodes invoke them.
+	fmt.Fprintln(&out, "\nSkills and commands (pinned resources)")
 	for _, r := range c.Resources {
-		fmt.Fprintf(&out, "\n%s (%s)  effects: %s  checks: %s\n", r.ID, r.Role, list(r.Effects), list(r.Acceptance))
+		source := ""
+		for _, entry := range catalog.Resources {
+			if entry.Contract.ID == r.ID && entry.Contract.Digest == r.Digest {
+				source = " → " + entry.SourceResource
+				break
+			}
+		}
+		fmt.Fprintf(&out, "\n%s%s (%s, %s)  effects: %s  checks: %s\n", r.ID, source, r.Kind, r.Role, list(r.Effects), list(r.Acceptance))
 		if r.Body != nil {
 			body(*r.Body, "    ")
 		}

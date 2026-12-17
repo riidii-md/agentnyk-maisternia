@@ -10,7 +10,8 @@
     "commands": [
       "work-factory-start", "work-factory-pr-review", "work-native-qualification", "work-conductor",
       "work-analyze", "work-research", "work-direction", "work-plan",
-      "work-run", "work-verify", "work-review", "work-brief", "work-routing-preferences"
+      "work-run", "work-verify", "work-review", "work-brief", "work-routing-preferences",
+      "work-cleanup", "work-profile", "work-audit", "work-session-analysis", "work-improve", "work-retrospective"
     ],
     "prompts": [],
     "skills": [
@@ -18,13 +19,14 @@
       "multi-lens-review-skill", "readable-output-skill",
       "readable-output-project-naming", "readable-output-space-routing",
       "readable-output-document-wording", "readable-output-task-context",
-      "work-routing-skill", "work-routing-runners"
+      "session-retrospective-skill", "work-routing-skill", "work-routing-runners"
     ],
     "hooks": [],
     "settings": [
       "provider-eligibility-policy", "provider-eligibility-schema",
       "composed-workflow-schema", "composition-control", "composition-catalog",
       "factory-control", "factory-policy", "factory-policy-schema",
+      "retrospective-policy", "retrospective-record-schema", "retrospective-source-schema",
       "design-graph-policy", "review-policy", "review-report-schema",
       "work-routing-profile-schema", "approval-policy"
     ]

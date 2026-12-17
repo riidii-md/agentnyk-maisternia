@@ -47,6 +47,21 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 			t.Fatalf("factory preset lacks shared phase %s", id)
 		}
 	}
+	for _, p := range []struct {
+		name               string
+		commands, settings []string
+	}{{"factories", factory.Contents.Commands, factory.Contents.Settings}, {"standard-work", preset.Contents.Commands, preset.Contents.Settings}} {
+		for _, name := range []string{"work-retrospective", "work-cleanup", "work-profile", "work-audit", "work-improve", "work-session-analysis"} {
+			if !slices.Contains(p.commands, name) {
+				t.Errorf("%s missing %s", p.name, name)
+			}
+		}
+		for _, name := range []string{"retrospective-policy", "retrospective-record-schema", "retrospective-source-schema"} {
+			if !slices.Contains(p.settings, name) {
+				t.Errorf("%s missing %s", p.name, name)
+			}
+		}
+	}
 	factoryManifest, err := SelectManifest(factory, manifest)
 	if err != nil {
 		t.Fatal(err)
@@ -79,6 +94,12 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 			"--handoff", "--document", "tatami work factory sync", "continue the approved DAG",
 			"every start and advance", "Without a handoff", "Do not replay", "single-step",
 			"mdmaid.desk", "plan-decision", "repair proposal", "candidate", "approval digest",
+			"initial DAG directly in chat", "tatami work factory preview", "--desk-url", "before asking for approval", "link=saved", "preview before start and sync afterwards",
+			"permission_profile", "worker_mode", "spawn_session", "repair_path", "findings", "affected_closure", "repair_exhausted",
+			"Codex", "/subagents", "Claude Code", "/tasks", "Antigravity", "/agents", "same provider", "GOCACHE",
+			"skills and commands", "--desk-workspace", "every shareable", "--attention none",
+			"retrospective=ask", "cleanup=ask", "run, ask or skip", "work-retrospective", "work-cleanup", "tatami work tasks create", "stable operation ID", "draft", "unfinished", "no second prompt",
+			"--stream", "--report", "one Tatami process", "Never request elevated access per receipt",
 			"Do not add checkpoints", "explicit chat-only", "review show",
 			"tatami work factory inspect", "tatami work factory start", "tatami work factory advance", "tatami work factory status", "Check Tatami first", "factory.executor", "native subagents", "before any dispatch", "Never retry an uncertain launch", "fresh approval", "same harness", "no Tatami recovery or enforced spend cap",
 		} {

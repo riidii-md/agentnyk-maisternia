@@ -16,6 +16,10 @@ type FactoryProposal struct {
 }
 
 type FactoryBinding struct {
+	PermissionProfile string             `json:"permission_profile,omitempty"`
+	WorkerMode        string             `json:"worker_mode,omitempty"`
+	RepairPath        *FactoryRepairPath `json:"repair_path,omitempty"`
+
 	Entry               string              `json:"entry"`
 	Executor            string              `json:"executor,omitempty"`
 	PolicyRef           PinnedReference     `json:"policy_ref"`
@@ -92,6 +96,15 @@ func (p FactoryProposal) validateBinding() error {
 	if f.PolicyRef.ID != "factory-v1" {
 		return bad("a managed factory-v1 policy reference is required")
 	}
+	if f.PermissionProfile != "" && (f.PermissionProfile == "isolated") != (f.Backend.Kind != "plain") {
+		return bad("permission profile and workspace backend disagree")
+	}
+	if f.WorkerMode != "" && f.Executor != "native" || f.WorkerMode == "session" && f.Backend.Kind != "plain" {
+		return bad("named Tatami sessions require native host execution")
+	}
+	if f.RepairPath != nil && (f.Executor != "native" || !f.RepairPath.valid(c, f.RepairRuleIDs)) {
+		return bad("invalid conditional repair and independent recheck path")
+	}
 	caps := c.Assessment.RequiredCapabilities
 	switch f.Executor {
 	case "", "tatami": // Existing proposals keep their original executor and digest.
@@ -160,4 +173,83 @@ func (p FactoryProposal) validateBinding() error {
 		}
 	}
 	return nil
+}
+
+// FactoryRepairPath names predeclared, conditional phases. Every batch is
+// in the approved DAG and consumes the ordinary activation budget.
+type FactoryRepairPath struct {
+	Rule    string               `json:"rule"`
+	Review  string               `json:"review"`
+	Batches []FactoryRepairBatch `json:"batches"`
+}
+type FactoryRepairBatch struct {
+	Repair  string `json:"repair"`
+	Recheck string `json:"recheck"`
+}
+
+func (path *FactoryRepairPath) valid(c Composition, rules []string) bool {
+	if path == nil {
+		return true
+	}
+	policy := c.ControlPolicy
+	count := len(path.Batches)
+	if count == 0 || count > policy.ReviewCadence.RepairBatches || policy.ReviewCadence.Recheck != "focused" ||
+		!slices.Contains(policy.AdaptationTriggers, "failed_predicate") || !slices.Contains(rules, path.Rule) ||
+		!slices.ContainsFunc(policy.RepeatRules, func(r RepeatRule) bool {
+			return r.ID == path.Rule && r.Trigger == "failed_predicate" && r.Scope == "affected_closure" && r.MaxIterations >= count
+		}) {
+		return false
+	}
+	body := c.Graph.Body
+	nodes := map[string]GraphNode{}
+	resources := map[string]ResourceContract{}
+	for _, n := range body.Nodes {
+		nodes[n.ID] = n
+	}
+	for _, r := range c.Resources {
+		resources[r.ID] = r
+	}
+	agent := func(n GraphNode) bool { return n.Kind == "phase" && n.Execution != nil && n.Execution.Kind == "agent" }
+	permitted := func(r ResourceContract, write bool) bool {
+		if slices.Contains(r.Effects, "workspace_write") != write {
+			return false
+		}
+		for _, effect := range r.Effects {
+			if effect != "artifact_write" && effect != "model_call" && effect != "workspace_write" {
+				return false
+			}
+		}
+		return true
+	}
+	review := nodes[path.Review]
+	check := resources[review.Resource]
+	if !agent(review) || check.Independence != "candidate_author" || (check.Role != "verifier" && check.Role != "reviewer") || !permitted(check, false) {
+		return false
+	}
+	// No checkpoint, alternate consumer or completion target may depend on
+	// an intermediate result. Only the last recheck releases downstream work.
+	next := map[string]string{}
+	previous := path.Review
+	for _, b := range path.Batches {
+		w, v := nodes[b.Repair], nodes[b.Recheck]
+		writer := resources[w.Resource]
+		if !agent(w) || !agent(v) || v.Resource != review.Resource || writer.Role != "worker" ||
+			!permitted(writer, true) ||
+			!slices.Equal(w.DependsOn, []string{previous}) || !slices.Equal(v.DependsOn, []string{b.Repair}) {
+			return false
+		}
+		next[previous], next[b.Repair] = b.Repair, b.Recheck
+		previous = b.Recheck
+	}
+	for _, n := range body.Nodes {
+		if next[n.ID] != "" && slices.Contains(body.CompletionTargets, n.ID) {
+			return false
+		}
+		for _, id := range n.DependsOn {
+			if next[id] != "" && next[id] != n.ID {
+				return false
+			}
+		}
+	}
+	return true
 }

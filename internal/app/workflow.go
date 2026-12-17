@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/riidii-md/agentnyk-maisternia/internal/workflow"
@@ -19,8 +20,9 @@ workflow policy. Validation does not create task state or execute an agent.
 `
 
 type workflowOptions struct {
-	repo string
-	home string
+	retrospective, cleanup, improvementTarget string
+	repo                                      string
+	home                                      string
 }
 
 func runEventCommand(args []string, stdout, stderr io.Writer) int {
@@ -103,8 +105,25 @@ func parseWorkflowOptions(
 	if includeHome {
 		flags.StringVar(&options.home, "home", options.home, "configuration home directory")
 	}
+	const preview = "workflow preview-factory"
+	if name == preview {
+		flags.StringVar(&options.retrospective, "retrospective", "ask", "session retrospective (run, ask, skip)")
+		flags.StringVar(&options.cleanup, "cleanup", "ask", "task cleanup (run, ask, skip)")
+		flags.StringVar(&options.improvementTarget, "improvement-target", "", "configured tracker and project ID for retrospective findings")
+	}
 	if err := flags.Parse(args); err != nil {
 		return workflowOptions{}, nil, 2
+	}
+	if name == preview {
+		valid := func(v string) bool { return v == "run" || v == "ask" || v == "skip" }
+		if !valid(options.retrospective) || !valid(options.cleanup) {
+			fmt.Fprintln(stderr, "error: choose run, ask or skip for each session action")
+			return workflowOptions{}, nil, 2
+		}
+		if target := options.improvementTarget; target != "" && (options.retrospective == "skip" || !regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$`).MatchString(target)) {
+			fmt.Fprintln(stderr, "error: an improvement target requires a retrospective and a stable tracker ID")
+			return workflowOptions{}, nil, 2
+		}
 	}
 	if includeHome {
 		options.home, err = filepath.Abs(options.home)
