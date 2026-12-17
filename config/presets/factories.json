@@ -10,7 +10,7 @@
     "commands": [
       "work-factory-start", "work-factory-pr-review", "work-native-qualification", "work-conductor",
       "work-analyze", "work-research", "work-direction", "work-plan",
-      "work-run", "work-verify", "work-review", "work-brief", "work-routing-preferences",
+      "work-run", "work-verify", "work-review", "work-human-review", "work-brief", "work-routing-preferences",
       "work-cleanup", "work-profile", "work-audit", "work-session-analysis", "work-improve", "work-retrospective"
     ],
     "prompts": [],

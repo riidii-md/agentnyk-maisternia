@@ -32,6 +32,15 @@ func TestCompositionCatalogPinsSourceAndResourceSemantics(t *testing.T) {
 		}
 	}
 	for _, recipe := range catalog.Defaults {
+		if recipe.ID == "change" {
+			i := slices.Index(recipe.Resources, "change-review")
+			if i < 1 || recipe.Resources[i-1] != "verify" || i+1 >= len(recipe.Resources) || recipe.Resources[i+1] != "result" {
+				t.Fatal("change requires a passive full report after verification and before its summary")
+			}
+		}
+		if recipe.ID != "change" && slices.Contains(recipe.Resources, "change-review") {
+			t.Fatal("change report leaked into unrelated recipe")
+		}
 		if recipe.ID == "change" && slices.Contains(recipe.Resources, "review") {
 			t.Fatal("optional review was inserted into every change by default")
 		}

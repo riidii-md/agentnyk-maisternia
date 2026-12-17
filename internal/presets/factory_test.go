@@ -51,7 +51,7 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 		name               string
 		commands, settings []string
 	}{{"factories", factory.Contents.Commands, factory.Contents.Settings}, {"standard-work", preset.Contents.Commands, preset.Contents.Settings}} {
-		for _, name := range []string{"work-retrospective", "work-cleanup", "work-profile", "work-audit", "work-improve", "work-session-analysis"} {
+		for _, name := range []string{"work-human-review", "work-retrospective", "work-cleanup", "work-profile", "work-audit", "work-improve", "work-session-analysis"} {
 			if !slices.Contains(p.commands, name) {
 				t.Errorf("%s missing %s", p.name, name)
 			}
@@ -97,6 +97,7 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 			"initial DAG directly in chat", "tatami work factory preview", "--desk-url", "before asking for approval", "link=saved", "preview before start and sync afterwards",
 			"permission_profile", "worker_mode", "spawn_session", "repair_path", "findings", "affected_closure", "repair_exhausted",
 			"Codex", "/subagents", "Claude Code", "/tasks", "Antigravity", "/agents", "same provider", "GOCACHE",
+			"work-human-review factory-report", "complete native diff", "one verification batch", "tatami work factory --help", "never infer a decision",
 			"skills and commands", "--desk-workspace", "every shareable", "--attention none",
 			"retrospective=ask", "cleanup=ask", "run, ask or skip", "work-retrospective", "work-cleanup", "tatami work tasks create", "stable operation ID", "draft", "unfinished", "no second prompt",
 			"--stream", "--report", "one Tatami process", "Never request elevated access per receipt",
@@ -130,6 +131,15 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 					t.Errorf("%s missing %q", target.Path, want)
 				}
 			}
+		}
+	}
+}
+
+func TestFactoryReviewPreservesNativeDiffWithoutDecision(t *testing.T) {
+	text := documentContractText(t, repositoryRoot(t), "config/workflow/phases/change-review.md")
+	for _, want := range []string{"/work-human-review factory-report", "--kind change-review --attention none", "Do not create a review request", "same full narrative", "exactly one fenced"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("missing passive report rule %q", want)
 		}
 	}
 }

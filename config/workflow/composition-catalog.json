@@ -219,6 +219,20 @@
       }
     },
     {
+      "source_resource": "work-human-review",
+      "contract": {
+        "id": "change-review",
+        "kind": "phase",
+        "role": "coordinator",
+        "independence": "none",
+        "inputs": [{"name": "context", "type": "evidence"}],
+        "outputs": [{"name": "result", "type": "result"}],
+        "acceptance": ["complete_change_report"],
+        "capabilities": [],
+        "effects": ["artifact_write", "model_call"]
+      }
+    },
+    {
       "source_resource": "work-brief",
       "contract": {
         "id": "result",
@@ -259,6 +273,7 @@
         "plan",
         "implement",
         "verify",
+        "change-review",
         "result"
       ]
     },
