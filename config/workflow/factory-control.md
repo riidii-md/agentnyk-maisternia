@@ -109,12 +109,38 @@ Use a full readable in-session proposal when desk is optional. If desk is
 required, recover that decision before dispatch. Never treat delivery failure,
 reading or silence as consent.
 
+## Deliver a review people can read
+
+For implementation changes, propose the coordinator phase `change-review`
+using `work-human-review factory-report` after the last verification of the
+current candidate and before the closing brief. Include its resource pin,
+input evidence, report path and activation in the proposed graph and limits.
+Use it even with zero stops unless the user opts out of the document.
+A selected change decision uses the decision mode once instead. Keep
+standalone work gates intact and never infer a decision from publication.
+
+Use the same full explanation and complete native diff as standard work.
+Name the user-visible effect, show before and after, locate findings in
+the changed files, explain fixes and open risks, and cite actual checks.
+Use `work-review` for independent analysis. Its findings and the final
+`work-brief` are separate from this document. Link the full review first
+in the result. If a phase fails, report the actual partial evidence.
+Do not claim a verified candidate or silently replace a missing review
+with a short summary. Respect source screening and disclosure limits.
+
+Keep each phase artifact useful on its own. Preserve the phase skill's
+structure and evidence. Give review findings severity, location, reproduction,
+impact and repair guidance. Include check names, results and gaps in
+verification. Keep routine status updates in chat.
+
 ## Select the executor before approval
 
 1. Resume an approved run on its recorded executor. Check the existing task,
    worker identities, completed effects and remaining limits before continuing.
    A preview alone is not a started run.
-2. Check Tatami first for a new run. Use read-only capability discovery for the
+2. Check Tatami first for a new run. Probe `tatami work factory --help`
+   directly in the current sandbox. Do not launch `tatami factory` or request
+   elevated permissions for help. Use read-only capability discovery for the
    actual owner and planned operations. If `tatami work composed --help`
    explicitly says full Factory execution is unavailable, skip managed
    execution and check native coordination below. A binary, task handoff, ordinary
@@ -164,6 +190,19 @@ next node once. Track handles, evidence and remaining limits in the session.
 If evidence or authority is lost, stop and reconcile before any new effect.
 
 ### Choose permissions and worker access before approval
+
+Plan one verification batch for related browser and local server tests when
+the repository supports it. Give every worker the same verified setup,
+writable caches, existing grants, exact test commands and evidence paths.
+Use installed dependencies when valid. Run narrow commands directly so
+existing command permissions can match. Avoid shell wrappers that invalidate
+a grant. Reuse passing evidence for an unchanged candidate. Request only
+the specific access that a blocked operation needs. Never grant broad shell
+access, change sandbox settings or count DAG consent as host permission.
+Disclose expected access to the task Home, Desk catalog, network, browser
+and loopback servers up front. Reuse the verified Desk workspace and the
+same Tatami stream across workers. Workers return evidence to the coordinator
+and never independently sync, import or reopen the workflow.
 
 Honor an explicit profile. Otherwise propose `factory.permission_profile`
 as `local` on a sandboxed plain workspace with a private writable run
@@ -240,6 +279,13 @@ assessments, plans, implementation summaries, reviews, verification, results
 and retrospective reports. Keep conversational planning and progress in chat.
 Resolve the exact approved Desk workspace once. On supporting Tatami versions,
 use `--desk-workspace <id>` with explicit report paths for passive imports.
+For a passive full review use the approved `change-review` resource and
+a stream whose help advertises `change-review`. If the stream only imports
+briefs or the complete validated report exceeds the Tatami 1 MiB limit,
+omit that report from the stream. Use readable-output for a single passive
+Desk publication with its correct kind and sync the URL. Never truncate
+the diff. If the destination cannot accept it, preserve the screened local
+artifact and explain the delivery failure.
 Check each receipt for the saved document and verified Desk URL. Return links
 in chat. Do not register the same report twice. For standalone runs or older
 versions use readable-output's safe route and passive `--attention none`

@@ -1,7 +1,7 @@
 ---
 name: work-human-review
 description: Analyze the complete Git diff and deliver one explanatory human review to mdmaid.desk, with an explicit implementation-approval mode for the standard-work gate.
-version: 0.6.0
+version: 0.7.0
 ---
 
 # /work-human-review - Deliver A Human Change Review
@@ -39,6 +39,7 @@ Accepted modes:
 /work-human-review <PR, revision range, or working-tree snapshot>
 /work-human-review implementation-approval <implementation snapshot>
 /work-human-review human-review <change or implementation snapshot>
+/work-human-review factory-report <verified change snapshot>
 ```
 
 `implementation-approval` is the mandatory human gate after implementation
@@ -56,7 +57,7 @@ If these legacy arguments are supplied, explain that PR publication belongs
 to `/work-start-pr-review` and continue with the requested diff analysis in
 mdmaid.desk. Do not automatically invoke the PR-publication workflow.
 
-Both modes are read-only. A request to deliver to mdmaid.desk does not select
+Both modes are read-only when requesting a decision. The passive Factory report is also read-only. A request to deliver to mdmaid.desk does not select
 implementation-approval or grant repair authority. Select implementation-approval
 only when the user explicitly requests that gate or the active approved delivery
 workflow reaches it. Write only task-owned explanatory artifacts; preserve the
@@ -74,6 +75,26 @@ destination, saved route, existing PR, or publication receipt does not change
 this command's mdmaid.desk destination. Provider/model routing grants no PR-write
 authority. A direct review request does not authorize prerequisite repair or
 verification work.
+
+## Factory report without a decision
+
+Use `factory-report` only for passive delivery in an adopted Factory graph.
+Produce the same full narrative, evidence, scope fingerprint and complete
+native diff as human-review. Apply the same source screening, patch
+preflight, content validation and freshness checks. Describe the outcome,
+before and after, changed components, fixes, tests and remaining risks.
+Reuse the completed review and verification. Distinguish initial findings
+from resolved issues and open risks. No new review cycle is implied.
+
+Return the validated Markdown and its hash to the coordinator for a single
+publication. The coordinator uses the typed Tatami report stream or
+`mdmaid-desk import` with `--kind change-review --attention none` and
+`--json`, then verifies the document ID, revision and safe URL. Do not
+publish twice. Do not create a review request, pass `--expect`, wait for a
+response or write a decision receipt. Skip the decision-only instructions
+below, including registration examples and request binding. A passive
+report cannot satisfy an approval gate. An agreed human decision uses
+the appropriate decision mode instead. The standalone default is unchanged.
 
 ## Implementation-approval mode
 

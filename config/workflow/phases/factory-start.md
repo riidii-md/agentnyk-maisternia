@@ -1,7 +1,7 @@
 ---
 name: work-factory-start
 description: Run an approved Factory DAG through Tatami or the current harness with user-selected stops.
-version: 0.4.0
+version: 0.5.0
 ---
 
 # /work-factory-start
@@ -29,6 +29,11 @@ an existing run on its approved executor with its original stops.
 Keep the initial DAG and approval in chat. Show the permission profile,
 worker access and any automatic repair batches before dispatch. Include each worker's skills and
 commands, the two session close choices and the improvement destination.
+For code changes include `work-human-review factory-report` after verification
+and before the closing brief, even with no human stops. Use the agreed
+decision mode instead when a change decision is required. Show this delivery
+and the verification commands in the proposal. Pass the permission plan to
+every worker and group related checks.
 Follow factory-control for passive Desk reports, Tatami preview, streaming
 and recovery. Apply the saved retrospective and cleanup choices once when
 the session ends. A checkpoint or worker exit does not end the session.

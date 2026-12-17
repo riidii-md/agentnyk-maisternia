@@ -108,6 +108,15 @@ can live separately from the task Home. Outside Tatami these views are
 optional. A failed copy leaves the approved execution and receipts intact.
 Use `tatami work factory sync` to catch up without starting a worker.
 
+The default change recipe includes `work-human-review factory-report`
+between verification and the closing brief. It explains behavior, fixes,
+remaining risks and evidence, then includes the complete screened native
+diff. A passive report uses Desk's `change-review` viewer without a decision.
+An explicit change checkpoint uses a single decision document instead.
+Independent technical review remains a separate optional phase.
+Coordinators group related checks and reuse the stream for task updates.
+Host permissions still apply to the coordinator and its workers.
+
 The optional `factory.permission_profile` selects supervised host prompts,
 a local journal in a private directory, or an isolated sbx/devcontainer
 workspace. Existing plain proposals retain supervised behavior. The preview
