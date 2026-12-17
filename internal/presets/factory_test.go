@@ -75,7 +75,11 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, rule := range []string{"tatami work factory inspect", "tatami work factory start", "tatami work factory advance", "tatami work factory status", "Check Tatami first", "factory.executor", "native subagents", "before any dispatch", "Never retry an uncertain launch", "fresh approval", "same harness", "no Tatami recovery or enforced spend cap"} {
+		for _, rule := range []string{
+			"--handoff", "--document", "tatami work factory sync", "continue the approved DAG",
+			"every start and advance", "Without a handoff", "Do not replay", "single-step",
+			"tatami work factory inspect", "tatami work factory start", "tatami work factory advance", "tatami work factory status", "Check Tatami first", "factory.executor", "native subagents", "before any dispatch", "Never retry an uncertain launch", "fresh approval", "same harness", "no Tatami recovery or enforced spend cap",
+		} {
 			if !strings.Contains(string(data), rule) {
 				t.Errorf("%s missing Factory route rule %q", provider, rule)
 			}

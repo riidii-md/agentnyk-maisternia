@@ -59,6 +59,14 @@ when permitted. Identify the selected method before approval. Keep that
 method for the run. The [coordinator instructions](../config/workflow/factory-control.md)
 describe the receipt fields and interruption rules.
 
+When a saved Tatami handoff identifies the launching task, the coordinator
+can mirror the DAG to Workflow and show its native workers beneath the
+parent in Sessions. Passing a selected phase document copies its contents
+into Links / Documents so a temporary source path can disappear. The journal
+can live separately from the task Home. Outside Tatami these views are
+optional. A failed copy leaves the approved execution and receipts intact.
+Use `tatami work factory sync` to catch up without starting a worker.
+
 For example, a coordinator can propose a native repair agent, a selected
 checkpoint and an independent verification job. After approval it spawns the
 agent, records the handle, checks the result, pauses at the checkpoint and
