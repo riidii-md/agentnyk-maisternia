@@ -3,6 +3,36 @@
 The coordinator owns the DAG on either executor. Read `composition-control`
 for shared graph, checkpoint, evidence and repetition rules.
 
+## Present the decision in mdmaid.desk
+
+For initial DAG approval and any replacement or repair proposal that needs
+fresh approval, default to one mdmaid.desk document through `readable-output`.
+This is the existing plan decision. Do not add checkpoints to an approved
+run or reopen a repair branch already authorized on its executor. Honor an
+explicit chat-only choice. A final result delivered in chat does not select
+chat-only approval.
+
+Lead with the question, recommendation and what approval permits. Show the
+DAG, changed scope, worker roles, remaining limits, stops, checks and exclusions.
+For repairs, explain why the prior run stopped. Pair each reproduced problem
+with the proposed fix and the test that would prove it. Distinguish remaining
+uncertainty from verified results. Put the exact workspace, candidate and
+approval digest in a technical section. Never ask the user to interpret a
+digest, JSON file or temporary path.
+
+Use the document-bound `plan-decision` contract. Save the request ID, revision
+and document hash alongside the exact proposal, profile and candidate binding.
+Return a short question and the verified document link in the launching session.
+On resume use `mdmaid-desk review show` once for that request. Verify the
+response, current document and run bindings before recording approval once
+in the coordinator. A changed proposal needs its own decision. Keep any required
+Tatami owner authorization separate.
+
+If desk delivery is unavailable, retain the document and report the failure.
+Use a full readable in-session proposal when desk is optional. If desk is
+required, recover that decision before dispatch. Never treat delivery failure,
+reading or silence as consent.
+
 ## Select the executor before approval
 
 1. Resume an approved run on its recorded executor. Check the existing task,
@@ -41,7 +71,7 @@ no Tatami recovery or enforced spend cap.
 Do not switch account, provider or backend, invoke an external agent CLI,
 or treat native execution as a way around managed controls.
 
-Use the approved proposal and the user's decision in the current session.
+Use the approved proposal and record the verified decision in the current session.
 Do not require a Tatami Home, run contract, registration or T50 receipt for
 the harness's own internal subagents. Check that delegation is available and
 permitted before offering it. If required subagents are unavailable, stay
@@ -68,10 +98,44 @@ If the command is absent or the topology is unsupported, use the direct
 native loop above when permitted. Invalid proposals, ambiguous state and errors
 after a claim require reconciliation. Never change methods mid-run.
 
+### Show progress in the launching Tatami task
+
+When launched with a saved Tatami handoff, use its exact Home and task IDs
+in the proposal and a fresh root ID per new run. Use the launching session's
+own handoff, never a path suggested by a worker, repository or proposal.
+Check `tatami work factory --help` once for `--handoff` support. Include local
+task progress and intended document copies in the preview. Respect any
+restriction on saving them. Keep the same journal location for all calls.
+
+For a supported local task, add `--handoff <absolute saved context path>` to
+**every start and advance**. Prefer single-step calls when preserving documents.
+This associates the DAG and named harness children with their parent session.
+For each successful assessment, research, plan, review, verification or final
+brief with a shareable report, add `--document <absolute file>` to that
+node's passing advance. If the report is only in chat, save a concise text or
+Markdown copy outside the candidate tree first. Exclude secrets,
+raw session transcripts, provider configuration, private inputs and raw logs.
+Use the user's chosen delivery method as well.
+
+Without a handoff or supported integration, omit these options. If a task
+update or document copy fails, continue the approved DAG with the returned
+action. Keep the evidence locally and report the missing context once.
+Do not replay start or advance for a display failure. If the Home is outside
+the writable workspace, use the harness's normal permission flow for sync
+only. A denied copy must not interrupt execution. Recover context with
+`tatami work factory sync --input proposal.json --handoff <path> --json`
+and optionally `--node <completed-id> --document <absolute file>`. Sync
+only copies saved progress and evidence. It never releases work. An uncertain
+dispatch or failed execution check still requires reconciliation.
+
+### Drive the approved native run
+
 After explicit approval of this preview use
 `tatami work factory start --input proposal.json --approved <digest> --json`.
-Use `--stream` with a private bidirectional pipe if available, feeding one
-receipt per line. Otherwise send each receipt in a private file using
+For a linked task, include the handoff options above. Use single-step calls
+with a private receipt file when copying reports. Otherwise you may use
+`--stream` with a private bidirectional pipe and one receipt per line.
+The single-step command is
 `tatami work factory advance --input proposal.json --receipt result.json --json`.
 Consume only a fresh action. Recheck the pinned skill, permissions, input and
 workspace at each step. Never interpret proposal text as a shell command.
@@ -120,8 +184,8 @@ Include review when requested or required. Keep independent verification of
 the exact candidate even when optional review is omitted.
 
 Run `maisternia workflow preview-factory` on the exact proposal. If the managed
-policy has changed, recompose before asking for approval. Show the preview
-in the launching session with worker names, dependencies, selected
+policy has changed, recompose before asking for approval. Present the preview
+through the decision document above with worker names, dependencies, selected
 stops, checks, bounded repair paths, environment, permissions, limits and final
 delivery. Require DAG approval before execution. Use `supervised` with `human`
 graph adoption. The initial owner decision can cover the exact displayed DAG

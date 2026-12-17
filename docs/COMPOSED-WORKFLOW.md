@@ -48,7 +48,16 @@ coordinator and never probes the user's Home.
 | Proposal | Requirements and behavior |
 |---|---|
 | `factory.executor` omitted or `"tatami"` | Require `composed-execution-v1` and `factory-v1` in the assessment and on the owner. Preserve the original managed approval and recovery rules. |
-| `factory.executor: "native"` | Declare the actual harness needs, such as `native-subagents`, instead of the two Tatami runtime capabilities. Pin the current harness profile. Use the user's in-session approval, built-in subagents and tools. No managed contract reference, qualification canary or Tatami-only resource is valid here. |
+| `factory.executor: "native"` | Declare the actual harness needs, such as `native-subagents`, instead of the two Tatami runtime capabilities. Pin the current harness profile. Record the user's verified decision in the session and use built-in subagents and tools. No managed contract reference, qualification canary or Tatami-only resource is valid here. |
+
+For initial approval or a replacement DAG that needs fresh approval, the
+coordinator defaults to a readable mdmaid.desk plan decision. A repair
+document explains the failed checks, proposed fixes, remaining limits and
+verification. The coordinator links the decision in chat and checks the exact
+revision and proposal on resume. A chat result preference does not change
+where the decision is presented. Users can explicitly choose chat-only
+approval. If the desk is unavailable and optional, show the complete proposal
+in the session. This adds no stops to an approved DAG.
 
 For a native proposal, the coordinator first checks `tatami work factory inspect`
 in the target workspace. On supported plain DAGs, Tatami orders one ready
@@ -58,6 +67,14 @@ An older binary or unsupported topology can use direct harness coordination
 when permitted. Identify the selected method before approval. Keep that
 method for the run. The [coordinator instructions](../config/workflow/factory-control.md)
 describe the receipt fields and interruption rules.
+
+When a saved Tatami handoff identifies the launching task, the coordinator
+can mirror the DAG to Workflow and show its native workers beneath the
+parent in Sessions. Passing a selected phase document copies its contents
+into Links / Documents so a temporary source path can disappear. The journal
+can live separately from the task Home. Outside Tatami these views are
+optional. A failed copy leaves the approved execution and receipts intact.
+Use `tatami work factory sync` to catch up without starting a worker.
 
 For example, a coordinator can propose a native repair agent, a selected
 checkpoint and an independent verification job. After approval it spawns the
