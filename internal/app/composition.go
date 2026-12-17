@@ -12,7 +12,8 @@ import (
 const workflowUsage = `Usage:
   maisternia workflow validate-composition [--repo <dir>] <graph.json>
   maisternia workflow validate-factory [--repo <dir>] <factory.json>
-  maisternia workflow preview-factory [--repo <dir>] <factory.json>
+  maisternia workflow preview-factory [--repo <dir>] [--retrospective run|ask|skip]
+      [--cleanup run|ask|skip] [--improvement-target <tracker-id>] <factory.json>
   maisternia workflow validate-factory-policy [--repo <dir>] <policy.json>
   maisternia workflow catalog [--repo <dir>]
   maisternia workflow factory-policy [--repo <dir>]
@@ -114,7 +115,14 @@ func runWorkflowCommand(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "error: factory policy digest differs from the managed policy. Recompose against workflow factory-policy.")
 			return 1
 		}
-		if _, err := io.WriteString(stdout, factoryPreview(factory)); err != nil {
+		catalog, _ := workflow.LoadCompositionCatalog(options.repo) // Custom proposals may have no local catalog.
+		closePlan := fmt.Sprintf("Session close · retrospective=%s · cleanup=%s", options.retrospective, options.cleanup)
+		if options.improvementTarget != "" {
+			closePlan += " · improvement tasks in " + options.improvementTarget
+		} else if options.retrospective != "skip" {
+			closePlan += " · draft findings only"
+		}
+		if _, err := fmt.Fprintln(stdout, factoryPreview(factory, catalog)+closePlan); err != nil {
 			fmt.Fprintln(stderr, "error: write factory preview")
 			return 1
 		}
@@ -127,7 +135,7 @@ func runWorkflowCommand(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-func factoryPreview(p workflow.FactoryProposal) string {
+func factoryPreview(p workflow.FactoryProposal, catalog workflow.CompositionCatalog) string {
 	c, f := p.Composition, p.Factory
 	var out strings.Builder
 	list := func(ids []string) string {
@@ -198,8 +206,16 @@ func factoryPreview(p workflow.FactoryProposal) string {
 	}
 	body(c.Graph.Body, "")
 	// Print shared definitions once, even when several nodes invoke them.
+	fmt.Fprintln(&out, "\nSkills and commands (pinned resources)")
 	for _, r := range c.Resources {
-		fmt.Fprintf(&out, "\n%s (%s)  effects: %s  checks: %s\n", r.ID, r.Role, list(r.Effects), list(r.Acceptance))
+		source := ""
+		for _, entry := range catalog.Resources {
+			if entry.Contract.ID == r.ID && entry.Contract.Digest == r.Digest {
+				source = " → " + entry.SourceResource
+				break
+			}
+		}
+		fmt.Fprintf(&out, "\n%s%s (%s, %s)  effects: %s  checks: %s\n", r.ID, source, r.Kind, r.Role, list(r.Effects), list(r.Acceptance))
 		if r.Body != nil {
 			body(*r.Body, "    ")
 		}

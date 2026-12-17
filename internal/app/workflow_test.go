@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/riidii-md/agentnyk-maisternia/internal/workflow"
 )
 
 func TestCompositionCatalogCommandIsReadOnly(t *testing.T) {
@@ -173,7 +175,7 @@ func TestPreviewFactoryShowsExactDAGBeforeApproval(t *testing.T) {
 			t.Fatal(errs.String())
 		}
 		canonical, _ := json.Marshal(graph)
-		for _, want := range []string{"Approval required", "repair-cycle", "Repair failed checks", "repair -> verify", "Verify candidate", "workspace_write", "checks_pass", "Publication: none", stop, fmt.Sprintf("%x", sha256.Sum256(canonical))} {
+		for _, want := range []string{"Approval required", "Skills and commands", "repair-cycle", "Repair failed checks", "repair -> verify", "Verify candidate", "workspace_write", "checks_pass", "Publication: none", stop, fmt.Sprintf("%x", sha256.Sum256(canonical))} {
 			if !strings.Contains(out.String(), want) {
 				t.Fatalf("missing %q in %s", want, out.String())
 			}
@@ -182,6 +184,26 @@ func TestPreviewFactoryShowsExactDAGBeforeApproval(t *testing.T) {
 	preview("Stops: none")
 	if !strings.Contains(out.String(), "Executor: Tatami") {
 		t.Fatal("legacy proposals must retain Tatami execution", out.String())
+	}
+	if !strings.Contains(out.String(), "retrospective=ask · cleanup=ask") {
+		t.Fatal(out.String())
+	}
+	for _, retro := range []string{"run", "ask", "skip"} {
+		for _, cleanup := range []string{"run", "ask", "skip"} {
+			for range 2 {
+				if call("preview-factory", "--retrospective", retro, "--cleanup", cleanup, path) != 0 || !strings.Contains(out.String(), "retrospective="+retro+" · cleanup="+cleanup) {
+					t.Fatal(errs.String(), out.String())
+				}
+			}
+		}
+	}
+	if call("preview-factory", "--retrospective", "run", "--cleanup", "skip", "--improvement-target", "tatami:maisternia", path) != 0 || !strings.Contains(out.String(), "tatami:maisternia") {
+		t.Fatal(errs.String(), out.String())
+	}
+	for _, args := range [][]string{{"--cleanup", "yes"}, {"--retrospective", "always"}, {"--improvement-target", "https://private.invalid/?secret"}, {"--retrospective", "skip", "--improvement-target", "project"}} {
+		if call(append(append([]string{"preview-factory"}, args...), path)...) != 2 || out.Len() != 0 {
+			t.Fatal("invalid session options accepted", args)
+		}
 	}
 	doc["factory"].(map[string]any)["executor"] = "native"
 	c["assessment"].(map[string]any)["required_capabilities"] = []string{"native-subagents"}
@@ -261,5 +283,18 @@ func TestDoctorChecksCompositionSchemaOffline(t *testing.T) {
 				t.Fatalf("exit=%d out=%s err=%s", code, out.String(), errs.String())
 			}
 		})
+	}
+}
+func TestPreviewFactoryNamesOnlyVerifiedCatalogSources(t *testing.T) {
+	r := workflow.ResourceContract{ID: "assess", Digest: strings.Repeat("a", 64), Kind: "phase"}
+	catalog := workflow.CompositionCatalog{Resources: []workflow.CatalogResource{{Contract: r, SourceResource: "work-analyze"}}}
+	var p workflow.FactoryProposal
+	p.Composition.Resources = []workflow.ResourceContract{r}
+	if !strings.Contains(factoryPreview(p, catalog), "assess → work-analyze") {
+		t.Fatal("missing pinned source")
+	}
+	p.Composition.Resources[0].Digest = strings.Repeat("b", 64)
+	if strings.Contains(factoryPreview(p, catalog), "work-analyze") {
+		t.Fatal("catalog name used for a different contract")
 	}
 }
