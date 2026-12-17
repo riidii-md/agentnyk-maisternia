@@ -33,6 +33,30 @@ func TestCompositionCatalogCommandIsReadOnly(t *testing.T) {
 		t.Fatalf("unexpected argument accepted: %d", code)
 	}
 }
+func TestPreviewFactoryIsolatedHost(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	var p workflow.FactoryProposal
+	p.Factory.Executor = "native"
+	p.Factory.PermissionProfile = "isolated"
+	p.Factory.Backend.Kind = "devcontainer"
+	got := factoryPreview(p, workflow.CompositionCatalog{})
+	if !strings.Contains(got, "devcontainer unavailable on this host") || !strings.Contains(got, "no host fallback") {
+		t.Fatal(got)
+	}
+}
+func TestPreviewFactorySessionProfile(t *testing.T) {
+	var p workflow.FactoryProposal
+	p.Factory.Executor = "native"
+	p.Factory.WorkerMode = "session"
+	p.Factory.PermissionProfile = "local"
+	p.Factory.RepairPath = &workflow.FactoryRepairPath{Review: "audit", Batches: []workflow.FactoryRepairBatch{{Repair: "fix1", Recheck: "check1"}}}
+	got := factoryPreview(p, workflow.CompositionCatalog{})
+	for _, want := range []string{"local", "Tatami sessions", "audit → fix1 → check1", "skip"} {
+		if !strings.Contains(got, want) {
+			t.Fatal(want, got)
+		}
+	}
+}
 
 func TestProviderEligibilityPolicyCommandsExposeDefinitionWithoutGrant(t *testing.T) {
 	root := appRepositoryRoot(t)

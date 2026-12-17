@@ -89,6 +89,72 @@ func TestFactoryNativeExecutorBindsRouteAndPreservesGraph(t *testing.T) {
 		t.Fatal("native review lost its exact PR binding")
 	}
 }
+func TestFactoryRepairPermissions(t *testing.T) {
+	var c Composition
+	policy := &c.ControlPolicy
+	policy.AdaptationTriggers = []string{"failed_predicate"}
+	policy.ReviewCadence = ReviewCadence{RepairBatches: 2, Recheck: "focused"}
+	policy.RepeatRules = []RepeatRule{{ID: "rule", Trigger: "failed_predicate", Scope: "affected_closure", MaxIterations: 2}}
+	c.Resources = []ResourceContract{
+		{ID: "review", Role: "reviewer", Independence: "candidate_author", Effects: []string{"artifact_write", "model_call"}},
+		{ID: "implement", Role: "worker", Effects: []string{"artifact_write", "workspace_write", "model_call"}},
+	}
+	c.Graph.Body.Nodes = []GraphNode{
+		{ID: "review", Kind: "phase", Resource: "review", Execution: &NodeExecution{Kind: "agent"}},
+		{ID: "fix", Kind: "phase", Resource: "implement", DependsOn: []string{"review"}, Execution: &NodeExecution{Kind: "agent"}},
+		{ID: "check", Kind: "phase", Resource: "review", DependsOn: []string{"fix"}, Execution: &NodeExecution{Kind: "agent"}},
+	}
+	path := FactoryRepairPath{Rule: "rule", Review: "review", Batches: []FactoryRepairBatch{{Repair: "fix", Recheck: "check"}}}
+	valid := func() bool { return path.valid(c, []string{"rule"}) }
+	if !valid() {
+		t.Fatal("catalog effects rejected")
+	}
+	c.Graph.Body.CompletionTargets = []string{"fix"}
+	if valid() {
+		t.Fatal("intermediate completion")
+	}
+	c.Graph.Body.CompletionTargets = []string{"check"}
+	c.Resources[0].Effects = append(c.Resources[0].Effects, "workspace_write")
+	if valid() {
+		t.Fatal("review write")
+	}
+	c.Resources[0].Effects = nil
+	c.Resources[1].Effects = []string{"workspace_write", "publication"}
+	if valid() {
+		t.Fatal("repair publication")
+	}
+}
+func TestFactoryProfileBinding(t *testing.T) {
+	doc := factoryDocument(t)
+	f := compositionMap(doc["factory"])
+	f["executor"] = "native"
+	compositionMap(compositionMap(doc["composition"])["assessment"])["required_capabilities"] = []string{"native-subagents"}
+	root := repositoryRoot(t)
+	load := func(ok bool) string {
+		t.Helper()
+		p, err := LoadFactory(root, factoryFile(t, doc))
+		if (err == nil) != ok {
+			t.Fatal(f, err)
+		}
+		return p.FactoryDigest
+	}
+	original := load(true)
+	f["permission_profile"] = "local"
+	f["worker_mode"] = "session"
+	if load(true) == original {
+		t.Fatal("unbound profile")
+	}
+	f["permission_profile"] = "isolated"
+	load(false)
+	compositionMap(f["backend"])["kind"] = "devcontainer"
+	load(false)
+	f["worker_mode"] = "subagent"
+	load(true)
+	f["permission_profile"] = "supervised"
+	load(false)
+	f["permission_profile"] = "unrestricted"
+	load(false)
+}
 
 func TestFactoryNativeCannotBypassManagedRequirements(t *testing.T) {
 	for _, name := range []string{"legacy", "tatami", "unrecognized", "factory-v1", "composed-execution-v1", "resource", "qualification", "delegated", "publication"} {

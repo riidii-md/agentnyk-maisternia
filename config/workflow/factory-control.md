@@ -140,7 +140,7 @@ reading or silence as consent.
 
 ## Native execution
 
-Use only the same harness and its built-in tools and native subagents under
+Use the same harness with the approved worker mode under
 the current session's permissions. Pin the harness, workspace and permitted
 tools in the execution profile. Explain that this route has
 no Tatami recovery or enforced spend cap.
@@ -155,7 +155,7 @@ read-only. A changed executor or profile needs a new preview.
 
 After the user approves the displayed DAG, executor and scope in this session,
 advance the ready nodes yourself. Invoke inline skills here. For each agent
-node, spawn a named native subagent with its pinned skill, inputs, write
+node, launch the agreed worker with its pinned skill, inputs, write
 boundaries and expected result. Record its handle before advancing. Run job
 nodes through authorized tools. Never replace a required independent worker
 with the author. Check results against the exact candidate and join required
@@ -163,10 +163,54 @@ branches before dependent work. Stop at selected checkpoints and resume the
 next node once. Track handles, evidence and remaining limits in the session.
 If evidence or authority is lost, stop and reconcile before any new effect.
 
+### Choose permissions and worker access before approval
+
+Honor an explicit profile. Otherwise propose `factory.permission_profile`
+as `local` on a sandboxed plain workspace with a private writable run
+directory, or `supervised` on a plain host with normal prompts. Use
+`isolated` for an explicitly selected, qualified sbx or devcontainer
+workspace. Show the actual harness restrictions, filesystem and network
+access, required host operations and missing prerequisites in the preview.
+The profile does not grant permissions. Never disable approval checks,
+install allow-all rules, or copy credentials into workers.
+
+- **Local**. Use a canonical private per-run directory (0700) outside the
+  candidate, proposal file (0600), and a writable cache. Keep this directory
+  across resume. Tatami binds its journal location to the approval. Prefer
+  one approved stream for task updates and Desk imports. If access to Home is
+  unavailable, use local subagents and the local journal with deferred sync.
+- **Supervised**. Retain the harness's normal prompts and Tatami's standard
+  state location. A tool permission request never counts as a workflow stop.
+- **Isolated**. Verify the selected engine, exact running workspace, Linux
+  target, mounts, tools, network and read/write scope before offering the
+  run. Use a qualified managed route or the harness already executing inside
+  that environment. Do not use the host-only native Tatami journal protocol
+  or silently fall back to host execution. An executable on PATH alone is
+  insufficient. Keep host-side integrations separately scoped.
+
+For a native run in Tatami, prefer `factory.worker_mode: session` when the
+user wants directly openable workers and the same provider, owner, saved
+handoff, authorized named launches, result collection and tmux are available.
+Confirm the selected action and provider are eligible and the parent is
+observed. Otherwise propose `subagent` before approval using built-in
+delegation. Outside Tatami use the latter. Never substitute a different
+worker mode after dispatch. Show how to reach each kind of worker in chat.
+
+| Worker | How to open |
+| --- | --- |
+| Named Tatami session | Enter on its verified tree row |
+| Codex native subagent | Open the parent with p and choose the worker in `/subagents` |
+| Claude Code native subagent | Open the parent with p and select it in `/tasks` |
+| Antigravity native subagent | Open the parent with p and choose it in `/agents` |
+
+Check the installed selector before promising it. When unavailable show the
+worker details and report. Never inject keystrokes or resume a guessed ID.
+
 ### Tatami coordination of native subagents
 
 Before approval, validate and preview the exact native proposal with Maisternia.
-From the selected workspace run `tatami work factory inspect --input proposal.json --json`
+For the isolated profile use the qualified isolated route above.
+For plain execution, from the selected workspace run `tatami work factory inspect --input proposal.json --json`
 when the command is available. Prefer its `native-coordinator-v1` protocol for
 supported local workflows. Include the workspace, coordination method and
 serial ordering in the preview. Pin the method in the profile.
@@ -228,6 +272,40 @@ and optionally `--node <completed-id> --document <absolute file>`. Sync
 only copies saved progress and evidence. It never releases work. An uncertain
 dispatch or failed execution check still requires reconciliation.
 
+### Automatic repair on the serial Tatami route
+
+For editable work with correctable review failures, propose two batches
+by default when all limits permit. Honor smaller user limits, including
+zero. Omit the path for report-only work. Declare the actual phases in
+the DAG and add this binding under `factory`, using the graph's IDs.
+
+```json
+"repair_path": {
+  "rule": "repair-failed-checks",
+  "review": "review",
+  "batches": [
+    {"repair": "fix1", "recheck": "check1"},
+    {"repair": "fix2", "recheck": "check2"}
+  ]
+}
+```
+
+Use a bound `failed_predicate` rule with scope `affected_closure`, focused
+rechecks, sufficient cadence, iteration allowance and activation budget.
+Use agent phases. Each repair depends only on the preceding review and
+writes only the approved scope. Each recheck depends only on its repair
+and uses the original candidate-independent reviewer or verifier resource.
+Give each worker a fresh handle. Place further checks and stops after the
+last recheck. Do not put another dependency on an intermediate result.
+
+Only for verified findings in scope, save the report and send `findings`
+with the same handle, candidate and evidence required for a pass. Follow
+the next action. The first clean review skips unused pairs. A repeated
+candidate stops with `blocked_no_progress`. Outstanding findings after the
+last batch stop with `repair_exhausted`. Keep the evidence and report
+the remaining issues. Send `blocked` for unrelated errors or lost authority.
+No additional approval is needed for a batch already in the approved DAG.
+
 ### Drive the approved native run
 
 Give all workers a private writable per-run build cache for ordinary tests
@@ -246,14 +324,14 @@ variable assignments, shell pipelines or `tee`. Never request elevated access pe
 or propose a blanket permission for Tatami. Other tool permissions still apply.
 
 For every shareable report, repeat `--report <node>=<absolute-file>` on the
-stream command. Write each report before sending its passed or blocked receipt.
+stream command. Write each report before sending its passed, findings or blocked receipt.
 For a checkpoint, stop and obtain the selected decision. Resume with the
 matching advance and `--stream`. After a lost stream, check status and
 reconcile the pending claim before continuing. Never restart a claimed run.
 
 When a stream is unavailable, use single-step calls with a private receipt:
 `tatami work factory advance --input proposal.json --receipt result.json --json`.
-Use `--document <absolute path>` on a passed or blocked advance for a selected report.
+Use `--document <absolute path>` on a passed, findings or blocked advance for a selected report.
 If each call would require separate host approval, choose a private writable
 journal before starting and use a later sync for task updates. If no method
 is viable, choose direct native coordination before approval when permitted.
@@ -262,6 +340,15 @@ Do not switch a started run's method or journal.
 Consume only a fresh action. Recheck the pinned skill, permissions, input and
 workspace at each step. Never interpret proposal text as a shell command.
 
+- For `spawn_session`, use the approved Tatami named child route once.
+  Use `tatami work actions choices` for the saved context, `tatami work roles
+  preserve-instructions` for the scoped assignment, then `tatami work actions
+  prepare` and `tatami work actions dispatch --detach`. Bind the ordinary
+  start-agent action to the same task, context, provider, owner and tmux,
+  a unique SessionName, actual coordinator ParentRun, preserved instructions
+  and stable operation IDs. Use the verified child run ID as the `started`
+  handle. Observe the actual result and report before accepting completion.
+  After a lost reply reconcile the original action. Never start it twice.
 - For `spawn`, use the harness's native subagent tool exactly once with the
   supplied node name and resource. Send `started` with its fresh handle.
   For `await`, collect that same worker's result. A handle alone proves no work.
@@ -277,7 +364,7 @@ workspace at each step. Never interpret proposal text as a shell command.
   for handles and evidence. Retain actual sources and mappings in the session.
 - After interruption use `tatami work factory status --input proposal.json --json`.
   It never grants another dispatch. Reconcile the outstanding action and use
-  advance only with confirmed evidence. Stop at `complete` or `blocked`.
+  advance only with confirmed evidence. Stop at `complete`, `failed` or `blocked`.
 
 Tatami journals native claims locally and checks receipt order. The harness
 owns actual launches, human decisions and evidence. This protocol grants no

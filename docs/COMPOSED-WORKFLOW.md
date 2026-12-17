@@ -48,7 +48,7 @@ coordinator and never probes the user's Home.
 | Proposal | Requirements and behavior |
 |---|---|
 | `factory.executor` omitted or `"tatami"` | Require `composed-execution-v1` and `factory-v1` in the assessment and on the owner. Preserve the original managed approval and recovery rules. |
-| `factory.executor: "native"` | Declare the actual harness needs, such as `native-subagents`, instead of the two Tatami runtime capabilities. Pin the current harness profile. Record the user's verified decision in the session and use built-in subagents and tools. No managed contract reference, qualification canary or Tatami-only resource is valid here. |
+| `factory.executor: "native"` | Declare the actual harness needs, such as `native-subagents`, instead of the two Tatami runtime capabilities. Pin the current harness profile. Record the user's verified decision in the session and use built-in subagents or verified same-provider Tatami children. No managed contract reference, qualification canary or Tatami-only resource is valid here. |
 
 Show the initial DAG in the launching chat. Ask the user to approve the
 displayed workflow and scope. Name the pinned skills, actual commands,
@@ -107,6 +107,24 @@ into Links / Documents so a temporary source path can disappear. The journal
 can live separately from the task Home. Outside Tatami these views are
 optional. A failed copy leaves the approved execution and receipts intact.
 Use `tatami work factory sync` to catch up without starting a worker.
+
+The optional `factory.permission_profile` selects supervised host prompts,
+a local journal in a private directory, or an isolated sbx/devcontainer
+workspace. Existing plain proposals retain supervised behavior. The preview
+checks CLI availability without starting a container. The coordinator must
+verify the actual environment and permissions. The native Tatami protocol
+accepts only the plain profiles.
+
+For native execution, `factory.worker_mode` defaults to `subagent`. Use
+`session` for ordinary, authorized named Tatami tmux children on the same
+task and workspace. Native subagents remain accessible in their provider's
+parent session. A verified Tatami child opens directly from the tree.
+
+The optional `factory.repair_path` identifies an independent review and an
+ordered list of conditional write/recheck pairs already present in the DAG.
+The preview shows each trigger. A clean review skips unused pairs, and an
+unchanged or repeated failed candidate stops the run. See the
+[repair binding and limits](../config/workflow/factory-control.md#automatic-repair-on-the-serial-tatami-route).
 
 For example, a coordinator can propose a native repair agent, a selected
 checkpoint and an independent verification job. After approval it spawns the

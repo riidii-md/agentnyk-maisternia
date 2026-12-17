@@ -26,7 +26,8 @@ if neither route qualifies. Show the DAG, selected executor, scope and limits
 for approval before dispatch. On approval execute through that route. Resume
 an existing run on its approved executor with its original stops.
 
-Keep the initial DAG and approval in chat. Include each worker's skills and
+Keep the initial DAG and approval in chat. Show the permission profile,
+worker access and any automatic repair batches before dispatch. Include each worker's skills and
 commands, the two session close choices and the improvement destination.
 Follow factory-control for passive Desk reports, Tatami preview, streaming
 and recovery. Apply the saved retrospective and cleanup choices once when

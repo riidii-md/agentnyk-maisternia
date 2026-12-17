@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os/exec"
 	"strings"
 
 	"github.com/riidii-md/agentnyk-maisternia/internal/workflow"
@@ -145,12 +146,41 @@ func factoryPreview(p workflow.FactoryProposal, catalog workflow.CompositionCata
 		return strings.Join(ids, ", ")
 	}
 	fmt.Fprintf(&out, "Approval required · %s · revision %d\n%q\n", f.Entry, c.Graph.Revision, c.Assessment.Outcome)
-	if f.Executor == "native" {
+	profile := f.PermissionProfile
+	if profile == "" {
+		profile = "supervised"
+		if f.Backend.Kind != "plain" {
+			profile = "isolated"
+		}
+	}
+	fmt.Fprintf(&out, "Permissions · %s\n", profile)
+	switch profile {
+	case "local":
+		fmt.Fprintln(&out, "Use the private run directory, writable caches and one stream where supported. Host permissions still apply.")
+	case "isolated":
+		if _, err := exec.LookPath(f.Backend.Kind); err != nil {
+			fmt.Fprintf(&out, "%s unavailable on this host · verify the selected isolated runtime before dispatch · no host fallback\n", f.Backend.Kind)
+		} else {
+			fmt.Fprintln(&out, "Confirm the isolated runtime, workspace and mounts before dispatch · no host fallback")
+		}
+	case "supervised":
+		fmt.Fprintln(&out, "Use the existing permission prompts and state directory.")
+	}
+	if f.Executor == "native" && f.WorkerMode == "session" {
+		fmt.Fprintln(&out, "Executor: named Tatami sessions · same coordinator, workspace and provider · detached tmux")
+	} else if f.Executor == "native" {
 		fmt.Fprintln(&out, "Executor: current harness · native subagents · no Tatami recovery or enforced spend cap")
 	} else {
 		fmt.Fprintln(&out, "Executor: Tatami · requires composed-execution-v1 and factory-v1")
 	}
 	fmt.Fprintf(&out, "Workspace: %s %s/%s   Publication: %s   Stops: %s\n", f.Backend.Kind, f.Backend.Workspace.OS, f.Backend.Workspace.CPU, f.Publication.Kind, list(c.ControlPolicy.HumanCheckpoints))
+	if path := f.RepairPath; path != nil {
+		prior := path.Review
+		for _, b := range path.Batches {
+			fmt.Fprintf(&out, "Only on findings · %s → %s → %s · skip remaining repairs on pass\n", prior, b.Repair, b.Recheck)
+			prior = b.Recheck
+		}
+	}
 	if pr := f.PullRequest; pr != nil {
 		fmt.Fprintf(&out, "PR: %q at %s\n", pr.Reference, pr.ExpectedHead)
 	}

@@ -33,6 +33,18 @@
       "properties": {
         "entry": {"enum": ["new_work", "pr_review"]},
         "executor": {"enum": ["tatami", "native"], "description": "Omission retains Tatami. Native means the current interactive harness and its own subagents."},
+        "permission_profile": {"enum": ["supervised", "local", "isolated"]},
+        "worker_mode": {"enum": ["subagent", "session"]},
+        "repair_path": {
+          "type": "object", "additionalProperties": false, "required": ["rule", "review", "batches"],
+          "properties": {
+            "rule": {"type": "string"}, "review": {"type": "string"},
+            "batches": {"type": "array", "minItems": 1, "maxItems": 20, "items": {
+              "type": "object", "additionalProperties": false, "required": ["repair", "recheck"],
+              "properties": {"repair": {"type": "string"}, "recheck": {"type": "string"}}
+            }}
+          }
+        },
         "policy_ref": {"$ref": "#/$defs/pinned_ref"},
         "backend": {
           "type": "object", "additionalProperties": false, "required": ["kind", "profile_digest", "host", "workspace"],
