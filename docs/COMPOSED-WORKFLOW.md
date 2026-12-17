@@ -48,7 +48,16 @@ coordinator and never probes the user's Home.
 | Proposal | Requirements and behavior |
 |---|---|
 | `factory.executor` omitted or `"tatami"` | Require `composed-execution-v1` and `factory-v1` in the assessment and on the owner. Preserve the original managed approval and recovery rules. |
-| `factory.executor: "native"` | Declare the actual harness needs, such as `native-subagents`, instead of the two Tatami runtime capabilities. Pin the current harness profile. Use the user's in-session approval, built-in subagents and tools. No managed contract reference, qualification canary or Tatami-only resource is valid here. |
+| `factory.executor: "native"` | Declare the actual harness needs, such as `native-subagents`, instead of the two Tatami runtime capabilities. Pin the current harness profile. Record the user's verified decision in the session and use built-in subagents and tools. No managed contract reference, qualification canary or Tatami-only resource is valid here. |
+
+For initial approval or a replacement DAG that needs fresh approval, the
+coordinator defaults to a readable mdmaid.desk plan decision. A repair
+document explains the failed checks, proposed fixes, remaining limits and
+verification. The coordinator links the decision in chat and checks the exact
+revision and proposal on resume. A chat result preference does not change
+where the decision is presented. Users can explicitly choose chat-only
+approval. If the desk is unavailable and optional, show the complete proposal
+in the session. This adds no stops to an approved DAG.
 
 For a native proposal, the coordinator first checks `tatami work factory inspect`
 in the target workspace. On supported plain DAGs, Tatami orders one ready

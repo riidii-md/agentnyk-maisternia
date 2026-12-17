@@ -3,6 +3,36 @@
 The coordinator owns the DAG on either executor. Read `composition-control`
 for shared graph, checkpoint, evidence and repetition rules.
 
+## Present the decision in mdmaid.desk
+
+For initial DAG approval and any replacement or repair proposal that needs
+fresh approval, default to one mdmaid.desk document through `readable-output`.
+This is the existing plan decision. Do not add checkpoints to an approved
+run or reopen a repair branch already authorized on its executor. Honor an
+explicit chat-only choice. A final result delivered in chat does not select
+chat-only approval.
+
+Lead with the question, recommendation and what approval permits. Show the
+DAG, changed scope, worker roles, remaining limits, stops, checks and exclusions.
+For repairs, explain why the prior run stopped. Pair each reproduced problem
+with the proposed fix and the test that would prove it. Distinguish remaining
+uncertainty from verified results. Put the exact workspace, candidate and
+approval digest in a technical section. Never ask the user to interpret a
+digest, JSON file or temporary path.
+
+Use the document-bound `plan-decision` contract. Save the request ID, revision
+and document hash alongside the exact proposal, profile and candidate binding.
+Return a short question and the verified document link in the launching session.
+On resume use `mdmaid-desk review show` once for that request. Verify the
+response, current document and run bindings before recording approval once
+in the coordinator. A changed proposal needs its own decision. Keep any required
+Tatami owner authorization separate.
+
+If desk delivery is unavailable, retain the document and report the failure.
+Use a full readable in-session proposal when desk is optional. If desk is
+required, recover that decision before dispatch. Never treat delivery failure,
+reading or silence as consent.
+
 ## Select the executor before approval
 
 1. Resume an approved run on its recorded executor. Check the existing task,
@@ -41,7 +71,7 @@ no Tatami recovery or enforced spend cap.
 Do not switch account, provider or backend, invoke an external agent CLI,
 or treat native execution as a way around managed controls.
 
-Use the approved proposal and the user's decision in the current session.
+Use the approved proposal and record the verified decision in the current session.
 Do not require a Tatami Home, run contract, registration or T50 receipt for
 the harness's own internal subagents. Check that delegation is available and
 permitted before offering it. If required subagents are unavailable, stay
@@ -154,8 +184,8 @@ Include review when requested or required. Keep independent verification of
 the exact candidate even when optional review is omitted.
 
 Run `maisternia workflow preview-factory` on the exact proposal. If the managed
-policy has changed, recompose before asking for approval. Show the preview
-in the launching session with worker names, dependencies, selected
+policy has changed, recompose before asking for approval. Present the preview
+through the decision document above with worker names, dependencies, selected
 stops, checks, bounded repair paths, environment, permissions, limits and final
 delivery. Require DAG approval before execution. Use `supervised` with `human`
 graph adoption. The initial owner decision can cover the exact displayed DAG
