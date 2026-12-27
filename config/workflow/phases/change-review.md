@@ -86,7 +86,7 @@ before and after, changed components, fixes, tests and remaining risks.
 Reuse the completed review and verification. Distinguish initial findings
 from resolved issues and open risks. No new review cycle is implied.
 
-Return the validated Markdown and its hash to the coordinator for a single
+Return the frozen manifest described below with the validated Markdown and its hash to the coordinator for a single
 publication. The coordinator uses the typed Tatami report stream or
 `mdmaid-desk import` with `--kind change-review --attention none` and
 `--json`, then verifies the document ID, revision and safe URL. Do not
@@ -323,6 +323,50 @@ describe only the supported server-bound revision guarantee. Do not invent recei
 read private storage, or claim direct remote-byte verification. Block if local hash
 stability or request binding cannot be established, or if direct remote hash
 equality is explicitly required.
+
+## Check delivery in every mode
+
+Keep the original mode through dispatch and publication, including every
+repair/recheck and direct fallback. A full review cannot default to progress.
+Before releasing a screened, validated report, run the first command below.
+After one publication, run the second on the same files with public evidence.
+
+```text
+maisternia workflow validate-delivery frozen.json change-review.md
+maisternia workflow validate-delivery frozen.json change-review.md evidence.json
+```
+
+Keep these private JSON files outside the candidate. At scope freeze record
+`mode` (factory-report, human-review or implementation-approval), `fingerprint`
+(SHA-256 over the complete source inputs above), `patchSHA256` (canonical
+bytes) and `paths` (ordered Git inventory of destination paths, original
+paths for deletions, without a/ or b/). Add `reportSHA256` from the final
+Markdown. Use lowercase hex. Seal this manifest before dispatch. Reject a
+changed manifest. Use the first result's kind, attention and optional expect
+as exact publication parameters. Preserve the title and routing rules below.
+
+Build evidence.json only from fresh, authenticated observations. Include
+these fields and no others. Preserve the original receipts separately.
+
+- `fingerprint` recomputed from the current source by the same recipe.
+- `receipt.document` with `id`, `revision` from the publication receipt
+  (Tatami desk_document and desk_revision when using the stream). Include
+  `receipt.reviewRequest` with `id`, `kind`, `documentId`, `documentRevision`
+  whenever returned. Reject any returned kind or attention conflict.
+- `render.document` with `id`, `revision`, `kind`, `attention` and
+  `render.changeReview` with the entire schemaVersion 1 files and warnings
+  model from the same public Desk render response's data object. Use the
+  saved revision in the approved workspace. Reject previews or stale data.
+
+Only `verified=true` on the second pass establishes native coverage.
+Report file and hunk counts and any parser warnings or limits safely.
+If a tool, authenticated model or binding is missing, report unverified
+delivery and retain the original identities. Never fabricate fields,
+inspect private storage, create a second request or retry an import blindly.
+To correct a wrong kind, require an authorized Desk operation that preserves
+the document ID, history, original screened bytes, attention and request
+bindings. Recheck the original frozen evidence. If unsupported or stale,
+leave the entry unchanged and report the blocker. A URL edit cannot fix kind.
 
 ## Validate And Publish
 

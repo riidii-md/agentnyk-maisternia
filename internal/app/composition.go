@@ -12,6 +12,7 @@ import (
 
 const workflowUsage = `Usage:
   maisternia workflow validate-composition [--repo <dir>] <graph.json>
+  maisternia workflow validate-delivery <frozen.json> <report.md> [evidence.json]
   maisternia workflow validate-factory [--repo <dir>] <factory.json>
   maisternia workflow preview-factory [--repo <dir>] [--retrospective run|ask|skip]
       [--cleanup run|ask|skip] [--improvement-target <tracker-id>] <factory.json>
@@ -21,7 +22,7 @@ const workflowUsage = `Usage:
   maisternia workflow provider-eligibility-policy [--repo <dir>]
   maisternia workflow validate-provider-eligibility-policy [--repo <dir>] <policy.json>
 
-Validate a bounded composed-workflow proposal offline.
+Validate a bounded composed-workflow proposal or report delivery offline.
 Validation grants no execution authority and does not adopt or run the graph.
 `
 
@@ -32,6 +33,30 @@ func runWorkflowCommand(args []string, stdout, stderr io.Writer) int {
 	}
 	if isHelp(args[0]) {
 		fmt.Fprint(stdout, workflowUsage)
+		return 0
+	}
+	if args[0] == "validate-delivery" {
+		if len(args) != 3 && len(args) != 4 {
+			fmt.Fprint(stderr, workflowUsage)
+			return 2
+		}
+		var evidence string
+		if len(args) == 4 {
+			evidence = args[3]
+			if evidence == "" {
+				fmt.Fprint(stderr, workflowUsage)
+				return 2
+			}
+		}
+		result, err := workflow.ValidateDelivery(args[1], args[2], evidence)
+		if err != nil {
+			fmt.Fprintln(stderr, "error:", err)
+			return 1
+		}
+		if err := json.NewEncoder(stdout).Encode(result); err != nil {
+			fmt.Fprintln(stderr, "error: write delivery result")
+			return 1
+		}
 		return 0
 	}
 	if args[0] == "catalog" || args[0] == "factory-policy" || args[0] == "provider-eligibility-policy" {

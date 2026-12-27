@@ -47,6 +47,36 @@ A missing, hand-written, truncated, or mismatched patch blocks registration;
 selected code snippets never substitute for the approval payload and never use
 the `diff` fence label reserved for that payload.
 
+## Factory and fallback delivery
+
+Full reviews use `change-review` even after a repair or a manual fallback.
+The coordinator uses a typed Tatami resource when it supports that kind.
+Otherwise it imports the report directly once. Generic progress reports
+keep their role even when they mention a diff or show example changes.
+Passive Factory reports keep attention `none` and create no request or wait.
+The decision rules below apply only to the two explicit decision modes.
+
+Run `maisternia workflow validate-delivery frozen.json change-review.md`
+before dispatch. Use the returned kind, attention and optional expectation.
+Repeat with `evidence.json` as the last argument after publication. The
+[delivery contract](../config/workflow/phases/change-review.md#check-delivery-in-every-mode)
+defines the exact private input projections. This offline check accepts a
+report up to 16 MiB and JSON inputs up to 32 MiB each. Destination limits
+still apply. It compares the canonical patch digest, inventory and fresh
+fingerprint, then matches the public revision, navigation paths, hunk
+headers, numbered lines and text. It trusts the coordinator to acquire
+authentic evidence and preserve the frozen manifest. It grants no approval.
+
+Maisternia owns the producer check. Tatami owns typed import mapping and
+receipt fields. Desk owns the native render model and any in-place kind
+correction. A CLI import receipt alone may lack both kind and parsed files.
+Report unverified delivery when authenticated render evidence is unavailable.
+For an existing wrong kind, retain the original ID and history. Only use a
+supported, authorized same-document correction that preserves the original
+screened bytes, attention and decision bindings. If unavailable, leave the
+entry intact. Never substitute current source, alter a URL to claim success
+or enqueue a duplicate.
+
 ## Diff visual lenses
 
 Mermaid is the default. The workflow evaluates, but does not blindly generate:

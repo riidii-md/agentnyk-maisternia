@@ -162,7 +162,14 @@ link creation; never derive a route from the document ID.
 Attention controls presentation priority only; even `approval` never records or
 implies a human decision.
 
-Prefer `decision`, `definition`, `progress`, `brief`, or `showcase` when the
+Resolve explicit purpose before generic defaults. Initial, repair/recheck
+and manual fallback full reviews retain their declared work-human-review mode.
+Use its `maisternia workflow validate-delivery` check before and after delivery.
+Use `change-review` for those reports, never `progress`. A passive Factory
+review uses `--attention none` without a decision. A title or example diff
+does not change the role of an ordinary document.
+
+For general documents prefer `decision`, `definition`, `progress`, `brief`, or `showcase` when the
 document clearly matches one. Always pass `--title` for a generated document.
 Use the first level-one heading without the Markdown marker when it names the
 task and document purpose. If the supplied document has a generic heading,
