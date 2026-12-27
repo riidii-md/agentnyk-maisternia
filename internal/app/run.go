@@ -39,6 +39,7 @@ Usage:
   maisternia event validate [options] <event.json>
   maisternia review validate [options] <review.json>
   maisternia workflow validate-composition [options] <graph.json>
+  maisternia workflow validate-delivery <frozen.json> <report.md> [evidence.json]
   maisternia workflow validate-factory [options] <factory.json>
   maisternia workflow preview-factory [options] <factory.json>
   maisternia workflow validate-factory-policy [options] <policy.json>

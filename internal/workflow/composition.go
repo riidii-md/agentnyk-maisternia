@@ -9,6 +9,7 @@ import (
 	"io"
 	"path/filepath"
 	"slices"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
@@ -332,7 +333,7 @@ func parseCompositionDocument(data []byte, limit int64) (any, []byte, error) {
 		return nil, nil, fmt.Errorf("composition JSON must be valid UTF-8")
 	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
-	if err := uniqueJSONValue(decoder, 0); err != nil {
+	if err := uniqueJSONValue(decoder, 0, false); err != nil {
 		return nil, nil, fmt.Errorf("invalid composition JSON: %w", err)
 	}
 	if _, err := decoder.Token(); err != io.EOF {
@@ -351,7 +352,7 @@ func parseCompositionDocument(data []byte, limit int64) (any, []byte, error) {
 
 // Reject ambiguous duplicate members before either schema or typed decoding.
 // The JSON nesting cap is separate from the stricter graph nesting cap.
-func uniqueJSONValue(decoder *json.Decoder, depth int) error {
+func uniqueJSONValue(decoder *json.Decoder, depth int, foldStructKeys bool) error {
 	if depth > 64 {
 		return fmt.Errorf("JSON nesting exceeds limit")
 	}
@@ -374,12 +375,20 @@ func uniqueJSONValue(decoder *json.Decoder, depth int) error {
 				return fmt.Errorf("malformed member")
 			}
 			name, ok := key.(string)
+			if foldStructKeys {
+				// Delivery structs have ASCII field names. Reject Unicode aliases
+				// and match encoding/json's case-insensitive field lookup.
+				if len(name) != utf8.RuneCountInString(name) {
+					return fmt.Errorf("invalid member")
+				}
+				name = strings.ToLower(name)
+			}
 			if !ok || keys[name] {
 				return fmt.Errorf("duplicate or invalid member")
 			}
 			keys[name] = true
 		}
-		if err := uniqueJSONValue(decoder, depth+1); err != nil {
+		if err := uniqueJSONValue(decoder, depth+1, foldStructKeys); err != nil {
 			return err
 		}
 	}

@@ -279,6 +279,15 @@ assessments, plans, implementation summaries, reviews, verification, results
 and retrospective reports. Keep conversational planning and progress in chat.
 Resolve the exact approved Desk workspace once. On supporting Tatami versions,
 use `--desk-workspace <id>` with explicit report paths for passive imports.
+Carry the declared report mode and frozen manifest through initial delivery,
+every repair/recheck and manual or native fallback. For a full report, follow
+the installed work-human-review delivery check. Run `maisternia workflow validate-delivery`
+before releasing the report and again against the receipt and public render.
+Only bind a full report to a typed change-review resource. If a later node
+would map it to progress or another kind, omit it from that stream and use
+one direct `--kind change-review --attention none` import. Keep ordinary
+findings and progress separate. A saved stream receipt alone leaves native
+delivery unverified. Never retry an uncertain import on a different route.
 For a passive full review use the approved `change-review` resource and
 a stream whose help advertises `change-review`. If the stream only imports
 briefs or the complete validated report exceeds the Tatami 1 MiB limit,

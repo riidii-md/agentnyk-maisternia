@@ -136,6 +136,14 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 }
 
 func TestFactoryReviewPreservesNativeDiffWithoutDecision(t *testing.T) {
+	for _, path := range []string{"factory-control.md", "phases/change-review.md", "skills/readable-output/SKILL.md"} {
+		body := documentContractText(t, repositoryRoot(t), "config/workflow/"+path)
+		for _, rule := range []string{"workflow validate-delivery", "change-review", "progress", "repair/recheck"} {
+			if !strings.Contains(body, rule) {
+				t.Errorf("%s missing %q", path, rule)
+			}
+		}
+	}
 	text := documentContractText(t, repositoryRoot(t), "config/workflow/phases/change-review.md")
 	for _, want := range []string{"/work-human-review factory-report", "--kind change-review --attention none", "Do not create a review request", "same full narrative", "exactly one fenced"} {
 		if !strings.Contains(text, want) {
