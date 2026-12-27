@@ -1,7 +1,7 @@
 ---
 name: work-retrospective
 description: Run the controlled post-task profile, audit, and harness-improvement workflow and produce a human review package.
-version: 0.1.0
+version: 0.2.0
 ---
 
 # /work-retrospective - Post-Run Improvement Workflow
@@ -24,6 +24,12 @@ Input:
 
 ## Workflow
 
+For Factory close, follow `factory-control`. Read the saved decision and
+receipts first. On skip return without analysis or another question. On run
+reuse completed steps. Pass the accepted close scope to every nested skill.
+Return proposals and evidence to the coordinator without applying changes
+or requesting an unselected decision. Report genuine blockers separately.
+
 1. Create a run ID, `.agent-runs/retrospectives/<run-id>/`, and a `record.json`
    that conforms to the installed retrospective record schema.
 2. Run the `/work-profile` procedure against the active harness configuration.
@@ -33,13 +39,14 @@ Input:
 4. Compare the result with earlier accepted and dismissed findings when they
    are available.
 5. Run the `/work-improve` procedure only for evidence-backed repeated patterns
-   or a high-severity escaped defect.
+   or a high-severity escaped defect. For Factory close,
+   pass proposal-only mode to `/work-improve`.
 6. Produce one review index linking the profile, audit, evidence, and any
    proposal.
 7. Use the installed `session-retrospective` skill's
    `Centralize Completed Packages` procedure to refresh the curated central
    package and report its path and record status.
-8. Stop at the human decision gate.
+8. Standalone only — stop at the human decision gate.
 
 The four report lanes remain separate:
 
@@ -61,5 +68,6 @@ COST
   settings, provider routing, or global instructions.
 - Do not run an endless self-review loop.
 
-The run is complete when the report package is readable and the next human
-decision is explicit. Configuration installation is a separate approved action.
+Complete Factory close by returning the readable package to the coordinator.
+For standalone work also identify the next human decision. Configuration
+installation is a separate approved action.

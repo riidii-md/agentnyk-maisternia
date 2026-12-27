@@ -107,8 +107,8 @@ func parseWorkflowOptions(
 	}
 	const preview = "workflow preview-factory"
 	if name == preview {
-		flags.StringVar(&options.retrospective, "retrospective", "ask", "session retrospective (run, ask, skip)")
-		flags.StringVar(&options.cleanup, "cleanup", "ask", "task cleanup (run, ask, skip)")
+		flags.StringVar(&options.retrospective, "retrospective", "skip", "session retrospective (run, ask, skip)")
+		flags.StringVar(&options.cleanup, "cleanup", "skip", "task cleanup (run, ask, skip)")
 		flags.StringVar(&options.improvementTarget, "improvement-target", "", "configured tracker and project ID for retrospective findings")
 	}
 	if err := flags.Parse(args); err != nil {

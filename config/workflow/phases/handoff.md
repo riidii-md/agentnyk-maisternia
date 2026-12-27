@@ -1,7 +1,7 @@
 ---
 name: work-handoff
 description: Compile an approved plan for a fresh executor only when execution context will change.
-version: 0.7.0
+version: 0.8.0
 ---
 
 # /work-handoff - Compile a Self-Contained Execution Contract
@@ -23,7 +23,13 @@ Input:
 
 `$ARGUMENTS`
 
-Require an accepted definition, approved direction when its conditional gate
+For Factory handoffs, use `composition-control`. Carry the accepted graph,
+`human_checkpoints`, exact decision references, completion and publication
+scope, current and next actions, transport and saved close choices. Revalidate
+their sources on resume. Do not introduce a standalone plan approval or
+change the executor. The accepted graph controls the gates below.
+
+For standalone work require an accepted definition, approved direction when its conditional gate
 applied, human plan decision, approved plan, and sufficient acceptance contract.
 
 Compile:

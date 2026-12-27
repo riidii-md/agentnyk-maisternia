@@ -68,14 +68,31 @@ The tracker ID is a label for a destination resolved by the coordinator.
 Omitting it keeps findings as drafts. Preview flags describe the proposed
 session behavior. They do not change the Tatami digest or grant write access.
 
-Set retrospective and cleanup independently to run, ask or skip in the
-proposal. Default to one combined question at session close for any unset
-choices. Keep these choices with the session across resumes. When authorized,
+Resolve retrospective and cleanup separately before approval. Prefer explicit
+task instructions, then saved preferences. Both preview flags default to
+`skip`. Only an explicit `ask` leaves a question at session close. Combine
+unresolved choices once, save the answer before effects and honor
+`keepEverything=true`. On resume, reconcile existing receipts and finish
+missing bookkeeping without repeating a settled question or effect. A
+cleanup choice alone grants no destructive authority. When authorized,
 file deduplicated actionable findings in the agreed tracker, normally the
 Maisternia project for skill improvements. Keep a draft if filing fails.
 Inventory last and retain anything unfinished or outside explicit authority. Keep the exact digest with the coordinator.
 A Desk document is only needed for initial approval when explicitly requested
 or required. An existing pending decision keeps its original channel.
+
+Carry the approved graph, checkpoint list, completion and publication scope,
+candidate and decision evidence through every phase and handoff. An empty
+checkpoint list leaves independent AI checks and repairs in place. It does
+not open optional human review menus. A selected stop still requires the
+exact revision. Report host permissions, scope changes, close choices and
+execution blockers separately from review stops.
+
+After a completed result, an explicit `/work-pr` request may reuse the
+same candidate's verified Factory implementation authority. Verify required
+decisions and checks. Keep `publication:none` intact and obtain separate
+authority for external changes. Standalone work retains its implementation
+approval gate. See [change review](CHANGE-REVIEW-GATE.md).
 
 For a replacement or repair that requires fresh approval, default to a
 readable mdmaid.desk plan decision. Explain the failed checks, proposed fixes,
@@ -86,12 +103,20 @@ For a native proposal, the coordinator first checks `tatami work factory inspect
 in the target workspace. On supported plain DAGs, Tatami orders one ready
 action at a time and journals its claim before handing it to the harness.
 The harness launches the subagent, checks its evidence and feeds back receipts.
-Keep one private `--stream` process open between checkpoints when supported.
+Before approval, check per-action producer requirements and the host's real
+permissions. Prefer scoped result submission where Tatami advertises it and
+the harness supports the claim-bound operation. For older versions use a
+private `--stream` process only if the host permits repeated writes without
+routine input prompts. Otherwise qualify `advance --receipt` with a writable
+local journal and deferred sync. Stop before launch if no permitted route
+qualifies. Aggregate read tools confer no result submission authority.
+
+For a qualified stream, keep one process open between checkpoints.
 Use repeatable `--report node=/absolute/path` arguments to preserve the selected
 reports as their receipts pass. Use `--desk-workspace` for passive Desk
 imports of every shareable output with a verified link and local text.
-A report carries no approval request. This avoids separate host permission requests
-for routine updates. A checkpoint or interruption still requires the normal
+A report carries no approval request. The host still controls tool permissions.
+A checkpoint or interruption still requires the normal
 decision or recovery procedure.
 An older binary or unsupported topology can use direct harness coordination
 when permitted. Identify the selected method before approval. Keep that
@@ -114,7 +139,7 @@ remaining risks and evidence, then includes the complete screened native
 diff. A passive report uses Desk's `change-review` viewer without a decision.
 An explicit change checkpoint uses a single decision document instead.
 Independent technical review remains a separate optional phase.
-Coordinators group related checks and reuse the stream for task updates.
+Coordinators group related checks and reuse the qualified transport for task updates.
 Host permissions still apply to the coordinator and its workers.
 
 The optional `factory.permission_profile` selects supervised host prompts,

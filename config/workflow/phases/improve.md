@@ -1,7 +1,7 @@
 ---
 name: work-improve
 description: Turn repeated, evidence-backed run findings into minimal harness improvement proposals and validate them before human approval.
-version: 0.1.0
+version: 0.2.0
 ---
 
 # /work-improve - Propose A Harness Improvement
@@ -63,7 +63,7 @@ Stop when the candidate regresses a critical metric, exceeds its budget, changes
 protected evaluation files, or lacks enough evidence. A failed replay returns
 to proposal design rather than weakening the scorer.
 
-## Human Gate
+## Record the proposal
 
 Write the proposal and replay report under:
 
@@ -71,8 +71,14 @@ Write the proposal and replay report under:
 .agent-runs/retrospectives/<run-id>/proposal.md
 ```
 
-Update the proposal and human-decision fields in `record.json` using the
-installed retrospective record schema.
+Update the proposal in `record.json` using the installed retrospective record
+schema. Record only actual human decisions.
+
+For Factory close, use proposal-only mode. Return the draft and replay evidence
+to the coordinator without requesting a decision. Do not apply changes.
+Stop here. The coordinator owns any selected checkpoint and authorized filing.
+
+## Standalone decision
 
 Register the exact proposal through readable-output before requesting acceptance.
 Central-store copying alone is insufficient. Task-owned proposal/replay presentation

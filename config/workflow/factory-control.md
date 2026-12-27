@@ -26,14 +26,15 @@ dispatch. Never treat a shortcut, silence or a resume request as approval.
 
 Do not create a document or Desk request for the initial DAG unless the user
 explicitly asks for one or the selected policy requires it. Keep the approval
-channel of a pending request on resume. Do not add checkpoints to an approved
+channel of a pending request on resume. Do not repeat chat approval in Desk
+when chat was the selected channel. Do not add checkpoints to an approved
 run or reopen a repair branch already authorized on its executor.
 
 ## Session close preferences
 
 Resolve retrospective and cleanup separately before approval. Each can be
 run, ask or skip. Use the explicit task instruction, then the user's saved
-preference, then `retrospective=ask` and `cleanup=ask`. "Don't ask" alone
+preference, then `retrospective=skip` and `cleanup=skip`. "Don't ask" alone
 means skip unless the action was authorized. Record the two choices, scope
 and improvement destination with the approved session. Carry them through
 resume. Pass the resolved values to `maisternia workflow preview-factory`
@@ -44,23 +45,28 @@ choices beside the proposal and include them in the chat approval. They are
 outside the runtime digest. Never infer filing or deletion authority from
 that digest. Do not change the execution schema or invent a human checkpoint.
 
-When resuming, read the saved close choices, decision, completed actions and
-filing receipts first. Never re-ask a settled choice or re-run a completed
-action. A worker should return its observations to the coordinator, without
-launching another retrospective or cleanup.
+Use the existing session record. On recovery read its saved choices, decision,
+completed actions and receipts before consulting defaults. Never re-ask a settled choice
+or re-run a completed action. Respect `keepEverything=true` even if an earlier
+plan allowed removal. Only a new explicit instruction can change a settled
+choice. Workers return observations without starting close actions.
 
 At the end of the coordinator session, including an explicitly abandoned run,
 apply the two choices once. A pause, worker exit or waiting review is not
 session close. Collect worker observations without prompting in each worker.
-For run or skip there is no second prompt. For unresolved ask choices offer
-one combined chat question with only the applicable options, including keep
-everything. Record outcomes and task receipts before resuming or retrying.
+For run or skip there is no second prompt. Only for an explicitly selected ask
+that remains unanswered, offer one combined chat question covering unresolved
+choices, including keep everything. Reuse a pending question on resume. Save
+the decision before effects, then record each action and receipt separately.
+After interruption reconcile uncertain effects against their original targets
+and resume only unfinished bookkeeping for completed actions. Block an
+unconfirmed effect instead of repeating it. A missing record grants no writes.
 
-1. Run `work-retrospective` first on this session and its named children only.
+1. If selected to run, invoke `work-retrospective` first on this session and its named children only.
    For unfinished work retain observations and defer completed-task claims.
    Save the report in Desk and link it to the source task. Separate analysis
    from applying proposals. Do not edit installed skills or settings.
-2. Route actionable improvements to the agreed tracker. Prefer an existing
+2. Only for that retrospective, route actionable improvements to the agreed tracker. Prefer an existing
    Maisternia project in Tatami for skill and workflow improvements, and the
    affected product project for product defects. Honor another configured
    channel. Show the exact destination and proposed filing authority at
@@ -74,10 +80,12 @@ everything. Record outcomes and task receipts before resuming or retrying.
    same operation only for an identical retry. If the route is ambiguous,
    unavailable or unauthorized, retain a private draft and say why. Never
    post transcripts or credentials, guess a project, or file speculative noise.
-3. Run `work-cleanup` inventory last. Preserve evidence, open work, unmerged
+3. Only if cleanup resolves to run, invoke `work-cleanup` inventory last.
+   A keep-everything decision forbids removal. Preserve evidence, open work, unmerged
    changes and resources still needed for resume. Remove only exact, quiescent
    task-owned items covered by valid explicit cleanup authority. Without such
-   authority, keep the inventory and skip removal. Never infer completion,
+   authority, keep the inventory and skip removal. Honor all one-use destructive
+   approval and revalidation requirements. Never infer completion,
    close the source ticket or delete a worktree from a session ending.
 
 ## Later decisions and workflow documents
@@ -201,7 +209,7 @@ the specific access that a blocked operation needs. Never grant broad shell
 access, change sandbox settings or count DAG consent as host permission.
 Disclose expected access to the task Home, Desk catalog, network, browser
 and loopback servers up front. Reuse the verified Desk workspace and the
-same Tatami stream across workers. Workers return evidence to the coordinator
+selected transport across workers. Workers return evidence to the coordinator
 and never independently sync, import or reopen the workflow.
 
 Honor an explicit profile. Otherwise propose `factory.permission_profile`
@@ -216,7 +224,7 @@ install allow-all rules, or copy credentials into workers.
 - **Local**. Use a canonical private per-run directory (0700) outside the
   candidate, proposal file (0600), and a writable cache. Keep this directory
   across resume. Tatami binds its journal location to the approval. Prefer
-  one approved stream for task updates and Desk imports. If access to Home is
+  the qualified transport for task updates and Desk imports. If access to Home is
   unavailable, use local subagents and the local journal with deferred sync.
 - **Supervised**. Retain the harness's normal prompts and Tatami's standard
   state location. A tool permission request never counts as a workflow stop.
@@ -257,6 +265,30 @@ If the command is absent or the topology is unsupported, use the direct
 native loop above when permitted. Invalid proposals, ambiguous state and errors
 after a claim require reconciliation. Never change methods mid-run.
 
+### Qualify result transport before dispatch
+
+Before approval check the installed operations, actual host permissions and
+per-action producer requirements for the proposed worker mode. Prefer Tatami's
+scoped result submission when advertised and qualified for this harness. Use
+the installed contract for the accepted run, journal, current claim, node,
+producer and evidence. Require the owner to validate scope and prevent duplicate
+effects on retries. A read-only query or MCP status tool grants no mutation
+authority. Do not guess a command, field or capability.
+
+For older native coordinators, check whether the host input tool permits
+repeated private stream writes without per-receipt prompts. An open stdin
+alone proves nothing. If unknown or unsuitable, qualify single-step private
+receipt files with a writable local journal and deferred display sync. Check
+actual access to the journal, proposal and receipt paths. Never probe with
+a live dispatch. If neither works, propose direct native coordination when
+allowed. If no route qualifies, stay read-only and report the missing
+capability before launch. A denial is binding. Never bypass host checks.
+
+Show the selected method and expected host prompts in the initial DAG.
+Pin the method before starting and preserve it on recovery. If access changes,
+stop the affected action, report the host permission or blocker, and reconcile
+the original claim in the same journal. Never redispatch to test a transport.
+
 ### Show progress in the launching Tatami task
 
 When launched with a saved Tatami handoff, use its exact Home and task IDs
@@ -274,7 +306,7 @@ proposed nodes in Workflow without claiming an action. Inspect alone is
 read-only. If the display copy fails, keep the inline approval and report it
 once. Retry only preview with the same input while still pending.
 
-Publish every shareable phase artifact to mdmaid.desk, including briefs,
+When the accepted delivery scope includes Desk, publish every shareable phase artifact to mdmaid.desk, including briefs,
 assessments, plans, implementation summaries, reviews, verification, results
 and retrospective reports. Keep conversational planning and progress in chat.
 Resolve the exact approved Desk workspace once. On supporting Tatami versions,
@@ -289,7 +321,7 @@ one direct `--kind change-review --attention none` import. Keep ordinary
 findings and progress separate. A saved stream receipt alone leaves native
 delivery unverified. Never retry an uncertain import on a different route.
 For a passive full review use the approved `change-review` resource and
-a stream whose help advertises `change-review`. If the stream only imports
+the qualified transport only when it advertises `change-review`. If the stream only imports
 briefs or the complete validated report exceeds the Tatami 1 MiB limit,
 omit that report from the stream. Use readable-output for a single passive
 Desk publication with its correct kind and sync the URL. Never truncate
@@ -368,9 +400,8 @@ when the default is outside the sandbox, e.g. set GOCACHE to an absolute
 temporary directory shared across this run's Go commands. Try permitted
 operations normally. Do not elevate every test or weaken sandbox settings.
 
-Prefer one Tatami process per uninterrupted stretch of the approved DAG.
-Before approval, check that the harness can keep a private stdin open across
-tool calls. Explain any necessary host access once. After explicit approval,
+Only for a qualified stream, use one Tatami process per uninterrupted stretch
+of the approved DAG. After explicit approval,
 run `tatami work factory start --input proposal.json --approved <digest> --json`
 with `--stream` and the supported handoff options. Use literal absolute paths
 in the direct command. Keep the process handle, send one receipt per line on
@@ -384,12 +415,9 @@ For a checkpoint, stop and obtain the selected decision. Resume with the
 matching advance and `--stream`. After a lost stream, check status and
 reconcile the pending claim before continuing. Never restart a claimed run.
 
-When a stream is unavailable, use single-step calls with a private receipt:
+For the preselected file route, start without `--stream` and use single-step calls with a private receipt:
 `tatami work factory advance --input proposal.json --receipt result.json --json`.
 Use `--document <absolute path>` on a passed, findings or blocked advance for a selected report.
-If each call would require separate host approval, choose a private writable
-journal before starting and use a later sync for task updates. If no method
-is viable, choose direct native coordination before approval when permitted.
 Do not switch a started run's method or journal.
 
 Consume only a fresh action. Recheck the pinned skill, permissions, input and
@@ -414,9 +442,13 @@ workspace at each step. Never interpret proposal text as a shell command.
 - For `checkpoint`, stop. Resume with `approved` and the exact user's decision
   reference through advance. On failure send `blocked` with evidence and the
   bound handle if one exists. Never invent a success or automatically retry.
-- Each receipt includes `approval`, `node` (ID) and `outcome`. The optional fields
-  are `handle`, `candidate` and `evidence`. Use stable opaque local reference IDs
-  for handles and evidence. Retain actual sources and mappings in the session.
+- For `native-coordinator-v1` each receipt includes `approval`, `node` (ID)
+  and `outcome`. For `started` add only the fresh `handle`. For `passed` or
+  authorized `findings` supply `handle`, `candidate` and `evidence`. Use the
+  actual producer handle even for inline and job results, and the bound handle
+  for `await`. For `approved` add only decision evidence. For `blocked` include
+  evidence and the handle only if bound, without a candidate. Use stable opaque
+  local IDs for evidence and handles and retain their sources in the session.
 - After interruption use `tatami work factory status --input proposal.json --json`.
   It never grants another dispatch. Reconcile the outstanding action and use
   advance only with confirmed evidence. Stop at `complete`, `failed` or `blocked`.
@@ -488,7 +520,10 @@ engine such as OrbStack does not imply support for the Sandbox CLI.
 
 ## Acceptance and effects
 
-Validate the proposal with `maisternia workflow validate-factory`. Bind its
+Save the exact proposal file. Validate it with `maisternia workflow validate-factory proposal.json`.
+Use the validator's canonical digests and the installed coordinator's
+inspection digest for native ledger approval. Never hash formatted file bytes
+as policy identity or reuse a draft digest after editing. Bind its
 `policy_ref` to the managed `factory-v1` policy returned by
 `maisternia workflow factory-policy`. That policy pins shared phases, preserves
 the default repair allowance of two, and sets evidence and budget limits.

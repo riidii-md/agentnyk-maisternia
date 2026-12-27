@@ -79,6 +79,29 @@ delivery and cadence instead of a phase's standalone choreography. If the
 policy/source is absent or invalid, refuse affected execution; do not fall back
 to another approval flow. Standalone commands retain their documented gates.
 
+At each Factory transition, handoff and recovery, pass references to the
+accepted decision and graph revision, policy digest, executor and journal,
+task, workspace, candidate, current and next nodes, evidence and remaining
+limits. Include `human_checkpoints`, delivery channels, `completion_targets`,
+publication scope and the coordinator's saved close choices and receipts.
+Revalidate against the original sources. A summary alone grants no authority.
+Keep the final candidate and completion evidence available for later requests.
+
+`human_checkpoints=[]` selects no intermediate human stops. Continue to the
+agreed result without optional menus, including in nested skills. Preserve
+required independent AI review, bounded repair and verification. For each
+selected stop, hold dependent work until the original channel confirms the
+exact revision, candidate and decision, including document ID and content
+hash for document decisions. Consume it once. A new revision cannot inherit
+an old approval. Follow the existing rejection or repair path on refusal.
+
+In status updates identify the actual reason and next action. Distinguish
+a review checkpoint from a host permission (the tool controls access), a
+close preference (session end only), a scope change (new authority for the
+additional effect), or a blocker (missing evidence or capability). Preserve
+the owner's pending reason and freshness when available. Report unknown
+state honestly. A host prompt never counts as a review decision or vice versa.
+
 At a stop, state the current node, what completed, the stop reason and the next
 named action. `continue` follows that visible selected transition. It cannot
 invent a review, publication, new decision step or permission to skip a guard.

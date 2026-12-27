@@ -328,7 +328,9 @@ See [Specialized test review](TEST-REVIEW.md).
 and Mermaid-first visual lenses. `/work-human-review` uses it in the same
 document as the frozen native diff and findings. The
 `implementation-approval` mode creates an exact-revision human decision before
-`/work-pr`. A direct invocation creates a separate desk decision without
+`/work-pr` in standard work. [Factory work](COMPOSED-WORKFLOW.md) retains
+the accepted graph's gates for the same verified candidate, even on explicit
+follow-up. A direct invocation creates a separate desk decision without
 claiming that standard-work verification and automated review passed.
 `/work-start-pr-review` owns unified PR-feedback synthesis and publication
 after the user selects that destination. `/work-plan-review` produces the analogous visual review for

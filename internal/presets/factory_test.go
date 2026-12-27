@@ -99,7 +99,7 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 			"Codex", "/subagents", "Claude Code", "/tasks", "Antigravity", "/agents", "same provider", "GOCACHE",
 			"work-human-review factory-report", "complete native diff", "one verification batch", "tatami work factory --help", "never infer a decision",
 			"skills and commands", "--desk-workspace", "every shareable", "--attention none",
-			"retrospective=ask", "cleanup=ask", "run, ask or skip", "work-retrospective", "work-cleanup", "tatami work tasks create", "stable operation ID", "draft", "unfinished", "no second prompt",
+			"retrospective=skip", "cleanup=skip", "run, ask or skip", "work-retrospective", "work-cleanup", "tatami work tasks create", "stable operation ID", "draft", "unfinished", "no second prompt",
 			"--stream", "--report", "one Tatami process", "Never request elevated access per receipt",
 			"Do not add checkpoints", "explicit chat-only", "review show",
 			"tatami work factory inspect", "tatami work factory start", "tatami work factory advance", "tatami work factory status", "Check Tatami first", "factory.executor", "native subagents", "before any dispatch", "Never retry an uncertain launch", "fresh approval", "same harness", "no Tatami recovery or enforced spend cap",
@@ -114,6 +114,42 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 			}
 		}
 	}
+	// Check the delivered instructions on each supported surface, including prompt shims.
+	for _, tc := range []struct {
+		scenario, id string
+		rules        []string
+	}{
+		{"T43 chat adoption", "factory-control", []string{"Do not repeat chat approval in Desk", "pending request on resume"}},
+		{"T91 completed result", "work-pr", []string{"composition-control", "completed Factory", "same verified candidate", "publication:none", "do not request implementation approval again", "require the durable `approved` `change-decision`", "publication checkpoint"}},
+		{"T95 interrupted close", "factory-control", []string{"keepEverything=true", "resume only unfinished bookkeeping", "explicitly selected ask", "Never re-ask a settled choice"}},
+		{"T95 cleanup", "work-cleanup", []string{"keepEverything=true", "skip", "cleanup.destructive"}},
+		{"T95 retrospective", "work-retrospective", []string{"skip", "factory-control", "pass proposal-only mode to `/work-improve`", "Standalone only"}},
+		{"Factory nested proposal", "work-improve", []string{"Factory close", "proposal-only", "without requesting a decision", "Do not apply", "Standalone decision", "Finish with one decision request"}},
+		{"transport before launch", "factory-control", []string{"scoped result submission", "before dispatch", "host input tool", "If no route qualifies, stay read-only", "producer handle", "same journal"}},
+		{"continuation", "composition-control", []string{"human_checkpoints=[]", "exact revision", "completion_targets", "publication", "host permission", "close preference", "scope change", "blocker"}},
+		{"handoff", "work-handoff", []string{"composition-control", "human_checkpoints", "close choices"}},
+	} {
+		t.Run(tc.scenario, func(t *testing.T) {
+			checked := 0
+			for _, resource := range selected.Resources {
+				if resource.ID != tc.id {
+					continue
+				}
+				for _, target := range resource.Targets {
+					body := documentContractText(t, dest, target.Path)
+					for _, rule := range tc.rules {
+						if !strings.Contains(body, rule) {
+							t.Errorf("%s missing %q", target.Path, rule)
+						}
+					}
+					checked++
+				}
+			}
+			if checked == 0 {
+				t.Fatalf("missing rendered %s", tc.id)
+			}
+		})
+	}
 	for _, resource := range selected.Resources {
 		if resource.ID != "work-factory-start" && resource.ID != "work-factory-pr-review" {
 			continue
@@ -126,7 +162,7 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 			if !strings.Contains(string(data), "Tatami first") || !strings.Contains(string(data), "current harness") {
 				t.Errorf("%s omits Tatami-first selection or native fallback", target.Path)
 			}
-			for _, want := range []string{"composition-control", "factory-control", "DAG", "approval", "read-only"} {
+			for _, want := range []string{"composition-control", "factory-control", "DAG", "approval", "read-only", "Qualify receipt transport and producer fields before approval"} {
 				if !strings.Contains(string(data), want) {
 					t.Errorf("%s missing %q", target.Path, want)
 				}
