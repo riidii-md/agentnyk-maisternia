@@ -1,7 +1,7 @@
 ---
 name: work-factory-start
 description: Run an approved Factory DAG through Tatami or the current harness with user-selected stops.
-version: 0.5.0
+version: 0.6.0
 ---
 
 # /work-factory-start
@@ -34,7 +34,9 @@ and before the closing brief, even with no human stops. Use the agreed
 decision mode instead when a change decision is required. Show this delivery
 and the verification commands in the proposal. Pass the permission plan to
 every worker and group related checks.
-Follow factory-control for passive Desk reports, Tatami preview, streaming
+Qualify receipt transport and producer fields before approval. Carry the
+accepted checkpoints, completion and publication scope and close choices
+through every handoff. Follow factory-control for passive Desk reports, Tatami preview
 and recovery. Apply the saved retrospective and cleanup choices once when
 the session ends. A checkpoint or worker exit does not end the session.
 

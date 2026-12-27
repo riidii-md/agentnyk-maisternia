@@ -181,7 +181,7 @@ func factoryPreview(p workflow.FactoryProposal, catalog workflow.CompositionCata
 	fmt.Fprintf(&out, "Permissions · %s\n", profile)
 	switch profile {
 	case "local":
-		fmt.Fprintln(&out, "Use the private run directory, writable caches and one stream where supported. Host permissions still apply.")
+		fmt.Fprintln(&out, "Use the private run directory and writable caches. Qualify receipt transport before launch. Host permissions still apply.")
 	case "isolated":
 		if _, err := exec.LookPath(f.Backend.Kind); err != nil {
 			fmt.Fprintf(&out, "%s unavailable on this host · verify the selected isolated runtime before dispatch · no host fallback\n", f.Backend.Kind)

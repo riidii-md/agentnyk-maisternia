@@ -10,10 +10,16 @@ complete explanatory artifact or justify a findings-only report. Failed or
 pending CI remains evidence in the complete diff document and does not turn
 delivery into a CI wait or a short blocker-only report.
 
-`/work-human-review implementation-approval` is the required implementation
+In standard work, `/work-human-review implementation-approval` is the required implementation
 gate between successful automated review and PR preparation. It publishes one
 first-class mdmaid.desk Change Review containing both a readable explanation
 and the exact native diff.
+
+For an accepted Factory graph, `/work-pr` verifies the selected and mandatory
+gates for the exact candidate, including after completion. A later explicit
+PR preparation request does not add an unselected decision or reopen a
+satisfied one. A passive report supplies no approval. Publication requires
+separate authority. See [Factory continuation](COMPOSED-WORKFLOW.md).
 
 `/work-start-pr-review` owns unified PR-feedback synthesis and publication when
 the user selects that destination. The old `pr-feedback` and `--destination pr`
@@ -122,7 +128,7 @@ authorized repair. After that repair, the producer freezes a fresh snapshot
 and regenerates its full patch rather than silently redacting evidence.
 
 The human may approve, Request Changes with file or hunk anchors, or reject.
-Only approval permits `/work-pr`. The gate remains read-only: mdmaid.desk does
+When this gate applies, only approval permits `/work-pr`. The gate remains read-only. mdmaid.desk does
 not stage, edit, or revert source files.
 
 ## Visual plan review

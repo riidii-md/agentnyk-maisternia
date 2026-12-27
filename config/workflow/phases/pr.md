@@ -1,7 +1,7 @@
 ---
 name: work-pr
 description: Check pull request readiness and prepare an accurate publication handoff without mutating remote state.
-version: 0.1.0
+version: 0.2.0
 ---
 
 # /work-pr - Check Pull Request Readiness
@@ -32,7 +32,26 @@ Verify:
 - documentation and migration notes;
 - review findings and accepted risk.
 
-## Require The Implementation Decision
+## Resolve implementation authority
+
+For an active or completed Factory, read `composition-control` first. Verify
+the original adoption, graph revision, task, repository, base, implementation
+scope and evidence against the same verified candidate, including untracked
+changes. Confirm the graph authorized implementation and all required checks
+passed. A report-only graph supplies no implementation authority. Follow the
+accepted graph's checkpoints and delivery rules. Require
+every selected or mandatory implementation decision for its exact revision.
+When the graph required none, do not add a standalone gate. When satisfied,
+do not request implementation approval again. A passive report proves no decision.
+
+After result completion, an explicit PR preparation request permits the
+readiness check and draft for that candidate. It does not restart the graph
+or expand `publication:none`. Keep the original completion and publication
+scope intact. Treat additional writes as a separate scope change below.
+If claimed Factory evidence is missing, stale or ambiguous, block reliance
+on it and reconcile the affected authority before proceeding.
+
+### Standalone work without applicable Factory authority
 
 Before reporting readiness, require the durable `approved` `change-decision`
 created by `/work-human-review implementation-approval` for the exact implementation snapshot. Verify
@@ -45,7 +64,10 @@ evidence must fail readiness and return to
 as appropriate. A chat approval or publication checkpoint is
 not a substitute for this implementation decision.
 
-Before the first external PR mutation, present one publication checkpoint with
+## Publication authority for all paths
+
+Reuse an existing exact publication grant only within its authorized scope
+and remaining uses. Otherwise, before the first external PR mutation, present one publication checkpoint with
 the exact repository, branch, commit, remote, and PR target. A human approval at
 that checkpoint may be reused only as a task-bound grant for the stated push and
 PR create/update operations. It never includes credential disclosure, force
@@ -57,7 +79,10 @@ explicit authorization.
 
 ## Offer Optional Session Analysis After Publication
 
-After a successful PR creation, preserve publication as the completed
+This offer is standalone only. For Factory work and its follow-up, preserve
+the saved close choices and completed actions under `factory-control`.
+
+After a successful PR creation in standalone work, preserve publication as the completed
 result and ask whether the user wants to run `/work-session-analysis` on the
 completed session to assess how well the harness behaved.
 Do not start analysis automatically. PR success must not depend on accepting or

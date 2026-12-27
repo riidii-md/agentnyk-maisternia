@@ -1,7 +1,7 @@
 ---
 name: work-cleanup
 description: Inventory or safely remove task-owned artifacts, verify delivery, and conditionally advance the primary project ticket.
-version: 0.2.0
+version: 0.3.0
 ---
 
 # /work-cleanup - Inventory, Cleanup, and Finalization
@@ -25,6 +25,11 @@ Input:
 `$ARGUMENTS`
 
 ## Disposition and Identity
+
+For Factory close, read the saved decision and receipts under `factory-control`.
+On skip or `keepEverything=true` return without mutation or another question.
+A run choice permits inventory only. Retain every item without separate,
+current exact-target authority. Never infer finalization from session close.
 
 Require one explicit disposition:
 

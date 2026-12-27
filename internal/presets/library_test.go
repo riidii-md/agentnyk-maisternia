@@ -1401,7 +1401,7 @@ func TestRepositoryWorkCleanupContract(t *testing.T) {
 	cleanup := string(content)
 
 	for _, fragment := range []string{
-		"version: 0.2.0",
+		"version: 0.3.0",
 		"`inventory`", "`cleanup`", "`finalize`",
 		"`finalization_outcome`", "`delivered`", "`cancelled`", "`abandoned`",
 		"`usage = used | not-used | undetermined`",

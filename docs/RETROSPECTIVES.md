@@ -69,7 +69,12 @@ Installs the complete command set:
 /work-retrospective
 ```
 
-Its lifecycle is:
+When a Factory session selects a retrospective, nested `/work-improve` returns
+the proposal and replay evidence to the coordinator. It does not ask for
+acceptance or install changes. The [Factory policy](COMPOSED-WORKFLOW.md)
+governs selected checkpoints and filing authority.
+
+The standalone lifecycle follows these steps.
 
 ```text
 PROFILE -> AUDIT -> FINDINGS -> AGGREGATE -> PROPOSE -> REPLAY -> APPROVE

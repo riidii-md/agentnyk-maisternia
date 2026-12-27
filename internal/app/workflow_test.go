@@ -51,7 +51,7 @@ func TestPreviewFactorySessionProfile(t *testing.T) {
 	p.Factory.PermissionProfile = "local"
 	p.Factory.RepairPath = &workflow.FactoryRepairPath{Review: "audit", Batches: []workflow.FactoryRepairBatch{{Repair: "fix1", Recheck: "check1"}}}
 	got := factoryPreview(p, workflow.CompositionCatalog{})
-	for _, want := range []string{"local", "Tatami sessions", "audit → fix1 → check1", "skip"} {
+	for _, want := range []string{"local", "Tatami sessions", "audit → fix1 → check1", "skip", "Qualify receipt transport before launch", "Host permissions still apply"} {
 		if !strings.Contains(got, want) {
 			t.Fatal(want, got)
 		}
@@ -209,7 +209,10 @@ func TestPreviewFactoryShowsExactDAGBeforeApproval(t *testing.T) {
 	if !strings.Contains(out.String(), "Executor: Tatami") {
 		t.Fatal("legacy proposals must retain Tatami execution", out.String())
 	}
-	if !strings.Contains(out.String(), "retrospective=ask · cleanup=ask") {
+	if !strings.Contains(out.String(), "retrospective=skip · cleanup=skip") || strings.Contains(out.String(), "draft findings") {
+		t.Fatal(out.String())
+	}
+	if call("preview-factory", "--cleanup", "ask", path) != 0 || !strings.Contains(out.String(), "retrospective=skip · cleanup=ask") {
 		t.Fatal(out.String())
 	}
 	for _, retro := range []string{"run", "ask", "skip"} {
@@ -241,6 +244,9 @@ func TestPreviewFactoryShowsExactDAGBeforeApproval(t *testing.T) {
 	body["nodes"] = append(body["nodes"].([]any), map[string]any{"id": "inspect-result", "kind": "checkpoint", "checkpoint": "inspect-result", "depends_on": []string{"repair-cycle"}})
 	body["completion_targets"] = []string{"inspect-result"}
 	preview("repair-cycle -> inspect-result")
+	if !strings.Contains(out.String(), "retrospective=skip · cleanup=skip") {
+		t.Fatal("a selected stop must not change close preferences", out.String())
+	}
 	// A coordinator may append a newly selected stop after its dependent.
 	// Show dependencies first without rewriting the user's graph or its digest.
 	nodes := body["nodes"].([]any)
