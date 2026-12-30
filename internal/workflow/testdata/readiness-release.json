@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "node": "assess",
+  "stage": "release",
+  "occurrence_id": "initial-assessment",
+  "coordinator": "author",
+  "subject": "example-change",
+  "complexity": "nontrivial",
+  "input_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "candidate_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "current": {
+    "brief": {
+      "id": "accepted-task",
+      "revision": 1,
+      "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "depth": "brief"
+    }
+  },
+  "evidence": {
+    "brief": {
+      "subject": "example-change",
+      "result_ref": "brief-result",
+      "evaluation_ref": "brief-check",
+      "disposition": "reuse",
+      "reason_ref": "scope-confirmed",
+      "created_at": 1,
+      "accepted_at": 2,
+      "document": {
+        "id": "accepted-task",
+        "revision": 1,
+        "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "depth": "brief"
+      },
+      "evaluation": {
+        "home_id": "synthetic-home",
+        "task_id": "synthetic-task",
+        "root_run_id": "synthetic-root",
+        "graph_digest": "57ca8df399bf604894ebca172bebfddaa74741cbc02c67f692a317b14a45b785",
+        "occurrence_id": "brief-check",
+        "attempt": 1,
+        "producer_run_id": "author",
+        "producer_kind": "inline",
+        "role": "coordinator",
+        "generation": 1,
+        "input_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_digest": "27cc32fc9ddb9feae5a906551276de10fdad16af1470214ff921410fbb452d2e",
+        "candidate_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "profile_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "check_recipe_digest": "4ea57a38f17780a368e398ad5e1479180407232a48b3c2774e59301df609d7d1",
+        "outcome": "accepted",
+        "predicates": {
+          "brief": "passed",
+          "readable": "passed"
+        },
+        "evidence_refs": ["brief-result","brief-check","scope-confirmed","accepted-task","readiness-v1:4bdbe5402ae312cdb79eb71e746ce49d8e691ed02b4229531b0441e7692181da"]
+      }
+    }
+  },
+  "access": {
+    "task": "confirmed",
+    "run": "confirmed",
+    "workspace": "confirmed",
+    "reports": "confirmed",
+    "journal": "confirmed",
+    "cache": "confirmed",
+    "transport": "confirmed",
+    "display": "deferred"
+  }
+}

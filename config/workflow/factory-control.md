@@ -3,6 +3,36 @@
 The coordinator owns the DAG on either executor. Read `composition-control`
 for shared graph, checkpoint, evidence and repetition rules.
 
+## Qualify access and check readiness
+
+Before promising automatic work, qualify the actual task and run operations,
+workspace, private reports, test cache, journal, display and result transport.
+Verify observed permissions for each operation. A selected profile proves
+none of them. Record deferred sync for an optional unavailable display.
+Respect tool denials and reconcile uncertain effects before any retry.
+
+Follow the preparation obligations in `composition-control`. For revision 2
+preparation resources, run `maisternia workflow check-readiness factory.json request.json`
+on the pinned proposal and a private source-bound request. Use the closed
+`readiness_request` definition in `composed-workflow.schema.json`. Keep the
+same root, accepted inputs, decisions, journal and lifetime limits.
+
+- Check `release` before composing a document. Evaluate prerequisites before
+  starting analysis that depends on them. Include the completed analysis and
+  synthesis in the final release check. Record the returned input references
+  with the owner before writing. An overview of future phases proves no release.
+- Check `result` on the exact output before delivery or a passed receipt.
+  Check `checkpoint` again before exposing a selected decision. Keep the
+  decision bound to its original channel and exact document revision.
+- On a gap, name the affected role, reason and next action. Retain unrelated
+  evidence and apply the original repeat rules. Do not restart a run because
+  a node was renamed. Reconcile any retained results with the owner.
+
+These checks remain required without a hook. An offline pass does not grant
+authority. Require compatible owner enforcement for owner-managed operations,
+including direct submissions. Keep older runs on their original resources.
+Missing pins or capability block the affected action without changing consent.
+
 ## Show the initial DAG directly in chat
 
 Discover the current harness's installed skills and commands and the validated

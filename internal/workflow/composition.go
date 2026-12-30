@@ -42,17 +42,18 @@ type Assessment struct {
 }
 
 type ResourceContract struct {
-	ID           string         `json:"id"`
-	Kind         string         `json:"kind"`
-	Digest       string         `json:"digest"`
-	Role         string         `json:"role"`
-	Independence string         `json:"independence"`
-	Inputs       []ResourcePort `json:"inputs"`
-	Outputs      []ResourcePort `json:"outputs"`
-	Acceptance   []string       `json:"acceptance"`
-	Capabilities []string       `json:"capabilities"`
-	Effects      []string       `json:"effects"`
-	Body         *GraphBody     `json:"body,omitempty"`
+	ID           string            `json:"id"`
+	Kind         string            `json:"kind"`
+	Digest       string            `json:"digest"`
+	Role         string            `json:"role"`
+	Independence string            `json:"independence"`
+	Inputs       []ResourcePort    `json:"inputs"`
+	Outputs      []ResourcePort    `json:"outputs"`
+	Acceptance   []string          `json:"acceptance"`
+	Capabilities []string          `json:"capabilities"`
+	Effects      []string          `json:"effects"`
+	Obligations  *PhaseObligations `json:"obligations,omitempty"`
+	Body         *GraphBody        `json:"body,omitempty"`
 }
 
 type ResourcePort struct {

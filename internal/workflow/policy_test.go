@@ -477,7 +477,17 @@ func TestRepositoryDirectionAndPlanUseComplexityGatedAgentGraphs(t *testing.T) {
 		"direction": {"boundaries-interfaces-trust", "constraints-migration-operations", "alternatives-tradeoffs"},
 		"plan":      {"code-impact", "verification-evidence", "delivery-risk-sequencing"},
 	}
+	catalog, err := LoadCompositionCatalog(root)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for graphID, lanes := range wantLanes {
+		if !slices.ContainsFunc(catalog.Resources, func(entry CatalogResource) bool {
+			r := entry.Contract
+			return r.ID == graphID && r.Obligations != nil && slices.Equal(r.Obligations.Lanes, lanes)
+		}) {
+			t.Errorf("preparation resource %s diverged from design graph", graphID)
+		}
 		graph, found := policy.Graphs[graphID]
 		if !found {
 			t.Errorf("design graph policy is missing %q", graphID)

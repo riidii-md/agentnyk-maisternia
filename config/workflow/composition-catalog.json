@@ -19,6 +19,12 @@
       "source_resource": "work-analyze",
       "contract": {
         "id": "assess",
+        "obligations": {
+          "version": 1, "subject": "task",
+          "semantic_inputs": ["subject", "input_digest", "candidate_digest", "complexity"],
+          "prerequisites": ["brief"], "lanes": [],
+          "output": "discovery", "depth": "assessment"
+        },
         "kind": "phase",
         "role": "coordinator",
         "independence": "none",
@@ -77,6 +83,13 @@
       "source_resource": "work-direction",
       "contract": {
         "id": "direction",
+        "obligations": {
+          "version": 1, "subject": "task",
+          "semantic_inputs": ["subject", "input_digest", "candidate_digest", "complexity"],
+          "prerequisites": ["brief", "discovery"],
+          "lanes": ["boundaries-interfaces-trust", "constraints-migration-operations", "alternatives-tradeoffs"],
+          "output": "direction", "depth": "architecture"
+        },
         "kind": "phase",
         "role": "coordinator",
         "independence": "none",
@@ -106,6 +119,13 @@
       "source_resource": "work-plan",
       "contract": {
         "id": "plan",
+        "obligations": {
+          "version": 1, "subject": "task",
+          "semantic_inputs": ["subject", "input_digest", "candidate_digest", "complexity"],
+          "prerequisites": ["brief", "discovery", "direction"],
+          "lanes": ["code-impact", "verification-evidence", "delivery-risk-sequencing"],
+          "output": "plan", "depth": "implementation"
+        },
         "kind": "phase",
         "role": "coordinator",
         "independence": "none",

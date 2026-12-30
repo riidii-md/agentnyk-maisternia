@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "composition": {
+    "schema_version": 1,
+    "assessment": {
+      "outcome": "Prepare a synthetic cross-boundary change",
+      "task_type": "change",
+      "constraints": ["No publication"],
+      "evidence_refs": [],
+      "uncertainties": [],
+      "required_capabilities": ["composed-execution-v1","factory-v1"],
+      "completion_criteria": ["Present an implementable plan"]
+    },
+    "resources": [
+      {
+        "id": "assess",
+        "kind": "phase",
+        "digest": "4ea57a38f17780a368e398ad5e1479180407232a48b3c2774e59301df609d7d1",
+        "role": "coordinator",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": ["requirements_complete"],
+        "capabilities": [],
+        "effects": ["artifact_write","model_call"],
+        "obligations": {
+          "version": 1,
+          "subject": "task",
+          "semantic_inputs": ["subject","input_digest","candidate_digest","complexity"],
+          "prerequisites": ["brief"],
+          "lanes": [],
+          "output": "discovery",
+          "depth": "assessment"
+        }
+      },
+      {
+        "id": "direction",
+        "kind": "phase",
+        "digest": "e2576156435f56fac818934d5cbde3ebf09574ca805e005399e05f77f9d49099",
+        "role": "coordinator",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": ["direction_consistent"],
+        "capabilities": [],
+        "effects": ["artifact_write","model_call"],
+        "obligations": {
+          "version": 1,
+          "subject": "task",
+          "semantic_inputs": ["subject","input_digest","candidate_digest","complexity"],
+          "prerequisites": ["brief","discovery"],
+          "lanes": ["boundaries-interfaces-trust","constraints-migration-operations","alternatives-tradeoffs"],
+          "output": "direction",
+          "depth": "architecture"
+        }
+      },
+      {
+        "id": "plan",
+        "kind": "phase",
+        "digest": "054db893742629d948c8f0ab845e2961c1be78c3c322a67211dca8497c4fb38a",
+        "role": "coordinator",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": ["plan_ready"],
+        "capabilities": [],
+        "effects": ["artifact_write","model_call"],
+        "obligations": {
+          "version": 1,
+          "subject": "task",
+          "semantic_inputs": ["subject","input_digest","candidate_digest","complexity"],
+          "prerequisites": ["brief","discovery","direction"],
+          "lanes": ["code-impact","verification-evidence","delivery-risk-sequencing"],
+          "output": "plan",
+          "depth": "implementation"
+        }
+      }
+    ],
+    "control_policy": {
+      "human_involvement": "supervised",
+      "graph_adoption": "human",
+      "human_checkpoints": ["accept-plan"],
+      "delivery": {
+        "accept-plan": "chat"
+      },
+      "adaptation_triggers": ["failed_predicate","semantic_input_changed"],
+      "adaptation_scope": "affected_closure",
+      "repeat_rules": [
+        {
+          "id": "repair-failed-checks",
+          "trigger": "failed_predicate",
+          "scope": "affected_closure",
+          "max_iterations": 2
+        }
+      ],
+      "review_cadence": {
+        "repair_batches": 1,
+        "recheck": "focused"
+      },
+      "no_progress": "blocked_no_progress",
+      "exhaustion": "blocked"
+    },
+    "graph": {
+      "home_id": "synthetic-home",
+      "task_id": "synthetic-task",
+      "root_run_id": "synthetic-root",
+      "revision": 1,
+      "expected_execution_revision": 0,
+      "coordinator_generation": 1,
+      "reason": "Initial proposal",
+      "control_policy_digest": "74fbb5d3d03d02053cc35421c58656f853197ae2e49f148e64dc8905f596f2e2",
+      "limits": {
+        "max_activations": 100,
+        "max_graph_revisions": 8
+      },
+      "body": {
+        "nodes": [
+          {
+            "id": "assess",
+            "kind": "phase",
+            "depends_on": [],
+            "resource": "assess",
+            "resource_digest": "4ea57a38f17780a368e398ad5e1479180407232a48b3c2774e59301df609d7d1",
+            "execution": {
+              "kind": "inline"
+            }
+          },
+          {
+            "id": "direction",
+            "kind": "phase",
+            "depends_on": ["assess"],
+            "resource": "direction",
+            "resource_digest": "e2576156435f56fac818934d5cbde3ebf09574ca805e005399e05f77f9d49099",
+            "execution": {
+              "kind": "inline"
+            }
+          },
+          {
+            "id": "roadmap",
+            "kind": "phase",
+            "depends_on": ["direction"],
+            "resource": "plan",
+            "resource_digest": "054db893742629d948c8f0ab845e2961c1be78c3c322a67211dca8497c4fb38a",
+            "execution": {
+              "kind": "inline"
+            }
+          },
+          {
+            "id": "accept-plan",
+            "kind": "checkpoint",
+            "depends_on": ["roadmap"],
+            "checkpoint": "accept-plan"
+          }
+        ],
+        "completion_targets": ["accept-plan"]
+      }
+    }
+  },
+  "factory": {
+    "policy_ref": {
+      "id": "factory-v1",
+      "digest": "27cc32fc9ddb9feae5a906551276de10fdad16af1470214ff921410fbb452d2e"
+    },
+    "entry": "new_work",
+    "backend": {
+      "kind": "plain",
+      "profile_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "host": {
+        "os": "linux",
+        "cpu": "amd64"
+      },
+      "workspace": {
+        "os": "linux",
+        "cpu": "amd64"
+      }
+    },
+    "repair_rule_ids": ["repair-failed-checks"],
+    "max_repair_iterations": 2,
+    "integrations": [],
+    "verification_targets": [
+      {
+        "os": "linux",
+        "cpu": "amd64"
+      }
+    ],
+    "publication": {
+      "kind": "none"
+    }
+  }
+}

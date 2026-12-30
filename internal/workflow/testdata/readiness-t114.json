@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "node": "roadmap",
+  "stage": "checkpoint",
+  "checkpoint": "accept-plan",
+  "occurrence_id": "original-plan",
+  "coordinator": "author",
+  "subject": "example-change",
+  "complexity": "nontrivial",
+  "input_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "candidate_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "current": {},
+  "evidence": {
+    "plan": {"result_ref": "generic-passed-receipt", "created_at": 1}
+  }
+}

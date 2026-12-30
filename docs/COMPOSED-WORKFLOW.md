@@ -36,6 +36,88 @@ execution host, confirm a qualified agent route or record consent. Show the
 selected executor, scope and limits with the preview. For managed execution,
 also show the exact run contract. Tatami verifies it before launch.
 
+## Phase readiness
+
+`workflow check-readiness [--repo <dir>] <factory.json> <request.json>`
+compares supplied evidence with the managed preparation resource. The
+[schema](../config/schema/composed-workflow.schema.json) defines
+`phase_obligations`, `readiness_request`, `phase_evidence` and `node_evaluation`.
+This check is read-only and independent of graph validation. The hook adapter
+uses the same implementation. Try both against the synthetic cases from the
+repository root.
+
+```sh
+cases=internal/workflow/testdata
+go run ./cmd/maisternia workflow check-readiness --repo . "$cases/readiness-factory.json" "$cases/readiness-release.json"
+go run ./cmd/maisternia hook check-readiness --repo . "$cases/readiness-factory.json" "$cases/readiness-t114.json"
+```
+
+The first request reuses a task brief and returns the accepted input reference.
+The second reproduces an early plan receipt on a valid graph. It exits 1 and
+lists missing roles including discovery, direction, workers and synthesis.
+Exit 0 means the supplied evidence satisfies the check. Exit 1 also covers
+invalid inputs. Exit 2 indicates usage. JSON results include `schema_version`
+1, `ready`, `gaps` and optional `inputs`. Each gap identifies a `role`, a
+`status` of missing, stale or unknown, the `cause` and the corrective `next`
+action. Limit the request to 256 KiB and 64 evidence roles. Use opaque local
+references and synthetic data in tests.
+
+### Build the request
+
+1. Select the top-level preparation node and occurrence. Use the current task
+   subject, complexity, semantic input digest and candidate digest. Include
+   the evaluated complexity rationale in the semantic inputs. The coordinator
+   resolves the accepted sources. The offline command cannot authenticate them.
+2. For `release`, qualify task, run, workspace, reports, cache, journal and
+   transport access. Record confirmed display access or deferred sync.
+   Supply the brief, required predecessor roles and applicable analysis
+   results. Discovery uses the assess contract. Direction and plan each use
+   their own contract for lanes, coordinator synthesis (`<id>-synthesis`)
+   and output. A single source can satisfy several evaluated roles.
+3. For each role bind a distinct immutable result and evaluation reference in
+   `evidence_refs`. Use the managed policy digest, backend profile digest,
+   resource digest as `check_recipe_digest`, current task, root, generation,
+   graph, subject, semantic inputs and candidate. Require an accepted evaluation
+   with a passed predicate named for the role. Workers supply agent and
+   conversation identities. The coordinator supplies inline assessments,
+   synthesis and outputs. Attach an evaluated reason reference for reuse or
+   skip. Keep the reason separate from results, evaluations, document IDs
+   and readiness bindings. Small tasks can exclude direction and inapplicable analysis with
+   `inapplicable` passed. A selected output still requires the document.
+   Include exactly one `readiness-v1:` reference in each evaluation's
+   `evidence_refs`. Append the lowercase SHA-256 hex digest of the compact
+   UTF-8 JSON array `[complexity,document]` to this prefix. Serialize document
+   fields in order `id`, `revision`, `digest`, `depth`. Use JSON `null` for
+   an absent document, for example `["small",null]`. The owner authenticates
+   this evaluation against the original source.
+4. Before writing, freeze each release's exact role-to-result map. Use owner
+   history positions for `accepted_at`, release `at` and `created_at`. Each
+   input must have been accepted before release. The result must follow
+   release and precede its own acceptance. Lanes bind the phase prerequisites,
+   synthesis also binds the lanes, and the document also binds synthesis.
+   Late reports cannot repair a premature output. Preserve accepted inputs
+   and prepare the affected revision under the original allowance.
+5. For `result`, include the output, its resource acceptance predicates and
+   the original release. Bind each document ID in the evaluation and compare
+   its revision, digest and depth with the current source in `current`.
+   A qualified evaluator must inspect the content and record `readable` passed.
+   The offline check cannot infer substance from headings or a digest.
+   For `checkpoint`, also identify the selected directly dependent checkpoint
+   node. Only its original decision mechanism can grant approval. With no stop,
+   deliver passively after the result check.
+
+### Compatibility and enforcement
+
+Policy revision 2 pins preparation descriptors and skill bytes together.
+Existing v1 proposals remain structurally inspectable. Resume each saved run
+on its original policy and journal. If pins are unavailable, block affected
+effects for reconciliation. A same-root rename may use evaluated reuse with
+the owner's retention reference and the new graph digest in `retained_for`.
+It cannot transfer a human decision or reset limits. Activate new owner
+enforcement only after Tatami verifies the same synthetic cases at adoption,
+release, acceptance, direct submission and checkpoint exposure. Owner-side
+source verification remains separate. Roll back catalog and policy together.
+
 ## Choosing a Factory executor
 
 Both Factory entries use the same selection procedure. The coordinator
