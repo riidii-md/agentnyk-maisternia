@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"os/exec"
+	"slices"
 	"strings"
 
 	"github.com/riidii-md/agentnyk-maisternia/internal/workflow"
@@ -145,7 +147,15 @@ func runWorkflowCommand(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "error: factory policy digest differs from the managed policy. Recompose against workflow factory-policy.")
 			return 1
 		}
-		catalog, _ := workflow.LoadCompositionCatalog(options.repo) // Custom proposals may have no local catalog.
+		catalog, err := workflow.LoadCompositionCatalog(options.repo)
+		if err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
+		if err := workflow.CheckFactoryWork(factory, policy, catalog); err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
 		closePlan := fmt.Sprintf("Session close · retrospective=%s · cleanup=%s", options.retrospective, options.cleanup)
 		if options.improvementTarget != "" {
 			closePlan += " · improvement tasks in " + options.improvementTarget
@@ -165,15 +175,84 @@ func runWorkflowCommand(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
+func previewList(ids []string) string {
+	if len(ids) == 0 {
+		return "none"
+	}
+	return strings.Join(ids, ", ")
+}
+
+// Visit shared definitions once. A fork permits independent scheduling.
+// Only an explicit concurrency requirement rules out a serial executor.
+func routeRequirements(c workflow.Composition) []string {
+	required := map[string]bool{"scoped evidence v2": true}
+	add := func(names []string) {
+		for _, name := range names {
+			required[name] = true
+		}
+	}
+	add(c.Assessment.RequiredCapabilities)
+	for _, unit := range c.Graph.Work.Units {
+		add(unit.Effects)
+	}
+	resources := map[string]workflow.ResourceContract{}
+	for _, r := range c.Resources {
+		resources[r.ID] = r
+	}
+	var visit func(workflow.GraphBody)
+	visit = func(body workflow.GraphBody) {
+		for _, n := range body.Nodes {
+			required[n.Kind] = true
+			if n.Execution != nil {
+				required[n.Execution.Kind] = true
+			}
+			if n.Loop != nil {
+				visit(n.Loop.Body)
+			}
+			if r, ok := resources[n.Resource]; ok {
+				delete(resources, n.Resource)
+				add(r.Capabilities)
+				add(r.Effects)
+				if r.Body != nil {
+					visit(*r.Body)
+				}
+			}
+		}
+	}
+	visit(c.Graph.Body)
+	return slices.Sorted(maps.Keys(required))
+}
+
+func previewWork(out *strings.Builder, c workflow.Composition) {
+	w := c.Graph.Work
+	if w == nil {
+		return
+	}
+	fmt.Fprintf(out, "Route requirements (unverified) · %s\n", previewList(routeRequirements(c)))
+	fmt.Fprintf(out, "Proposed work · units %d · findings %s\n", len(w.Units), previewList(w.Findings))
+	for _, id := range slices.Sorted(maps.Keys(w.Exclusions)) {
+		fmt.Fprintf(out, "  Exclude %s · %q\n", id, w.Exclusions[id])
+	}
+	for _, u := range w.Units {
+		fmt.Fprintf(out, "  %s (%s) · %q · findings %s · depends on %s · exits %s · effects %s\n",
+			u.ID, u.Detail, u.Scope, previewList(u.Findings), previewList(u.DependsOn), previewList(u.Exits), previewList(u.Effects))
+	}
+	address := func(path []string, node string) string {
+		return strings.Join(slices.Concat(path, []string{node}), "/")
+	}
+	for _, a := range w.Activities {
+		fmt.Fprintf(out, "  %s · %s for %s · inputs %s · exits %s\n", address(a.Path, a.Node), a.Role, previewList(a.Units), previewList(a.Inputs), previewList(a.Exits))
+	}
+	for _, d := range w.Decisions {
+		fmt.Fprintf(out, "  Decision %s for %s · outputs %s\n", address(d.Path, d.Node), previewList(d.Units), previewList(d.Outputs))
+	}
+	fmt.Fprintln(out)
+}
+
 func factoryPreview(p workflow.FactoryProposal, catalog workflow.CompositionCatalog) string {
 	c, f := p.Composition, p.Factory
 	var out strings.Builder
-	list := func(ids []string) string {
-		if len(ids) == 0 {
-			return "none"
-		}
-		return strings.Join(ids, ", ")
-	}
+	list := previewList
 	fmt.Fprintf(&out, "Approval required · %s · revision %d\n%q\n", f.Entry, c.Graph.Revision, c.Assessment.Outcome)
 	profile := f.PermissionProfile
 	if profile == "" {
@@ -214,6 +293,7 @@ func factoryPreview(p workflow.FactoryProposal, catalog workflow.CompositionCata
 		fmt.Fprintf(&out, "PR: %q at %s\n", pr.Reference, pr.ExpectedHead)
 	}
 	fmt.Fprintf(&out, "Limits: %d activations, %d graph revisions, %d repair iterations\n\n", c.Graph.Limits.MaxActivations, c.Graph.Limits.MaxGraphRevisions, f.MaxRepairIterations)
+	previewWork(&out, c)
 	var body func(workflow.GraphBody, string)
 	body = func(b workflow.GraphBody, indent string) {
 		// The proposal is already acyclic. Display prerequisites first without

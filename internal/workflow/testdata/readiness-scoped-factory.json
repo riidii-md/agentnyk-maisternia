@@ -1,0 +1,362 @@
+{
+  "schema_version": 1,
+  "composition": {
+    "schema_version": 1,
+    "assessment": {
+      "outcome": "Prepare a synthetic cross-boundary change",
+      "task_type": "change",
+      "constraints": [
+        "No publication"
+      ],
+      "evidence_refs": [],
+      "uncertainties": [],
+      "required_capabilities": [
+        "composed-execution-v1",
+        "factory-v1"
+      ],
+      "completion_criteria": [
+        "Present an implementable plan"
+      ]
+    },
+    "resources": [
+      {
+        "id": "assess",
+        "kind": "phase",
+        "digest": "59431ba844f220549be072deb8845f26ab20824d8b3f5f39780dfd92d1eeb9d6",
+        "role": "coordinator",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": [
+          "requirements_complete"
+        ],
+        "capabilities": [],
+        "effects": [
+          "artifact_write",
+          "model_call"
+        ],
+        "obligations": {
+          "version": 1,
+          "subject": "task",
+          "semantic_inputs": [
+            "subject",
+            "input_digest",
+            "candidate_digest",
+            "complexity"
+          ],
+          "prerequisites": [
+            "brief"
+          ],
+          "lanes": [],
+          "output": "discovery",
+          "depth": "assessment"
+        }
+      },
+      {
+        "id": "direction",
+        "kind": "phase",
+        "digest": "812cdc437ff1ccdcdc50bca71004ab94c46c689b3945513c6c35a342325e205c",
+        "role": "coordinator",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": [
+          "direction_consistent"
+        ],
+        "capabilities": [],
+        "effects": [
+          "artifact_write",
+          "model_call"
+        ],
+        "obligations": {
+          "version": 1,
+          "subject": "task",
+          "semantic_inputs": [
+            "subject",
+            "input_digest",
+            "candidate_digest",
+            "complexity"
+          ],
+          "prerequisites": [
+            "brief",
+            "discovery"
+          ],
+          "lanes": [
+            "boundaries-interfaces-trust",
+            "constraints-migration-operations",
+            "alternatives-tradeoffs"
+          ],
+          "output": "direction",
+          "depth": "architecture"
+        }
+      },
+      {
+        "id": "plan",
+        "kind": "phase",
+        "digest": "3cc30efba572b9166e271727af4e2e85e6581684d01e0bc245ac1c30489d3272",
+        "role": "coordinator",
+        "independence": "none",
+        "inputs": [
+          {
+            "name": "context",
+            "type": "evidence"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "result",
+            "type": "result"
+          }
+        ],
+        "acceptance": [
+          "plan_ready"
+        ],
+        "capabilities": [],
+        "effects": [
+          "artifact_write",
+          "model_call"
+        ],
+        "obligations": {
+          "version": 1,
+          "subject": "task",
+          "semantic_inputs": [
+            "subject",
+            "input_digest",
+            "candidate_digest",
+            "complexity"
+          ],
+          "prerequisites": [
+            "brief",
+            "discovery",
+            "direction"
+          ],
+          "lanes": [
+            "code-impact",
+            "verification-evidence",
+            "delivery-risk-sequencing"
+          ],
+          "output": "plan",
+          "depth": "implementation"
+        }
+      }
+    ],
+    "control_policy": {
+      "human_involvement": "supervised",
+      "graph_adoption": "human",
+      "human_checkpoints": [
+        "accept-plan"
+      ],
+      "delivery": {
+        "accept-plan": "chat"
+      },
+      "adaptation_triggers": [
+        "failed_predicate",
+        "semantic_input_changed"
+      ],
+      "adaptation_scope": "affected_closure",
+      "repeat_rules": [
+        {
+          "id": "repair-failed-checks",
+          "trigger": "failed_predicate",
+          "scope": "affected_closure",
+          "max_iterations": 2
+        }
+      ],
+      "review_cadence": {
+        "repair_batches": 1,
+        "recheck": "focused"
+      },
+      "no_progress": "blocked_no_progress",
+      "exhaustion": "blocked"
+    },
+    "graph": {
+      "home_id": "synthetic-home",
+      "task_id": "synthetic-task",
+      "root_run_id": "synthetic-root",
+      "revision": 1,
+      "expected_execution_revision": 0,
+      "coordinator_generation": 1,
+      "reason": "Initial proposal",
+      "control_policy_digest": "74fbb5d3d03d02053cc35421c58656f853197ae2e49f148e64dc8905f596f2e2",
+      "limits": {
+        "max_activations": 100,
+        "max_graph_revisions": 8
+      },
+      "body": {
+        "nodes": [
+          {
+            "id": "assess",
+            "kind": "phase",
+            "depends_on": [],
+            "resource": "assess",
+            "resource_digest": "59431ba844f220549be072deb8845f26ab20824d8b3f5f39780dfd92d1eeb9d6",
+            "execution": {
+              "kind": "inline"
+            }
+          },
+          {
+            "id": "direction",
+            "kind": "phase",
+            "depends_on": [
+              "assess"
+            ],
+            "resource": "direction",
+            "resource_digest": "812cdc437ff1ccdcdc50bca71004ab94c46c689b3945513c6c35a342325e205c",
+            "execution": {
+              "kind": "inline"
+            }
+          },
+          {
+            "id": "roadmap",
+            "kind": "phase",
+            "depends_on": [
+              "direction"
+            ],
+            "resource": "plan",
+            "resource_digest": "3cc30efba572b9166e271727af4e2e85e6581684d01e0bc245ac1c30489d3272",
+            "execution": {
+              "kind": "inline"
+            }
+          },
+          {
+            "id": "accept-plan",
+            "kind": "checkpoint",
+            "depends_on": [
+              "roadmap"
+            ],
+            "checkpoint": "accept-plan"
+          }
+        ],
+        "completion_targets": [
+          "accept-plan"
+        ]
+      },
+      "work": {
+        "version": 1,
+        "findings": [
+          "one"
+        ],
+        "exclusions": {},
+        "units": [
+          {
+            "id": "a",
+            "scope": "Plan the change",
+            "detail": "current",
+            "findings": [
+              "one"
+            ],
+            "depends_on": [],
+            "exits": [
+              "plan"
+            ],
+            "effects": []
+          }
+        ],
+        "activities": [
+          {
+            "path": [],
+            "node": "assess",
+            "units": [
+              "a"
+            ],
+            "inputs": [],
+            "role": "discovery",
+            "exits": []
+          },
+          {
+            "path": [],
+            "node": "direction",
+            "units": [
+              "a"
+            ],
+            "inputs": [
+              "assess"
+            ],
+            "role": "direction",
+            "exits": []
+          },
+          {
+            "path": [],
+            "node": "roadmap",
+            "units": [
+              "a"
+            ],
+            "inputs": [
+              "assess",
+              "direction"
+            ],
+            "role": "plan",
+            "exits": [
+              "plan"
+            ]
+          }
+        ],
+        "decisions": [
+          {
+            "path": [],
+            "node": "accept-plan",
+            "units": [
+              "a"
+            ],
+            "outputs": [
+              "roadmap"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "factory": {
+    "policy_ref": {
+      "id": "factory-v1",
+      "digest": "00cd928b2ec96eb6331a6624ccb1e11776f64fa3a1313326596d65f5a8c98db4"
+    },
+    "entry": "new_work",
+    "backend": {
+      "kind": "plain",
+      "profile_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "host": {
+        "os": "linux",
+        "cpu": "amd64"
+      },
+      "workspace": {
+        "os": "linux",
+        "cpu": "amd64"
+      }
+    },
+    "repair_rule_ids": [
+      "repair-failed-checks"
+    ],
+    "max_repair_iterations": 2,
+    "integrations": [],
+    "verification_targets": [
+      {
+        "os": "linux",
+        "cpu": "amd64"
+      }
+    ],
+    "publication": {
+      "kind": "none"
+    }
+  }
+}

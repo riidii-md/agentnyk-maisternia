@@ -29,6 +29,22 @@ repository requirements visible; report conflicts before affected work starts.
 
 ## Preparation obligations
 
+For current Factory proposals bind `graph.work` to the DAG. Declare stable
+units, source findings or justified exclusions, detail, dependencies, exits
+and permitted effects. Bind activities by call path and node. Name each
+input source, output role, covered unit and exit. Bind each selected decision
+to its exact outputs. Reuse a subflow at distinct call sites or use a bounded
+loop for repetition. Neither creates a human stop. A roadmap can be the
+agreed outcome. A delivery promise needs reachable work and evidence for the
+candidate. Require separate authority and a matching receipt for a commit.
+
+For each material decision, evaluate section references for the cause,
+current and proposed behavior, why the change works, tradeoffs, risks and
+tests. Include a diagram if it clarifies relationships or evaluate why it
+can be omitted. Shared sections may cover several units. Confirm relevance
+for each and record the exact revision. A valid reference alone cannot
+establish meaning.
+
 For new Factory runs, use the managed resource obligations and the accepted
 semantic inputs. A draft may reserve future work. Before adopting or releasing
 the plan phase, evaluate the evidence that makes it applicable. Never offer a

@@ -9,6 +9,10 @@ version: 0.10.0
 ## Adopted Graph Control
 
 For Factory, apply the preparation obligations in `composition-control`.
+Map changes and evidence to the declared units and promised exits. Explain
+how dependencies affect the order and which steps can run independently.
+Distinguish a shared roadmap from a detailed plan for work authorized now.
+Link each material decision to the sections required by the shared control.
 Check the current brief, discovery and direction before planning analysis.
 Evaluate applicable worker results and record the coordinator synthesis.
 Check release before authoring the plan and result before delivery.

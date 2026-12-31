@@ -11,11 +11,17 @@ Verify observed permissions for each operation. A selected profile proves
 none of them. Record deferred sync for an optional unavailable display.
 Respect tool denials and reconcile uncertain effects before any retry.
 
-Follow the preparation obligations in `composition-control`. For revision 2
+Follow the preparation obligations in `composition-control`. For revision 3
 preparation resources, run `maisternia workflow check-readiness factory.json request.json`
 on the pinned proposal and a private source-bound request. Use the closed
 `readiness_request` definition in `composed-workflow.schema.json`. Keep the
 same root, accepted inputs, decisions, journal and lifetime limits.
+
+Use request version 2. Resolve each source within its actual call path and
+loop iteration. Bind releases to the accepted inputs and expected output
+depth before production. Bind later evaluations to the release and the exact
+document. For one selected decision over several outputs, check the complete
+set of bundles together. Keep valid siblings when another output fails.
 
 - Check `release` before composing a document. Evaluate prerequisites before
   starting analysis that depends on them. Include the completed analysis and
@@ -34,6 +40,15 @@ including direct submissions. Keep older runs on their original resources.
 Missing pins or capability block the affected action without changing consent.
 
 ## Show the initial DAG directly in chat
+
+Run `maisternia workflow preview-factory factory.json` before adoption.
+Compare the displayed units and exclusions with the user's actual request.
+Explain grouping, alternatives, current detail, dependencies, shared work,
+permitted effects and promised exits. If a material choice remains unclear
+after checking sources, ask before adoption. Compare required features with
+observed capabilities and inspection of this exact proposal. Name each
+unsupported operation by unit and path and block the affected work. Never
+infer execution support from a successful preview or silently switch routes.
 
 Discover the current harness's installed skills and commands and the validated
 `maisternia workflow catalog`. Use matching pinned resources from any supported

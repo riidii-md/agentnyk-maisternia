@@ -8,6 +8,12 @@ version: 0.6.0
 
 Input: `$ARGUMENTS`
 
+Before adoption, compare the graph's work declaration with the user's
+request. Explain which findings belong together, alternatives, dependencies,
+shared outputs and the evidence that finishes each unit. Resolve material
+ambiguity with the user if available evidence cannot settle it. Distinguish
+current work from deferred detail. Keep only the selected approval stops.
+
 When this invocation authors or revises document prose, read the installed
 `readable-output` skill's `references/document-wording.md` before finalization.
 A selected checkpoint on an actual document uses its Document-bound human checkpoints

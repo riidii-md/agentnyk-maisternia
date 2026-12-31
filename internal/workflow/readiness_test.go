@@ -11,7 +11,7 @@ import (
 func preparationFactory(t *testing.T, stop, strip bool) (string, FactoryProposal) {
 	t.Helper()
 	root := repositoryRoot(t)
-	path := "testdata/readiness-factory.json"
+	path := "testdata/readiness-scoped-factory.json"
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -26,6 +26,7 @@ func preparationFactory(t *testing.T, stop, strip bool) (string, FactoryProposal
 		delete(compositionMap(resources[2]), "obligations")
 	}
 	if !stop {
+		compositionMap(compositionMap(c["graph"])["work"])["decisions"] = []any{}
 		control := compositionMap(c["control_policy"])
 		control["human_checkpoints"] = []string{}
 		control["delivery"] = map[string]string{}
@@ -134,18 +135,19 @@ func preparedRequest(t *testing.T, p FactoryProposal, small bool) ReadinessReque
 		}
 		add(o.Output, false, o.Depth, inputs)
 	}
-	for _, ev := range q.Evidence {
-		digest, err := compositionDigest([]any{q.Complexity, ev.Document})
-		if err != nil {
-			t.Fatal(err)
-		}
-		ev.Evaluation.EvidenceRefs = append(ev.Evaluation.EvidenceRefs, "readiness-v1:"+digest)
-	}
+	q.SchemaVersion = 2
+	q.Units = []string{"a"}
+	q.Role = "plan"
+	q.OccurrenceID = q.Node
+	bindScopedTest(t, p, &q)
 	return q
 }
 
 func checkPreparation(t *testing.T, path string, q ReadinessRequest, missing ...string) {
 	t.Helper()
+	if q.Stage == "checkpoint" && q.SchemaVersion == 2 {
+		q = decisionRequest(q)
+	}
 	req := filepath.Join(t.TempDir(), "request.json")
 	if err := os.WriteFile(req, mustJSON(t, q), 0600); err != nil {
 		t.Fatal(err)
@@ -166,7 +168,12 @@ func checkPreparation(t *testing.T, path string, q ReadinessRequest, missing ...
 
 func TestReadinessReplay(t *testing.T) {
 	path, p := preparationFactory(t, true, false)
-	checkPreparation(t, path, replayRequest(t), "brief", "discovery", "direction", "code-impact", "plan-synthesis", "plan")
+	replay := replayRequest(t)
+	replay.SchemaVersion = 2
+	replay.Role = "plan"
+	replay.Units = []string{"a"}
+	replay.OccurrenceID = replay.Node
+	checkPreparation(t, path, replay, "brief", "discovery", "direction", "code-impact", "plan-synthesis", "plan")
 	for _, small := range []bool{false, true} {
 		checkPreparation(t, path, preparedRequest(t, p, small))
 	}
@@ -222,13 +229,15 @@ func TestReadinessReplay(t *testing.T) {
 	checkPreparation(t, path, q, "direction")
 	stripped, _ := preparationFactory(t, true, true)
 	checkPreparation(t, stripped, preparedRequest(t, p, false), "resource")
-	// A stale plan must not block unrelated upstream assessment.
+	// A forged managed descriptor invalidates adoption for the entire graph.
 	q = preparedRequest(t, p, false)
 	q.Node = "assess"
-	q.OccurrenceID = "discovery"
+	q.OccurrenceID = "assess"
+	q.Role = "discovery"
 	q.Stage = "result"
 	q.Checkpoint = ""
-	checkPreparation(t, stripped, q)
+	checkPreparation(t, stripped, q, "resource")
+	checkPreparation(t, path, q)
 	passive, pp := preparationFactory(t, false, false)
 	q = preparedRequest(t, pp, false)
 	checkPreparation(t, passive, q, "checkpoint")
@@ -251,6 +260,8 @@ func TestReadinessRebindAfterRename(t *testing.T) {
 	lane.ReasonRef = "owner-retention"
 	lane.Evaluation.EvidenceRefs = append(lane.Evaluation.EvidenceRefs, lane.ReasonRef)
 	lane.RetainedFor = p.Composition.GraphDigest
+	checkPreparation(t, path, q, "code-impact")
+	bindScopedTest(t, p, &q)
 	checkPreparation(t, path, q)
 	lane.ReasonRef = lane.ResultRef
 	checkPreparation(t, path, q, "code-impact")

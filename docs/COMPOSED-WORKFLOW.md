@@ -36,35 +36,67 @@ execution host, confirm a qualified agent route or record consent. Show the
 selected executor, scope and limits with the preview. For managed execution,
 also show the exact run contract. Tatami verifies it before launch.
 
+## Composing work from reusable graphs
+
+Factory policy revision 3 requires a version 1 `work` declaration inside
+`composition.graph`. Its contents contribute to the graph digest. The
+coordinator compares that declaration with the request before adoption.
+Structural validation cannot detect a finding left out of the source list.
+
+| Field | What to declare |
+|---|---|
+| `findings`, `exclusions` | List source IDs. Cover each with a unit or explain why the run excludes it. |
+| `units` | Give each unit a stable ID, scope, findings, dependencies, current or deferred detail, promised exits and allowed effects. |
+| `activities` | Identify the leaf node and its enclosing call sites in order. List covered units, role, input addresses and exits. |
+| `decisions` | Bind the selected checkpoint to covered units and exact output addresses. Leave the list empty for a run without stops. |
+
+For example, two independent calls to the same subflow can produce
+`a/plan` and `b/plan`. The activity for the first uses `path: ["a"]` and
+`node: "plan"`. One selected checkpoint can cover both. A shared roadmap
+can instead have one output covering both units. Static paths name the loop
+once. Evidence for a specific iteration adds its one-based iteration label.
+These addresses identify graph invocations and have no filesystem meaning.
+
+The preview shows proposed exits, shared activities and route requirements.
+Check each requirement against the actual executor before promising it.
+A fork allows independent work. If simultaneous execution is essential,
+declare that capability separately. Report any gap by unit and path.
+Keep a planned outcome separate from a completed one. For example, if a
+dependent fix requires a verified predecessor, hold it until verification
+evidence matches that candidate. Require a commit receipt only when the
+user separately authorized that exit.
+
 ## Phase readiness
 
 `workflow check-readiness [--repo <dir>] <factory.json> <request.json>`
 compares supplied evidence with the managed preparation resource. The
 [schema](../config/schema/composed-workflow.schema.json) defines
 `phase_obligations`, `readiness_request`, `phase_evidence` and `node_evaluation`.
-This check is read-only and independent of graph validation. The hook adapter
-uses the same implementation. Try both against the synthetic cases from the
-repository root.
+The command validates the graph and checks the managed policy and catalog
+before evaluating a request. Both entry points are read-only. Try them with
+the synthetic cases from the repository root.
 
 ```sh
 cases=internal/workflow/testdata
-go run ./cmd/maisternia workflow check-readiness --repo . "$cases/readiness-factory.json" "$cases/readiness-release.json"
-go run ./cmd/maisternia hook check-readiness --repo . "$cases/readiness-factory.json" "$cases/readiness-t114.json"
+go run ./cmd/maisternia workflow check-readiness --repo . "$cases/readiness-scoped-factory.json" "$cases/readiness-scoped-release.json"
+go run ./cmd/maisternia hook check-readiness --repo . "$cases/readiness-scoped-factory.json" "$cases/readiness-release.json"
 ```
 
-The first request reuses a task brief and returns the accepted input reference.
-The second reproduces an early plan receipt on a valid graph. It exits 1 and
-lists missing roles including discovery, direction, workers and synthesis.
+The first request returns the release snapshot. The second tries an older
+request on the current policy and exits 1 with a policy gap.
 Exit 0 means the supplied evidence satisfies the check. Exit 1 also covers
-invalid inputs. Exit 2 indicates usage. JSON results include `schema_version`
-1, `ready`, `gaps` and optional `inputs`. Each gap identifies a `role`, a
+invalid inputs. Exit 2 indicates usage. JSON results include `schema_version`,
+`ready`, `gaps` and optional `inputs`. Each gap identifies a `role`, a
 `status` of missing, stale or unknown, the `cause` and the corrective `next`
 action. Limit the request to 256 KiB and 64 evidence roles. Use opaque local
 references and synthetic data in tests.
 
 ### Build the request
 
-1. Select the top-level preparation node and occurrence. Use the current task
+Use [scoped readiness](SCOPED-READINESS.md) for version 2 request fields
+and digest construction.
+
+1. Select the preparation node, call path, occurrence, units and role. Use the current task
    subject, complexity, semantic input digest and candidate digest. Include
    the evaluated complexity rationale in the semantic inputs. The coordinator
    resolves the accepted sources. The offline command cannot authenticate them.
@@ -84,13 +116,9 @@ references and synthetic data in tests.
    skip. Keep the reason separate from results, evaluations, document IDs
    and readiness bindings. Small tasks can exclude direction and inapplicable analysis with
    `inapplicable` passed. A selected output still requires the document.
-   Include exactly one `readiness-v1:` reference in each evaluation's
-   `evidence_refs`. Append the lowercase SHA-256 hex digest of the compact
-   UTF-8 JSON array `[complexity,document]` to this prefix. Serialize document
-   fields in order `id`, `revision`, `digest`, `depth`. Use JSON `null` for
-   an absent document, for example `["small",null]`. The owner authenticates
-   this evaluation against the original source.
-4. Before writing, freeze each release's exact role-to-result map. Use owner
+   Identify each source by its own node and call path. The owner authenticates
+   the evaluation against the original source.
+4. Before writing, freeze the release snapshot and exact role-to-result map. Use owner
    history positions for `accepted_at`, release `at` and `created_at`. Each
    input must have been accepted before release. The result must follow
    release and precede its own acceptance. Lanes bind the phase prerequisites,
@@ -102,13 +130,21 @@ references and synthetic data in tests.
    its revision, digest and depth with the current source in `current`.
    A qualified evaluator must inspect the content and record `readable` passed.
    The offline check cannot infer substance from headings or a digest.
-   For `checkpoint`, also identify the selected directly dependent checkpoint
-   node. Only its original decision mechanism can grant approval. With no stop,
+   Check cited sections for cause, current and proposed behavior, rationale,
+   tradeoffs, risks, tests and a visual or its omission rationale.
+6. For `checkpoint`, supply the selected checkpoint and one result bundle per
+   declared output, up to 64 within the same 256 KiB request. A missing,
+   duplicated or stale output blocks the shared decision. Preserve other valid
+   outputs and repair the gap. Bind approval to the exact decision digest.
+   Only its original decision mechanism can grant approval. With no stop,
    deliver passively after the result check.
 
 ### Compatibility and enforcement
 
-Policy revision 2 pins preparation descriptors and skill bytes together.
+Policy revision 3 pins preparation descriptors and skill bytes together.
+It requires scoped version 2 evidence on both entry points. Use
+`validate-factory` for historical structure. Replacing the policy digest
+alone cannot upgrade an old proposal.
 Existing v1 proposals remain structurally inspectable. Resume each saved run
 on its original policy and journal. If pins are unavailable, block affected
 effects for reconciliation. A same-root rename may use evaluated reuse with
