@@ -11,6 +11,7 @@ import (
 )
 
 const workflowUsage = `Usage:
+  maisternia workflow check-readiness [--repo <dir>] <factory.json> <request.json>
   maisternia workflow validate-composition [--repo <dir>] <graph.json>
   maisternia workflow validate-delivery <frozen.json> <report.md> [evidence.json]
   maisternia workflow validate-factory [--repo <dir>] <factory.json>
@@ -34,6 +35,9 @@ func runWorkflowCommand(args []string, stdout, stderr io.Writer) int {
 	if isHelp(args[0]) {
 		fmt.Fprint(stdout, workflowUsage)
 		return 0
+	}
+	if args[0] == "check-readiness" {
+		return runReadiness(args[1:], stdout, stderr)
 	}
 	if args[0] == "validate-delivery" {
 		if len(args) != 3 && len(args) != 4 {
@@ -278,4 +282,32 @@ func factoryPreview(p workflow.FactoryProposal, catalog workflow.CompositionCata
 	fmt.Fprintf(&out, "\nGraph:   %s\nBinding: %s\n", c.GraphDigest, p.FactoryDigest)
 	fmt.Fprintln(&out, "Offline preview only. Runtime support and permissions are unverified. No work started.")
 	return out.String()
+}
+
+// Both entry points take explicit bounded files. Neither interprets shell
+// text, reads ambient provider events or executes the graph.
+func runReadiness(args []string, stdout, stderr io.Writer) int {
+	options, paths, code := parseWorkflowOptions("check-readiness", args, true, false, stderr)
+	if code != 0 {
+		return code
+	}
+	if len(paths) != 2 {
+		fmt.Fprintln(stderr, "usage: check-readiness [--repo <dir>] <factory.json> <request.json>")
+		return 2
+	}
+	result, err := workflow.CheckReadiness(options.repo, paths[0], paths[1])
+	if err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		result = workflow.ReadinessResult{SchemaVersion: 1, Gaps: []workflow.ReadinessGap{{
+			Role: "input", Status: "unknown", Cause: "invalid or unavailable input", Next: "Validate the proposal, catalog and bounded readiness request",
+		}}}
+	}
+	if err := json.NewEncoder(stdout).Encode(result); err != nil {
+		fmt.Fprintln(stderr, "error: write readiness result")
+		return 1
+	}
+	if !result.Ready {
+		return 1
+	}
+	return 0
 }

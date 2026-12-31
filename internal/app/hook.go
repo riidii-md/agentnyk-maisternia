@@ -15,6 +15,7 @@ import (
 )
 
 const hookUsage = `Usage:
+  maisternia hook check-readiness [--repo <dir>] <factory.json> <request.json>
   maisternia hook list [--repo <dir>]
   maisternia hook show [--repo <dir>] <hook-pack>
   maisternia hook validate [--repo <dir>] [hook-pack|all]
@@ -44,6 +45,9 @@ func runHookCommand(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	command := args[0]
+	if command == "check-readiness" {
+		return runReadiness(args[1:], stdout, stderr)
+	}
 	if command == "plan" || command == "apply" {
 		options, code := parsePresetOptions(command, args[1:], stderr)
 		if code != 0 {

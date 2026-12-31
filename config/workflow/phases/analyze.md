@@ -8,6 +8,11 @@ version: 0.3.0
 
 ## Adopted Graph Control
 
+For Factory, apply the preparation obligations in `composition-control`.
+Evaluate the current task as a possible brief. Record its exact source,
+scope, constraints, success criteria, gaps and complexity rationale before
+discovery. Preserve evidence for reuse and any justified skip.
+
 In a verified Tatami run or an approved native Factory DAG, read the installed
 `composition-control` contract first. Consume the approved graph, current/next
 node and accepted checkpoint/delivery/repeat policy. Those controls govern this

@@ -27,6 +27,40 @@ adoption requires a source-verified finite accepted envelope. An autonomous
 policy has no hidden human stop or desk call. Keep real tool guards and
 repository requirements visible; report conflicts before affected work starts.
 
+## Preparation obligations
+
+For new Factory runs, use the managed resource obligations and the accepted
+semantic inputs. A draft may reserve future work. Before adopting or releasing
+the plan phase, evaluate the evidence that makes it applicable. Never offer a
+plan decision before the run starts. Keep draft topology, evidence acceptance,
+document delivery and human decisions separate.
+
+1. Evaluate the current task definition for the subject, outcome, constraints,
+   scope, exclusions, risks and success criteria. Bind an adequate definition
+   as the brief with a reuse reason and revision. Fill substantive gaps only.
+2. Evaluate discovery and classify complexity with evidence. Cross-owner
+   changes, public interfaces, migration and trust boundaries need direction.
+   A small local change may use an evaluated exclusion for direction and
+   inapplicable lanes. Record which roles it covers and why. A skip grants no
+   passed output for a selected phase. Reuse current results when permitted.
+3. For applicable lanes in `design-graph-policy`, retain the producer,
+   conversation, source result and evaluation for each role. Inspect the
+   worker's actual findings. Resolve conflicts and record the coordinator
+   synthesis against those results. A registered node or producer label
+   cannot satisfy a missing analysis. Never infer an agent count from a stop.
+4. Evaluate direction for ownership, concrete interfaces, alternatives, risks
+   and rollout. A usable plan names affected components, changes in dependency
+   order, test oracles, failure handling and evidence gaps. Check the actual
+   readable document at the selected depth. Record what the evaluator checked
+   and any uncertainty. Parsing, headings and hashes cannot certify adequacy.
+5. Record the accepted input references before producing the downstream
+   artifact. Never backfill evidence to legitimize an earlier document.
+   Preserve valid inputs, record the gap and prepare only the affected revision
+   after release under the original repeat policy and remaining limits.
+
+Prepare readable artifacts even with no reading stops. A passive delivery
+creates no decision request. Only an accepted checkpoint pauses dependent work.
+
 ## Coordinator-led workflow
 
 The AI coordinator executes the workflow through skills. It selects phases,

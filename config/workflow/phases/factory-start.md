@@ -41,7 +41,9 @@ and recovery. Apply the saved retrospective and cleanup choices once when
 the session ends. A checkpoint or worker exit does not end the session.
 
 Use factory entry `new_work`. Preserve the user's outcome, constraints and chosen
-completion target. Compose from discovered and pinned resources, reuse
+completion target. Follow `factory-control` for preparation and readiness checks
+even with no human stops or native hook support.
+Compose from discovered and pinned resources, reuse
 valid evidence, and follow the adopted current/next transition. Do not restart
 the standalone delivery pipeline or reopen optional review/desk checkpoints.
 Report the current node, actual result, blockers and next named action.

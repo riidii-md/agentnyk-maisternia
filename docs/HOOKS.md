@@ -16,6 +16,18 @@ The initial library is an original provider-neutral design based on common
 lifecycle responsibilities. It does not import another repository's scripts,
 wording, paths, model policy, or project conventions.
 
+## Explicit Factory readiness adapter
+
+For a harness with a qualified local invocation and explicit private inputs,
+call `maisternia hook check-readiness [--repo <dir>] <factory.json> <request.json>`.
+It delegates to the [same offline check](COMPOSED-WORKFLOW.md#phase-readiness)
+as the coordinator. Use the same bounded files and inspect the JSON result.
+Reject missing or malformed evidence for the affected operation. The adapter
+does not read shell text, provider history or environment credentials. It
+does not install a hook, register a provider event, mutate a journal, dispatch
+work or request approval. If the adapter is absent, the coordinator still runs
+the check and the owner still verifies results on every submission path.
+
 ## Included Packs
 
 | Pack | Default scope | Activation | Responsibility |

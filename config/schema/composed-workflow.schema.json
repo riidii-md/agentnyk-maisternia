@@ -92,6 +92,19 @@
         "risks": {"$ref": "#/$defs/texts"}
       }
     },
+    "phase_obligations": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "subject", "semantic_inputs", "prerequisites", "lanes", "output", "depth"],
+      "properties": {
+        "version": {"const": 1},
+        "subject": {"const": "task"},
+        "semantic_inputs": {"const": ["subject", "input_digest", "candidate_digest", "complexity"]},
+        "prerequisites": {"$ref": "#/$defs/ids", "minItems": 1, "maxItems": 16},
+        "lanes": {"$ref": "#/$defs/ids", "maxItems": 16},
+        "output": {"$ref": "#/$defs/id"},
+        "depth": {"$ref": "#/$defs/id"}
+      }
+    },
     "resource": {
       "type": "object", "additionalProperties": false,
       "required": ["id", "kind", "digest", "role", "independence", "inputs", "outputs", "acceptance", "capabilities", "effects"],
@@ -101,6 +114,7 @@
         "digest": {"$ref": "#/$defs/digest"},
         "role": {"enum": ["coordinator", "worker", "reviewer", "verifier", "deterministic"]},
         "independence": {"enum": ["none", "candidate_author", "result_producer"]},
+        "obligations": {"$ref": "#/$defs/phase_obligations"},
         "inputs": {"$ref": "#/$defs/ports"},
         "outputs": {"$ref": "#/$defs/ports"},
         "acceptance": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
@@ -362,6 +376,49 @@
         }
       },
       "allOf": [{"if": {"properties": {"trigger": {"const": "failed_predicate"}}}, "then": {"required": ["failed_predicate"], "not": {"required": ["changed_binding"]}}, "else": {"required": ["changed_binding"], "not": {"required": ["failed_predicate"]}}}]
+    },
+    "position": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+    "phase_document": {
+      "type": "object", "additionalProperties": false, "required": ["id", "revision", "digest", "depth"],
+      "properties": {
+        "id": {"$ref": "#/$defs/opaque_id"}, "revision": {"$ref": "#/$defs/position"},
+        "digest": {"$ref": "#/$defs/digest"}, "depth": {"$ref": "#/$defs/id"}
+      }
+    },
+    "phase_release": {
+      "type": "object", "additionalProperties": false, "required": ["at", "inputs"],
+      "properties": {
+        "at": {"$ref": "#/$defs/position"},
+        "inputs": {"type": "object", "maxProperties": 64, "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/opaque_id"}}
+      }
+    },
+    "phase_evidence": {
+      "description": "Partial records permit precise missing evidence diagnostics. Resolve references at the owner.",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "subject": {"$ref": "#/$defs/opaque_id"},
+        "result_ref": {"$ref": "#/$defs/opaque_id"}, "evaluation_ref": {"$ref": "#/$defs/opaque_id"},
+        "disposition": {"enum": ["produced", "reuse", "skip"]}, "reason_ref": {"$ref": "#/$defs/opaque_id"},
+        "retained_for": {"$ref": "#/$defs/digest"},
+        "created_at": {"$ref": "#/$defs/position"}, "accepted_at": {"$ref": "#/$defs/position"},
+        "document": {"$ref": "#/$defs/phase_document"},
+        "release": {"$ref": "#/$defs/phase_release"},
+        "evaluation": {"$ref": "#/$defs/node_evaluation"}
+      }
+    },
+    "readiness_request": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "node", "stage", "occurrence_id", "coordinator", "subject", "complexity", "input_digest", "candidate_digest", "current", "evidence"],
+      "properties": {
+        "schema_version": {"const": 1}, "node": {"$ref": "#/$defs/id"},
+        "stage": {"enum": ["release", "result", "checkpoint"]}, "checkpoint": {"$ref": "#/$defs/id"},
+        "occurrence_id": {"$ref": "#/$defs/opaque_id"}, "coordinator": {"$ref": "#/$defs/opaque_id"},
+        "subject": {"$ref": "#/$defs/opaque_id"}, "complexity": {"enum": ["small", "nontrivial"]},
+        "input_digest": {"$ref": "#/$defs/digest"}, "candidate_digest": {"$ref": "#/$defs/digest"},
+        "access": {"type": "object", "propertyNames": {"enum": ["task", "run", "workspace", "reports", "cache", "journal", "transport", "display"]}, "additionalProperties": {"enum": ["confirmed", "unavailable", "unknown", "deferred"]}},
+        "current": {"type": "object", "maxProperties": 64, "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/phase_document"}},
+        "evidence": {"type": "object", "maxProperties": 64, "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/phase_evidence"}}
+      }
     },
     "node_evaluation": {
       "description": "A captured evaluation proposal. Runtime source/authority/independence checks are still required.",
