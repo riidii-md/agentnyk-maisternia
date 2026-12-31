@@ -14,6 +14,13 @@ shared outputs and the evidence that finishes each unit. Resolve material
 ambiguity with the user if available evidence cannot settle it. Distinguish
 current work from deferred detail. Keep only the selected approval stops.
 
+Compare one coherent delivery with a split. For a simple feature, keep
+distinct goals as acceptance criteria in one workflow. Split difficult work
+when smaller steps reduce complexity, clarify dependencies, isolate risk or
+allow separate implementation, verification or acceptance. Preserve requested
+incremental delivery and review depth. Explain any split where all activities
+and exits coincide. Keep shared preparation when useful.
+
 When this invocation authors or revises document prose, read the installed
 `readable-output` skill's `references/document-wording.md` before finalization.
 A selected checkpoint on an actual document uses its Document-bound human checkpoints
@@ -31,6 +38,11 @@ subagents if Tatami is unavailable and the task permits it. Stay read-only
 if neither route qualifies. Show the DAG, selected executor, scope and limits
 for approval before dispatch. On approval execute through that route. Resume
 an existing run on its approved executor with its original stops.
+
+Check display support separately. With a valid launching handoff, try the
+supported task preview before approval even if Tatami cannot execute this
+topology. Follow factory-control for display-only receipts, external progress,
+reports and safe retries. A display failure defers only display sync.
 
 Keep the initial DAG and approval in chat. Show the permission profile,
 worker access and any automatic repair batches before dispatch. Include each worker's skills and

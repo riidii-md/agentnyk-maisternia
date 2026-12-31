@@ -50,7 +50,21 @@ Structural validation cannot detect a finding left out of the source list.
 | `activities` | Identify the leaf node and its enclosing call sites in order. List covered units, role, input addresses and exits. |
 | `decisions` | Bind the selected checkpoint to covered units and exact output addresses. Leave the list empty for a run without stops. |
 
-For example, two independent calls to the same subflow can produce
+Compare one delivery with smaller units. A recovery feature might have
+four acceptance criteria covering identity, shell, agent and workspace.
+If every step implements or checks the same combined feature, keep one
+delivery and list those criteria. The preview shows the assessment's
+completion criteria and flags current units that share all activities,
+decisions, effects and exits without unit dependencies. This advice never
+changes the graph, rejects a proposal or adds an approval.
+
+Split work when smaller steps clarify dependencies, reduce complexity,
+isolate risk or let someone verify or accept a result independently.
+For example, verify a data migration before releasing a dependent reader.
+Keep the requested planning depth and incremental delivery boundaries
+even when a shared roadmap covers many findings.
+
+Two independent calls to the same subflow can produce
 `a/plan` and `b/plan`. The activity for the first uses `path: ["a"]` and
 `node: "plan"`. One selected checkpoint can cover both. A shared roadmap
 can instead have one output covering both units. Static paths name the loop
@@ -241,15 +255,63 @@ when permitted. Identify the selected method before approval. Keep that
 method for the run. The [coordinator instructions](../config/workflow/factory-control.md)
 describe the receipt fields and interruption rules.
 
-When a saved Tatami handoff identifies the launching task, the coordinator
-uses `tatami work factory preview --handoff` before approval so Workflow
-shows the proposal. After approval, named workers appear beneath their
-parent in Sessions. Link selected Desk documents with `--desk-url` and
+### Display in the launching task
+
+Check the installed Factory help and capabilities. A valid launching
+handoff can support display when inspection rejects native execution for
+an unsupported topology. Before approval, use the exact proposal and
+handoff with `tatami work factory preview`. Verify the saved Home, task and
+root with `tatami work factory show --run <root> --json`.
+
+| Route | Expected receipt and follow-up |
+|---|---|
+| Executable preview | Require saved context and the exact inspection digest. Obtain approval before starting. Use sync for missed display updates. |
+| Display only | Require saved context, `display_only=true`, no approval digest and no action. Keep the external coordinator's actual journal and approval channel. |
+| Older client | Keep supported preview. If observe is absent, disclose deferred external updates. Never start a run to populate the display. |
+
+For explicitly external coordination, use the supported observe command
+without a snapshot to request a passive preview when an ordinary preview
+would bind a native run. After real changes, send cumulative snapshots.
+
+```sh
+tatami work factory observe --input proposal.json --handoff "$handoff" \
+  --observation progress.json --node implement --document "$report" --json
+```
+
+For example, this second event retains the first worker's result when
+review begins.
+
+```json
+{"event":2,"state":"pending","nodes":[
+  {"id":"implement","state":"passed","handle":"worker1","evidence":"report1"},
+  {"id":"review","state":"current"}
+]}
+```
+
+Check that the event and document were saved. Open the copied report from
+the task. On resume, reconcile the last event with the coordinator's journal.
+Retry identical data at the same event and advance the number only for new
+facts. Display copies grant no authority or accepted evidence. Never replay
+dispatch for a failed copy.
+
+For Tatami-coordinated work, named workers appear beneath their parent
+in Sessions. Link selected Desk documents with `--desk-url` and
 `--title` on preview or sync. Passing a selected phase document copies its contents
 into Links / Documents so a temporary source path can disappear. The journal
 can live separately from the task Home. Outside Tatami these views are
 optional. A failed copy leaves the approved execution and receipts intact.
 Use `tatami work factory sync` to catch up without starting a worker.
+
+For a paired journey test, use a disposable Home, synthetic launching
+handoff and fresh root. Record the exact builds. Open the task before
+approval and check one proposed workflow, its goals and the optional
+repairs under review. Return to the tree after opening a goal. Confirm
+there is no claim. Send external progress with a screened report, open
+the saved copy after removing the disposable original and return to the
+same task. Resume from the saved event and retry the identical snapshot.
+Check that the revision and report count stay unchanged, then advance
+with the next cumulative event. Repeat capability discovery with a client
+that lacks observe. Record unsupported interactions separately.
 
 The default change recipe includes `work-human-review factory-report`
 between verification and the closing brief. It explains behavior, fixes,

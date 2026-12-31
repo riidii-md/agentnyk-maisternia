@@ -120,6 +120,8 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 		rules        []string
 	}{
 		{"T43 chat adoption", "factory-control", []string{"Do not repeat chat approval in Desk", "pending request on resume"}},
+		{"T19 delivery boundaries", "work-factory-start", []string{"one coherent delivery", "acceptance criteria", "isolate risk", "incremental delivery", "display-only"}},
+		{"T19 display without execution", "factory-control", []string{"every activity and exit", "tatami work factory capabilities --json", "display_only=true", "tatami work factory show --run", "tatami work factory observe", "--observation", "cumulative", "identical snapshot", "without observe", "never accepted evidence"}},
 		{"T91 completed result", "work-pr", []string{"composition-control", "completed Factory", "same verified candidate", "publication:none", "do not request implementation approval again", "require the durable `approved` `change-decision`", "publication checkpoint"}},
 		{"T95 interrupted close", "factory-control", []string{"keepEverything=true", "resume only unfinished bookkeeping", "explicitly selected ask", "Never re-ask a settled choice"}},
 		{"T95 cleanup", "work-cleanup", []string{"keepEverything=true", "skip", "cleanup.destructive"}},

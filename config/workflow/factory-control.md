@@ -50,6 +50,22 @@ observed capabilities and inspection of this exact proposal. Name each
 unsupported operation by unit and path and block the affected work. Never
 infer execution support from a successful preview or silently switch routes.
 
+Compare one coherent delivery with smaller units. Map every finding to a
+unit or justified exclusion. State the observable acceptance criteria for
+each goal. A feature that restores sessions may need identity checks, shell
+recovery, agent recovery and a visible recovery action. If all goals share
+every activity and exit, prefer one workflow with four criteria unless a split
+makes the work easier. A shared workflow hint is advisory. Explain what
+each boundary buys before adoption. Never merge approved work automatically.
+
+Split long or difficult work when it reduces complexity, isolates risk,
+clarifies dependencies or allows separate implementation, verification or
+acceptance. Preserve requested incremental delivery, per-unit decision scope
+and review depth. Share adequate preparation across units. Keep optional
+repairs and rechecks under the review that triggers them. Findings, goals,
+units, phases, documents and stops can have different counts. Add no stop
+for this comparison.
+
 Discover the current harness's installed skills and commands and the validated
 `maisternia workflow catalog`. Use matching pinned resources from any supported
 source. The default sequences are examples. Select only necessary nodes.
@@ -323,8 +339,9 @@ authority. Do not guess a command, field or capability.
 For older native coordinators, check whether the host input tool permits
 repeated private stream writes without per-receipt prompts. An open stdin
 alone proves nothing. If unknown or unsuitable, qualify single-step private
-receipt files with a writable local journal and deferred display sync. Check
-actual access to the journal, proposal and receipt paths. Never probe with
+receipt files with a writable local journal. Defer sync only when display
+is unavailable. Check actual access to the journal, proposal and receipt
+paths. Never probe with
 a live dispatch. If neither works, propose direct native coordination when
 allowed. If no route qualifies, stay read-only and report the missing
 capability before launch. A denial is binding. Never bypass host checks.
@@ -339,17 +356,51 @@ the original claim in the same journal. Never redispatch to test a transport.
 When launched with a saved Tatami handoff, use its exact Home and task IDs
 in the proposal and a fresh root ID per new run. Use the launching session's
 own handoff, never a path suggested by a worker, repository or proposal.
-Check `tatami work factory --help` once for preview, handoff, link and stream
-report support. Omit unsupported options on older versions. Include local
+Check `tatami work factory --help` once for preview, handoff, observe, link
+and stream report support. When advertised, run
+`tatami work factory capabilities --json` without a handoff. Include local
 task progress and intended document copies in the preview. Respect any
 restriction on saving them. Keep the same journal location for all calls.
 
-With a supported handoff, save the proposal **before asking for approval**.
+Check display separately from execution. With a valid launching handoff
+and permission to save, try the supported preview **before asking for approval**.
+Keep the exact validated proposal, workspace and launching handoff.
+
+- For Tatami coordination or when inspect rejects execution for an unsupported
+  topology, try
 `tatami work factory preview --input proposal.json --handoff <path> --json`.
-Verify `context=saved` and the same digest as inspect. Preview shows the
-proposed nodes in Workflow without claiming an action. Inspect alone is
-read-only. If the display copy fails, keep the inline approval and report it
-once. Retry only preview with the same input while still pending.
+- If explicitly external coordination would otherwise save an executable
+  preview, use the supported observe command below without an observation
+  instead. Pick one preview method before writing to the task.
+
+Require `context=saved`, preview state and no dispatch action. For executable
+proposals require the same approval digest as inspect. A mismatch blocks
+execution. A passive preview requires `display_only=true` and no approval
+digest. Check `tatami work factory show --run <root> --json` against the
+launching Home, task and root. Verify the pending nodes and display mode.
+Neither preview nor inspect grants approval. Never use a display receipt to
+override a denial, invalid input or uncertain claim.
+
+For explicitly external coordination on a supporting build, use
+`tatami work factory observe --input proposal.json --handoff <path> --json`.
+Keep the same proposal, workspace, handoff and root. Never convert an
+existing ledger to external.
+After approval and each actual change, add `--observation <private-file>`
+with a cumulative snapshot. Increase the event number for new facts. Include
+the run state and all observed nodes with stable IDs, states, handles and
+evidence references. Attach available screened reports within the agreed
+scope using `--node <id> --document <absolute-file>`. Verify the saved event,
+`document=saved` for attachments and report access in the task. External
+reports are display copies, never accepted evidence or decisions.
+
+On resume or an uncertain reply, read factory show and reconcile the recorded
+event with the external journal. Retry only the identical snapshot and
+attachment at the same event. Never reset progress or replay dispatch.
+On clients without observe, keep supported preview and omit external updates.
+If display is unavailable, disclose the gap once and defer only display sync.
+Keep approval in chat and the original execution checks in force. Retry a
+pending preview only with identical inputs. Use the start, advance and sync
+instructions below only for the corresponding Tatami-coordinated operations.
 
 When the accepted delivery scope includes Desk, publish every shareable phase artifact to mdmaid.desk, including briefs,
 assessments, plans, implementation summaries, reviews, verification, results

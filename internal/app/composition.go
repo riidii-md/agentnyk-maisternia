@@ -223,6 +223,45 @@ func routeRequirements(c workflow.Composition) []string {
 	return slices.Sorted(maps.Keys(required))
 }
 
+// Shared preparation alone says nothing about delivery boundaries. Offer
+// advice only when all current units travel together through the whole DAG.
+func sharedWorkflow(w *workflow.WorkDeclaration) bool {
+	current := map[string]bool{}
+	var first workflow.WorkUnit
+	sameSet := func(a, b []string) bool {
+		return slices.Equal(slices.Sorted(slices.Values(a)), slices.Sorted(slices.Values(b)))
+	}
+	for _, u := range w.Units {
+		if u.Detail != "current" {
+			continue
+		}
+		if len(current) == 0 {
+			first = u
+		}
+		if len(u.DependsOn) != 0 || !sameSet(first.Exits, u.Exits) || !sameSet(first.Effects, u.Effects) {
+			return false
+		}
+		current[u.ID] = true
+	}
+	if len(current) < 2 || len(w.Activities) == 0 {
+		return false
+	}
+	all := func(ids []string) bool {
+		return len(ids) == len(current) && !slices.ContainsFunc(ids, func(id string) bool { return !current[id] })
+	}
+	for _, a := range w.Activities {
+		if !all(a.Units) {
+			return false
+		}
+	}
+	for _, d := range w.Decisions {
+		if !all(d.Units) {
+			return false
+		}
+	}
+	return true
+}
+
 func previewWork(out *strings.Builder, c workflow.Composition) {
 	w := c.Graph.Work
 	if w == nil {
@@ -230,6 +269,12 @@ func previewWork(out *strings.Builder, c workflow.Composition) {
 	}
 	fmt.Fprintf(out, "Route requirements (unverified) · %s\n", previewList(routeRequirements(c)))
 	fmt.Fprintf(out, "Proposed work · units %d · findings %s\n", len(w.Units), previewList(w.Findings))
+	if sharedWorkflow(w) {
+		fmt.Fprintln(out, "Shared workflow · All current units share every activity and exit. Explain what the split simplifies or use one delivery with separate acceptance criteria.")
+	}
+	for _, criterion := range c.Assessment.CompletionCriteria {
+		fmt.Fprintf(out, "  Completion criterion · %q\n", criterion)
+	}
 	for _, id := range slices.Sorted(maps.Keys(w.Exclusions)) {
 		fmt.Fprintf(out, "  Exclude %s · %q\n", id, w.Exclusions[id])
 	}
