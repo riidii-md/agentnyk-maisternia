@@ -92,17 +92,18 @@ type GraphLimits struct {
 }
 
 type ComposedGraphRevision struct {
-	HomeID                    string      `json:"home_id"`
-	TaskID                    string      `json:"task_id"`
-	RootRunID                 string      `json:"root_run_id"`
-	Revision                  int         `json:"revision"`
-	PredecessorDigest         string      `json:"predecessor_digest,omitempty"`
-	ExpectedExecutionRevision uint64      `json:"expected_execution_revision"`
-	CoordinatorGeneration     uint64      `json:"coordinator_generation"`
-	Reason                    string      `json:"reason"`
-	ControlPolicyDigest       string      `json:"control_policy_digest"`
-	Limits                    GraphLimits `json:"limits"`
-	Body                      GraphBody   `json:"body"`
+	Work                      *WorkDeclaration `json:"work,omitempty"`
+	HomeID                    string           `json:"home_id"`
+	TaskID                    string           `json:"task_id"`
+	RootRunID                 string           `json:"root_run_id"`
+	Revision                  int              `json:"revision"`
+	PredecessorDigest         string           `json:"predecessor_digest,omitempty"`
+	ExpectedExecutionRevision uint64           `json:"expected_execution_revision"`
+	CoordinatorGeneration     uint64           `json:"coordinator_generation"`
+	Reason                    string           `json:"reason"`
+	ControlPolicyDigest       string           `json:"control_policy_digest"`
+	Limits                    GraphLimits      `json:"limits"`
+	Body                      GraphBody        `json:"body"`
 }
 
 type GraphBody struct {
@@ -486,6 +487,9 @@ func (p Composition) validate(policyDigest, graphDigest string) error {
 		if !v.stages[id] {
 			return fmt.Errorf("composition delivery stage is absent")
 		}
+	}
+	if p.Graph.Work != nil {
+		return validateWork(p)
 	}
 	return nil
 }

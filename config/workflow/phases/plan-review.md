@@ -8,6 +8,11 @@ version: 0.8.0
 
 ## Adopted Graph Control
 
+For Factory, check each covered unit against its promised outcomes. Inspect
+the cited sections for the cause, current and proposed behavior, rationale,
+tradeoffs, risks and tests. Evaluate the diagram or its omission rationale.
+Record missing coverage against the affected unit and exact output revision.
+
 In a verified Tatami run or an approved native Factory DAG, read the installed
 `composition-control` contract first. Consume the approved graph, current/next
 node and accepted checkpoint/delivery/repeat policy. Those controls govern this

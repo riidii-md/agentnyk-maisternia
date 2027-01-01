@@ -33,6 +33,120 @@ func TestCompositionCatalogCommandIsReadOnly(t *testing.T) {
 		t.Fatalf("unexpected argument accepted: %d", code)
 	}
 }
+
+func TestPreviewDeliveryBoundaries(t *testing.T) {
+	// A recovery feature has four criteria and one shared review/repair path.
+	var p workflow.FactoryProposal
+	c := &p.Composition
+	w := &workflow.WorkDeclaration{Findings: []string{"identity", "shell", "agent", "dojo"}}
+	c.Graph.Work = w
+	c.Assessment.CompletionCriteria = []string{"Check ownership", "Open the saved folder", "Require confirmation before recovery", "Show the restored workspace"}
+	for _, id := range w.Findings {
+		w.Units = append(w.Units, workflow.WorkUnit{ID: id, Detail: "current", Findings: []string{id}, Exits: []string{"implement", "verify"}, Effects: []string{"workspace_write"}})
+	}
+	for _, id := range []string{"assess", "design", "plan", "implement", "review", "fix1", "check1", "fix2", "check2", "verify", "report", "result"} {
+		w.Activities = append(w.Activities, workflow.WorkActivity{Node: id, Units: w.Findings})
+	}
+	p.Factory.RepairPath = &workflow.FactoryRepairPath{Review: "review", Batches: []workflow.FactoryRepairBatch{{Repair: "fix1", Recheck: "check1"}, {Repair: "fix2", Recheck: "check2"}}}
+	preview := func(hint bool) {
+		t.Helper()
+		before, _ := json.Marshal(p)
+		got := factoryPreview(p, workflow.CompositionCatalog{})
+		after, _ := json.Marshal(p)
+		if !bytes.Equal(before, after) || strings.Contains(got, "Shared workflow") != hint {
+			t.Fatal(got)
+		}
+		for _, want := range []string{"Open the saved folder", "Require confirmation before recovery", "Only on findings · review → fix1 → check1", "Stops: none"} {
+			if !strings.Contains(got, want) {
+				t.Fatalf("missing %q in %s", want, got)
+			}
+		}
+	}
+	preview(true)
+	w.Units[1].Exits = []string{"verify", "implement"}
+	preview(true)
+	w.Units[1].Exits = []string{"verify"}
+	preview(false)
+	w.Units[1].Exits = w.Units[0].Exits
+	// Independent delivery or an explicit decision can justify separate units.
+	w.Activities[3].Units = []string{"shell"}
+	preview(false)
+	w.Activities[3].Units = w.Findings
+	w.Decisions = []workflow.WorkDecision{{Node: "accept-shell", Units: []string{"shell"}}}
+	preview(false)
+	w.Decisions = nil
+	w.Units[1].DependsOn = []string{"identity"}
+	preview(false)
+	w.Units = w.Units[:1]
+	w.Units[0].Findings = w.Findings
+	for i := range w.Activities {
+		w.Activities[i].Units = []string{"identity"}
+	}
+	preview(false)
+}
+
+func TestPreviewKeepsRequestedIncrements(t *testing.T) {
+	// Eleven findings can share a roadmap and retain separate delivery criteria.
+	var p workflow.FactoryProposal
+	w := &workflow.WorkDeclaration{}
+	p.Composition.Graph.Work = w
+	for i := range 11 {
+		w.Findings = append(w.Findings, fmt.Sprintf("finding-%d", i))
+	}
+	w.Units = []workflow.WorkUnit{
+		{ID: "migration", Detail: "current", Findings: w.Findings[:6], Exits: []string{"implement", "verify"}},
+		{ID: "reader", Detail: "current", Findings: w.Findings[6:], DependsOn: []string{"migration"}, Exits: []string{"implement", "verify"}},
+	}
+	w.Activities = []workflow.WorkActivity{{Node: "roadmap", Role: "plan", Units: []string{"migration", "reader"}}}
+	for _, unit := range w.Units {
+		for _, role := range []string{"plan", "implement", "verify"} {
+			w.Activities = append(w.Activities, workflow.WorkActivity{Node: role + "-" + unit.ID, Role: role, Units: []string{unit.ID}})
+		}
+	}
+	w.Decisions = []workflow.WorkDecision{{Node: "accept", Units: []string{"migration"}, Outputs: []string{"plan-migration"}}}
+	p.Composition.ControlPolicy.HumanCheckpoints = []string{"accept"}
+	p.Composition.Assessment.CompletionCriteria = []string{"Review each migration risk and its rollback test", "Read migrated records"}
+	got := factoryPreview(p, workflow.CompositionCatalog{})
+	for _, want := range []string{"units 2", "finding-10", "depends on migration", "Review each migration risk and its rollback test", "Decision accept for migration", "verify-reader"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("lost %q in %s", want, got)
+		}
+	}
+	if strings.Contains(got, "Shared workflow") || strings.Count(got, "  Decision ") != 1 {
+		t.Fatal(got)
+	}
+}
+
+func TestPreviewFactoryShowsWorkAndRequirements(t *testing.T) {
+	var p workflow.FactoryProposal
+	p.Composition.Graph.Work = &workflow.WorkDeclaration{
+		Findings:   []string{"f1", "f2", "f3", "f4"},
+		Exclusions: map[string]string{"f3": "already resolved"},
+		Units: []workflow.WorkUnit{
+			{ID: "unit-a", Detail: "current", Scope: "Prepare design", Findings: []string{"f1"}, Exits: []string{"direction"}},
+			{ID: "unit-b", Detail: "current", Scope: "Explain tradeoffs", Findings: []string{"f2"}, Exits: []string{"direction"}},
+			{ID: "unit-c", Detail: "deferred", Scope: "Later fix", Findings: []string{"f4"}, DependsOn: []string{"unit-a"}},
+		},
+		Activities: []workflow.WorkActivity{{Path: []string{"prepare"}, Node: "design", Units: []string{"unit-a", "unit-b"}, Role: "direction", Exits: []string{"direction"}}},
+		Decisions:  []workflow.WorkDecision{{Node: "select", Units: []string{"unit-a", "unit-b"}, Outputs: []string{"prepare/design"}}},
+	}
+	p.Composition.Graph.Body.Nodes = []workflow.GraphNode{{ID: "prepare", Kind: "subflow", Resource: "design-flow"}, {ID: "select", Kind: "checkpoint", DependsOn: []string{"prepare"}}}
+	p.Composition.Resources = []workflow.ResourceContract{
+		{ID: "design-flow", Kind: "subflow", Body: &workflow.GraphBody{Nodes: []workflow.GraphNode{{ID: "design", Kind: "phase", Resource: "direction"}}}},
+		{ID: "direction", Kind: "phase", Capabilities: []string{"diagram-support"}, Effects: []string{"artifact_write"}},
+		{ID: "unused", Kind: "phase", Capabilities: []string{"unneeded-capability"}},
+	}
+	got := factoryPreview(p, workflow.CompositionCatalog{})
+	if strings.Contains(got, "unneeded-capability") || !strings.Contains(got, "diagram-support") {
+		t.Fatal("route requirements must use reachable definitions", got)
+	}
+	for _, want := range []string{"findings f1", "f3", "already resolved", "Prepare design", "deferred", "depends on unit-a", "exits direction", "prepare/design", "unit-a, unit-b", "select", "subflow", "scoped evidence v2", "unverified"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in %s", want, got)
+		}
+	}
+}
+
 func TestPreviewFactoryIsolatedHost(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 	var p workflow.FactoryProposal
@@ -189,6 +303,29 @@ func TestPreviewFactoryShowsExactDAGBeforeApproval(t *testing.T) {
 	body := graph["body"].(map[string]any)
 	control := c["control_policy"].(map[string]any)
 	path := filepath.Join(t.TempDir(), "proposal.json")
+	unscoped, _ := json.Marshal(doc)
+	if err := os.WriteFile(path, unscoped, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if call("preview-factory", path) != 1 || out.Len() != 0 || !strings.Contains(errs.String(), "work declaration") {
+		t.Fatal("updating a historical policy digest alone must not enable preview")
+	}
+	// Keep this synthetic verifier distinct from the managed verify contract.
+	c["resources"].([]any)[0].(map[string]any)["id"] = "test-verifier"
+	loop := body["nodes"].([]any)[0].(map[string]any)["loop"].(map[string]any)
+	loop["body"].(map[string]any)["nodes"].([]any)[1].(map[string]any)["resource"] = "test-verifier"
+	work := &workflow.WorkDeclaration{
+		Version: 1, Findings: []string{"failed-check"}, Exclusions: map[string]string{},
+		Units: []workflow.WorkUnit{
+			{ID: "fix", Scope: "Repair failure", Detail: "current", Findings: []string{"failed-check"}, DependsOn: []string{}, Exits: []string{"implement", "verify"}, Effects: []string{"workspace_write"}},
+		},
+		Activities: []workflow.WorkActivity{
+			{Path: []string{"repair-cycle"}, Node: "repair", Units: []string{"fix"}, Role: "implement", Inputs: []string{}, Exits: []string{"implement"}},
+			{Path: []string{"repair-cycle"}, Node: "verify", Units: []string{"fix"}, Role: "verify", Inputs: []string{"repair-cycle/repair"}, Exits: []string{"verify"}},
+		},
+		Decisions: []workflow.WorkDecision{},
+	}
+	graph["work"] = work
 	preview := func(stop string) {
 		t.Helper()
 		data, _ := json.Marshal(doc)
@@ -198,7 +335,12 @@ func TestPreviewFactoryShowsExactDAGBeforeApproval(t *testing.T) {
 		if call("preview-factory", path) != 0 {
 			t.Fatal(errs.String())
 		}
-		canonical, _ := json.Marshal(graph)
+		rawGraph, _ := json.Marshal(graph)
+		var graphObject map[string]any
+		if err := json.Unmarshal(rawGraph, &graphObject); err != nil {
+			t.Fatal(err)
+		}
+		canonical, _ := json.Marshal(graphObject)
 		for _, want := range []string{"Approval required", "Skills and commands", "repair-cycle", "Repair failed checks", "repair -> verify", "Verify candidate", "workspace_write", "checks_pass", "Publication: none", stop, fmt.Sprintf("%x", sha256.Sum256(canonical))} {
 			if !strings.Contains(out.String(), want) {
 				t.Fatalf("missing %q in %s", want, out.String())
@@ -239,6 +381,7 @@ func TestPreviewFactoryShowsExactDAGBeforeApproval(t *testing.T) {
 		t.Fatal("native preview omitted limitations", out.String())
 	}
 	control["human_checkpoints"] = []string{"inspect-result"}
+	work.Decisions = []workflow.WorkDecision{{Path: []string{}, Node: "inspect-result", Units: []string{"fix"}, Outputs: []string{"repair-cycle/verify"}}}
 	policyBytes, _ := json.Marshal(control)
 	graph["control_policy_digest"] = fmt.Sprintf("%x", sha256.Sum256(policyBytes))
 	body["nodes"] = append(body["nodes"].([]any), map[string]any{"id": "inspect-result", "kind": "checkpoint", "checkpoint": "inspect-result", "depends_on": []string{"repair-cycle"}})

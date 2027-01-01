@@ -1,0 +1,85 @@
+{
+  "units": [
+    "a"
+  ],
+  "role": "discovery",
+  "schema_version": 2,
+  "node": "assess",
+  "stage": "release",
+  "occurrence_id": "assess",
+  "coordinator": "author",
+  "subject": "example-change",
+  "complexity": "nontrivial",
+  "input_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "candidate_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "access": {
+    "cache": "confirmed",
+    "display": "deferred",
+    "journal": "confirmed",
+    "reports": "confirmed",
+    "run": "confirmed",
+    "task": "confirmed",
+    "transport": "confirmed",
+    "workspace": "confirmed"
+  },
+  "current": {
+    "brief": {
+      "id": "accepted-task",
+      "revision": 1,
+      "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "depth": "brief"
+    }
+  },
+  "evidence": {
+    "brief": {
+      "node": "assess",
+      "subject": "example-change",
+      "result_ref": "brief-result",
+      "evaluation_ref": "brief-check",
+      "disposition": "reuse",
+      "reason_ref": "scope-confirmed",
+      "created_at": 2,
+      "accepted_at": 3,
+      "document": {
+        "id": "accepted-task",
+        "revision": 1,
+        "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "depth": "brief"
+      },
+      "release": {
+        "snapshot": "3e30fa6d63da6e724bea4170a652e48725f7a86c3c5cb6734851f7384353985c",
+        "at": 1,
+        "inputs": {}
+      },
+      "evaluation": {
+        "producer_kind": "inline",
+        "home_id": "synthetic-home",
+        "task_id": "synthetic-task",
+        "root_run_id": "synthetic-root",
+        "graph_digest": "fb77ed593be64c65cb6f6ab1583a8d07e268ba0f4d2bd780c9c6011cc037d743",
+        "occurrence_id": "assess",
+        "attempt": 1,
+        "producer_run_id": "author",
+        "role": "coordinator",
+        "generation": 1,
+        "input_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_digest": "00cd928b2ec96eb6331a6624ccb1e11776f64fa3a1313326596d65f5a8c98db4",
+        "candidate_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "profile_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "check_recipe_digest": "59431ba844f220549be072deb8845f26ab20824d8b3f5f39780dfd92d1eeb9d6",
+        "outcome": "accepted",
+        "predicates": {
+          "brief": "passed",
+          "readable": "passed"
+        },
+        "evidence_refs": [
+          "brief-result",
+          "brief-check",
+          "scope-confirmed",
+          "accepted-task",
+          "readiness-v2:312410c5d2b79a4a5cd5bbf30b554bf1c03be6a76e16dca395d79d97adbe9c7a"
+        ]
+      }
+    }
+  }
+}

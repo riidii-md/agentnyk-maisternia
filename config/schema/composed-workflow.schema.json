@@ -158,6 +158,220 @@
         "properties": {"graph_adoption": {"const": "delegated"}, "human_checkpoints": {"maxItems": 0}, "delivery": {"additionalProperties": {"enum": ["chat", "none"]}}}
       }}]
     },
+    "work": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "findings",
+        "exclusions",
+        "units",
+        "activities",
+        "decisions"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "findings": {
+          "$ref": "#/$defs/ids"
+        },
+        "exclusions": {
+          "type": "object",
+          "maxProperties": 256,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "units": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "scope",
+              "detail",
+              "findings",
+              "depends_on",
+              "exits",
+              "effects"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "scope": {
+                "$ref": "#/$defs/text"
+              },
+              "detail": {
+                "enum": [
+                  "current",
+                  "deferred"
+                ]
+              },
+              "findings": {
+                "$ref": "#/$defs/ids"
+              },
+              "depends_on": {
+                "$ref": "#/$defs/ids"
+              },
+              "exits": {
+                "$ref": "#/$defs/ids"
+              },
+              "effects": {
+                "$ref": "#/$defs/ids"
+              }
+            }
+          }
+        },
+        "activities": {
+          "type": "array",
+          "maxItems": 1024,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "node",
+              "units",
+              "inputs",
+              "role",
+              "exits"
+            ],
+            "properties": {
+              "path": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "node": {
+                "$ref": "#/$defs/id"
+              },
+              "units": {
+                "$ref": "#/$defs/ids"
+              },
+              "inputs": {
+                "$ref": "#/$defs/texts"
+              },
+              "role": {
+                "$ref": "#/$defs/id"
+              },
+              "exits": {
+                "$ref": "#/$defs/ids"
+              }
+            }
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "maxItems": 1024,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "node",
+              "units",
+              "outputs"
+            ],
+            "properties": {
+              "path": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "node": {
+                "$ref": "#/$defs/id"
+              },
+              "units": {
+                "$ref": "#/$defs/ids"
+              },
+              "outputs": {
+                "$ref": "#/$defs/texts"
+              }
+            }
+          }
+        }
+      }
+    },
+    "work_path": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "exit_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "node",
+        "role",
+        "occurrence_id",
+        "candidate_digest",
+        "graph_digest",
+        "result_ref",
+        "evaluation_ref",
+        "outcome",
+        "accepted_at"
+      ],
+      "properties": {
+        "path": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "node": {
+          "$ref": "#/$defs/id"
+        },
+        "unit": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "$ref": "#/$defs/id"
+        },
+        "occurrence_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "candidate_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "graph_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "result_ref": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "evaluation_ref": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "outcome": {
+          "$ref": "#/$defs/outcome"
+        },
+        "accepted_at": {
+          "$ref": "#/$defs/position"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "receipt": {
+          "$ref": "#/$defs/opaque_id"
+        }
+      }
+    },
     "graph": {
       "type": "object", "additionalProperties": false,
       "required": ["home_id", "task_id", "root_run_id", "revision", "expected_execution_revision", "coordinator_generation", "reason", "control_policy_digest", "limits", "body"],
@@ -172,6 +386,7 @@
           "type": "object", "additionalProperties": false, "required": ["max_activations", "max_graph_revisions"],
           "properties": {"max_activations": {"type": "integer", "minimum": 1, "maximum": 4096}, "max_graph_revisions": {"type": "integer", "minimum": 1, "maximum": 64}}
         },
+        "work": {"$ref": "#/$defs/work"},
         "body": {"$ref": "#/$defs/body"}
       }
     },
@@ -389,6 +604,7 @@
       "type": "object", "additionalProperties": false, "required": ["at", "inputs"],
       "properties": {
         "at": {"$ref": "#/$defs/position"},
+        "snapshot": {"$ref": "#/$defs/digest"},
         "inputs": {"type": "object", "maxProperties": 64, "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/opaque_id"}}
       }
     },
@@ -400,6 +616,8 @@
         "result_ref": {"$ref": "#/$defs/opaque_id"}, "evaluation_ref": {"$ref": "#/$defs/opaque_id"},
         "disposition": {"enum": ["produced", "reuse", "skip"]}, "reason_ref": {"$ref": "#/$defs/opaque_id"},
         "retained_for": {"$ref": "#/$defs/digest"},
+        "node": {"$ref": "#/$defs/id"}, "path": {"$ref": "#/$defs/work_path"},
+        "sections": {"type":"object","maxProperties":64,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/opaque_id"}},
         "created_at": {"$ref": "#/$defs/position"}, "accepted_at": {"$ref": "#/$defs/position"},
         "document": {"$ref": "#/$defs/phase_document"},
         "release": {"$ref": "#/$defs/phase_release"},
@@ -410,7 +628,18 @@
       "type": "object", "additionalProperties": false,
       "required": ["schema_version", "node", "stage", "occurrence_id", "coordinator", "subject", "complexity", "input_digest", "candidate_digest", "current", "evidence"],
       "properties": {
-        "schema_version": {"const": 1}, "node": {"$ref": "#/$defs/id"},
+        "schema_version": {"enum": [1, 2]}, "node": {"$ref": "#/$defs/id"},
+        "units": {"$ref": "#/$defs/ids"}, "path": {"$ref": "#/$defs/work_path"}, "role": {"$ref": "#/$defs/id"},
+        "exits": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/exit_evidence"}},
+        "routes": {"type": "array", "maxItems": 256, "items": {
+          "type": "object", "additionalProperties": false, "required": ["node", "occurrence_id", "outcome", "result_ref"],
+          "properties": {
+            "path": {"$ref": "#/$defs/work_path"}, "node": {"$ref": "#/$defs/id"},
+            "occurrence_id": {"$ref": "#/$defs/opaque_id"}, "outcome": {"$ref": "#/$defs/outcome"},
+            "result_ref": {"$ref": "#/$defs/opaque_id"}
+          }
+        }},
+        "bundles": {"type": "array", "maxItems": 64, "items": {"allOf": [{"$ref": "#/$defs/readiness_request"}, {"not": {"required": ["bundles"]}}]}},
         "stage": {"enum": ["release", "result", "checkpoint"]}, "checkpoint": {"$ref": "#/$defs/id"},
         "occurrence_id": {"$ref": "#/$defs/opaque_id"}, "coordinator": {"$ref": "#/$defs/opaque_id"},
         "subject": {"$ref": "#/$defs/opaque_id"}, "complexity": {"enum": ["small", "nontrivial"]},

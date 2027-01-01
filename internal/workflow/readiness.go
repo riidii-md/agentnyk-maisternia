@@ -20,6 +20,12 @@ type PhaseObligations struct {
 }
 
 type ReadinessRequest struct {
+	Path            []string                  `json:"path,omitempty"`
+	Units           []string                  `json:"units,omitempty"`
+	Role            string                    `json:"role,omitempty"`
+	Bundles         []ReadinessRequest        `json:"bundles,omitempty"`
+	Exits           []ExitEvidence            `json:"exits,omitempty"`
+	Routes          []RouteEvidence           `json:"routes,omitempty"`
 	SchemaVersion   int                       `json:"schema_version"`
 	Node            string                    `json:"node"`
 	Stage           string                    `json:"stage"`
@@ -44,29 +50,35 @@ type PhaseDocument struct {
 
 // All positions refer to a single owner-ordered history, never file times.
 type PhaseRelease struct {
-	At     int64             `json:"at"`
-	Inputs map[string]string `json:"inputs"`
+	Snapshot string            `json:"snapshot,omitempty"`
+	At       int64             `json:"at"`
+	Inputs   map[string]string `json:"inputs"`
 }
 
 type PhaseEvidence struct {
-	Subject       string          `json:"subject,omitempty"`
-	ResultRef     string          `json:"result_ref,omitempty"`
-	EvaluationRef string          `json:"evaluation_ref,omitempty"`
-	Disposition   string          `json:"disposition,omitempty"`
-	ReasonRef     string          `json:"reason_ref,omitempty"`
-	RetainedFor   string          `json:"retained_for,omitempty"`
-	CreatedAt     int64           `json:"created_at,omitempty"`
-	AcceptedAt    int64           `json:"accepted_at,omitempty"`
-	Document      *PhaseDocument  `json:"document,omitempty"`
-	Release       *PhaseRelease   `json:"release,omitempty"`
-	Evaluation    *NodeEvaluation `json:"evaluation,omitempty"`
+	Node          string            `json:"node,omitempty"`
+	Path          []string          `json:"path,omitempty"`
+	Sections      map[string]string `json:"sections,omitempty"`
+	Subject       string            `json:"subject,omitempty"`
+	ResultRef     string            `json:"result_ref,omitempty"`
+	EvaluationRef string            `json:"evaluation_ref,omitempty"`
+	Disposition   string            `json:"disposition,omitempty"`
+	ReasonRef     string            `json:"reason_ref,omitempty"`
+	RetainedFor   string            `json:"retained_for,omitempty"`
+	CreatedAt     int64             `json:"created_at,omitempty"`
+	AcceptedAt    int64             `json:"accepted_at,omitempty"`
+	Document      *PhaseDocument    `json:"document,omitempty"`
+	Release       *PhaseRelease     `json:"release,omitempty"`
+	Evaluation    *NodeEvaluation   `json:"evaluation,omitempty"`
 }
 
 type ReadinessResult struct {
-	SchemaVersion int               `json:"schema_version"`
-	Ready         bool              `json:"ready"`
-	Gaps          []ReadinessGap    `json:"gaps"`
-	Inputs        map[string]string `json:"inputs,omitempty"`
+	Snapshot       string            `json:"snapshot,omitempty"`
+	DecisionDigest string            `json:"decision_digest,omitempty"`
+	SchemaVersion  int               `json:"schema_version"`
+	Ready          bool              `json:"ready"`
+	Gaps           []ReadinessGap    `json:"gaps"`
+	Inputs         map[string]string `json:"inputs,omitempty"`
 }
 
 type ReadinessGap struct {
@@ -116,11 +128,51 @@ func evaluateReadiness(p FactoryProposal, q ReadinessRequest, policy FactoryPoli
 		result.gap("policy", "stale", "different or legacy policy", "Resolve the saved pins and journal before continuing")
 		return result
 	}
+	if policy.Revision >= 3 {
+		result.SchemaVersion = 2
+		if q.SchemaVersion != 2 {
+			result.gap("policy", "stale", "scoped evidence required", "Use a version 2 request with the current work declaration")
+			return result
+		}
+		if err := CheckFactoryWork(p, policy, catalog); err != nil {
+			result.gap("resource", "unknown", err.Error(), "Resolve the managed contracts and work declaration")
+			return result
+		}
+		if q.Stage == "checkpoint" {
+			return checkDecision(p, q, policy, catalog)
+		}
+		if q.Bundles != nil || q.Checkpoint != "" {
+			result.gap("checkpoint", "unknown", "unexpected decision fields", "Submit a separate checkpoint request")
+			return result
+		}
+	} else if q.SchemaVersion != 1 {
+		result.gap("policy", "stale", "incompatible evidence version", "Resolve the matching policy")
+		return result
+	}
+	return checkOutput(p, q, policy, catalog, result)
+}
+
+func checkOutput(p FactoryProposal, q ReadinessRequest, policy FactoryPolicy, catalog CompositionCatalog, result ReadinessResult) ReadinessResult {
 	nodes := map[string]GraphNode{}
 	for _, n := range p.Composition.Graph.Body.Nodes {
 		nodes[n.ID] = n
 	}
 	node := nodes[q.Node]
+	if q.SchemaVersion == 2 {
+		n, occ, _, err := resolveWork(p.Composition, q.Path, q.Node)
+		a := activityAt(p.Composition, q.Path, q.Node)
+		if err != nil || occ != q.OccurrenceID || a == nil || a.Role != q.Role || !slices.Equal(sortedUnits(a.Units), q.Units) {
+			result.gap(q.Role, "unknown", "wrong occurrence or unit coverage", "Resolve the exact activity and sorted units")
+			return result
+		}
+		node = n
+		checkDependencies(p, q, &result)
+		for _, r := range p.Composition.Resources {
+			if r.ID == node.Resource && r.Obligations == nil {
+				return deliveryReadiness(p, q, r, result)
+			}
+		}
+	}
 	managed := map[string]ResourceContract{}
 	for _, entry := range catalog.Resources {
 		r := entry.Contract
@@ -155,14 +207,7 @@ func evaluateReadiness(p FactoryProposal, q ReadinessRequest, policy FactoryPoli
 		result.gap("checkpoint", "unknown", "unexpected decision request", "Keep release and result checks separate from decisions")
 	}
 	if q.Stage == "release" {
-		for _, access := range []string{"task", "run", "workspace", "reports", "cache", "journal", "transport"} {
-			if q.Access[access] != "confirmed" {
-				result.gap(access, "unknown", "host access unconfirmed", "Verify access for this operation before release")
-			}
-		}
-		if q.Access["display"] != "confirmed" && q.Access["display"] != "deferred" {
-			result.gap("display", "unknown", "display route unresolved", "Qualify the display or record deferred sync")
-		}
+		checkHostAccess(q, &result)
 	}
 	check := preparationCheck{p, q, &result, map[string]bool{}, target.Obligations.Output}
 	// Obligations declare the complete prerequisite role set. A retained
@@ -234,6 +279,10 @@ func (c preparationCheck) phase(r ResourceContract, release bool) {
 		snapshot[role] = source.ResultRef
 	}
 	c.result.Inputs = snapshot
+	if c.request.SchemaVersion == 2 {
+		q := c.request
+		c.result.Snapshot = releaseDigest(c.proposal, q, q.Path, q.Node, o.Output, o.Depth, snapshot, r)
+	}
 }
 
 const readinessPrefix = "readiness-v1:"
@@ -258,7 +307,7 @@ func (e PhaseEvidence) bindsReview(complexity string) bool {
 }
 
 func (q ReadinessRequest) distinctReason(ref string) bool {
-	if ref == "" || strings.HasPrefix(ref, readinessPrefix) {
+	if ref == "" || strings.HasPrefix(ref, readinessPrefix) || strings.HasPrefix(ref, scopedPrefix) {
 		return false
 	}
 	for _, e := range q.Evidence {
@@ -282,6 +331,13 @@ func (c preparationCheck) require(role string, r ResourceContract, depth string,
 		return
 	}
 	c.seen[e.ResultRef] = true
+	if q.SchemaVersion == 2 {
+		if c.seen[e.EvaluationRef] {
+			c.result.gap(role, "unknown", "duplicate evaluation", "Resolve distinct result and evaluation references")
+			return
+		}
+		c.seen[e.EvaluationRef] = true
+	}
 	p := c.proposal
 	g := p.Composition.Graph
 	if v.HomeID != g.HomeID || v.TaskID != g.TaskID || v.RootRunID != g.RootRunID || v.Generation != g.CoordinatorGeneration ||
@@ -294,7 +350,12 @@ func (c preparationCheck) require(role string, r ResourceContract, depth string,
 		c.result.gap(role, "unknown", "acceptance unproven", "Record a qualified evaluation after the result")
 		return
 	}
-	if !e.bindsReview(q.Complexity) {
+	if q.SchemaVersion == 2 {
+		if !c.scopedEvidence(e, r, role, depth, inputs) {
+			c.result.gap(role, "stale", "unbound scope, release or evaluation for "+q.OccurrenceID, "Resolve the source path, accepted inputs and exact document for "+strings.Join(q.Units, ","))
+			return
+		}
+	} else if !e.bindsReview(q.Complexity) {
 		c.result.gap(role, "stale", "evaluation binding missing or changed", "Evaluate the exact document and complexity together")
 		return
 	}
@@ -313,7 +374,11 @@ func (c preparationCheck) require(role string, r ResourceContract, depth string,
 		}
 		return
 	}
-	if lane {
+	if r.Obligations == nil {
+		if v.Role != r.Role || r.Independence == "candidate_author" && v.ProducerRunID == q.Coordinator {
+			c.result.gap(role, "unknown", "unqualified activity result", "Resolve the declared producer and independence")
+		}
+	} else if lane {
 		if v.Role != "worker" || v.ProducerKind != "agent" || v.ProducerRunID == q.Coordinator {
 			c.result.gap(role, "unknown", "worker result unproven", "Collect the actual analysis worker result")
 		}
@@ -327,7 +392,7 @@ func (c preparationCheck) require(role string, r ResourceContract, depth string,
 			c.result.gap(role, "stale", "document revision or digest changed", "Evaluate the current document revision")
 		}
 	}
-	if role != "brief" && role == r.Obligations.Output {
+	if r.Obligations == nil || role != "brief" && role == r.Obligations.Output {
 		for _, predicate := range r.Acceptance {
 			if v.Predicates[predicate] != "passed" {
 				c.result.gap(role, "unknown", "unproven "+predicate, "Evaluate the required acceptance predicate")

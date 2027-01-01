@@ -22,6 +22,10 @@ For a harness with a qualified local invocation and explicit private inputs,
 call `maisternia hook check-readiness [--repo <dir>] <factory.json> <request.json>`.
 It delegates to the [same offline check](COMPOSED-WORKFLOW.md#phase-readiness)
 as the coordinator. Use the same bounded files and inspect the JSON result.
+Factory policy revision 3 requires a graph work declaration and version 2
+[scoped evidence](SCOPED-READINESS.md). Preserve each source path and loop
+iteration. Send all covered outputs together for a shared checkpoint.
+Keep the request within 256 KiB and at most 64 output bundles.
 Reject missing or malformed evidence for the affected operation. The adapter
 does not read shell text, provider history or environment credentials. It
 does not install a hook, register a provider event, mutate a journal, dispatch

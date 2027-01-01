@@ -18,8 +18,8 @@ func TestReadinessHookMatchesWorkflow(t *testing.T) {
 	if err := os.WriteFile(malformed, []byte(`{"schema_version":1,"schema_version":2}`), 0600); err != nil {
 		t.Fatal(err)
 	}
-	factory := filepath.Join(path, "readiness-factory.json")
-	release, err := os.ReadFile(filepath.Join(path, "readiness-release.json"))
+	factory := filepath.Join(path, "readiness-scoped-factory.json")
+	release, err := os.ReadFile(filepath.Join(path, "readiness-scoped-release.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,8 +43,11 @@ func TestReadinessHookMatchesWorkflow(t *testing.T) {
 		{nil, 2, ""},
 		{[]string{filepath.Join(path, "factory-v1.json"), malformed}, 1, "input"},
 		{[]string{filepath.Join(path, "factory-v1.json"), filepath.Join(path, "readiness-t114.json")}, 1, "policy"},
-		{[]string{factory, filepath.Join(path, "readiness-t114.json")}, 1, "plan-synthesis"},
-		{[]string{factory, filepath.Join(path, "readiness-release.json")}, 0, ""},
+		{[]string{factory, filepath.Join(path, "readiness-t114.json")}, 1, "policy"},
+		{[]string{filepath.Join(path, "readiness-factory.json"), filepath.Join(path, "readiness-release.json")}, 1, "policy"},
+		{[]string{factory, filepath.Join(path, "readiness-scoped-release.json")}, 0, ""},
+		{changed(`"occurrence_id": "assess"`, `"occurrence_id": "other"`), 1, "discovery"},
+		{changed(`"schema_version": 2`, `"schema_version": 1`), 1, "policy"},
 		{changed(`"revision": 1`, `"revision": 2`), 1, "brief"},
 		{changed("nontrivial", "small"), 1, "brief"},
 		{changed(`"reason_ref": "scope-confirmed"`, `"reason_ref": "brief-result"`), 1, "brief"},
@@ -58,13 +61,13 @@ func TestReadinessHookMatchesWorkflow(t *testing.T) {
 			}
 			if code != 2 {
 				var result workflow.ReadinessResult
-				if err := json.Unmarshal(out.Bytes(), &result); err != nil || result.SchemaVersion != 1 || result.Ready != (code == 0) {
+				if err := json.Unmarshal(out.Bytes(), &result); err != nil || result.SchemaVersion != 1 && result.SchemaVersion != 2 || result.Ready != (code == 0) {
 					t.Fatal(out.String())
 				}
 				if code == 1 && !slices.ContainsFunc(result.Gaps, func(g workflow.ReadinessGap) bool { return g.Role == tc.role }) {
 					t.Fatal(out.String())
 				}
-				if code == 0 && result.Inputs["brief"] != "brief-result" {
+				if code == 0 && (result.Inputs["brief"] != "brief-result" || len(result.Snapshot) != 64 || result.SchemaVersion != 2) {
 					t.Fatal(out.String())
 				}
 			}

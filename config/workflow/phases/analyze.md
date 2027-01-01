@@ -9,6 +9,9 @@ version: 0.3.0
 ## Adopted Graph Control
 
 For Factory, apply the preparation obligations in `composition-control`.
+Map every source finding to the work it motivates or justify its exclusion.
+Record dependencies, promised outcomes, allowed effects and complexity per
+unit. Explain where units share a source and where they need separate proof.
 Evaluate the current task as a possible brief. Record its exact source,
 scope, constraints, success criteria, gaps and complexity rationale before
 discovery. Preserve evidence for reuse and any justified skip.

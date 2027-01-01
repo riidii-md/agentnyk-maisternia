@@ -36,35 +36,81 @@ execution host, confirm a qualified agent route or record consent. Show the
 selected executor, scope and limits with the preview. For managed execution,
 also show the exact run contract. Tatami verifies it before launch.
 
+## Composing work from reusable graphs
+
+Factory policy revision 3 requires a version 1 `work` declaration inside
+`composition.graph`. Its contents contribute to the graph digest. The
+coordinator compares that declaration with the request before adoption.
+Structural validation cannot detect a finding left out of the source list.
+
+| Field | What to declare |
+|---|---|
+| `findings`, `exclusions` | List source IDs. Cover each with a unit or explain why the run excludes it. |
+| `units` | Give each unit a stable ID, scope, findings, dependencies, current or deferred detail, promised exits and allowed effects. |
+| `activities` | Identify the leaf node and its enclosing call sites in order. List covered units, role, input addresses and exits. |
+| `decisions` | Bind the selected checkpoint to covered units and exact output addresses. Leave the list empty for a run without stops. |
+
+Compare one delivery with smaller units. A recovery feature might have
+four acceptance criteria covering identity, shell, agent and workspace.
+If every step implements or checks the same combined feature, keep one
+delivery and list those criteria. The preview shows the assessment's
+completion criteria and flags current units that share all activities,
+decisions, effects and exits without unit dependencies. This advice never
+changes the graph, rejects a proposal or adds an approval.
+
+Split work when smaller steps clarify dependencies, reduce complexity,
+isolate risk or let someone verify or accept a result independently.
+For example, verify a data migration before releasing a dependent reader.
+Keep the requested planning depth and incremental delivery boundaries
+even when a shared roadmap covers many findings.
+
+Two independent calls to the same subflow can produce
+`a/plan` and `b/plan`. The activity for the first uses `path: ["a"]` and
+`node: "plan"`. One selected checkpoint can cover both. A shared roadmap
+can instead have one output covering both units. Static paths name the loop
+once. Evidence for a specific iteration adds its one-based iteration label.
+These addresses identify graph invocations and have no filesystem meaning.
+
+The preview shows proposed exits, shared activities and route requirements.
+Check each requirement against the actual executor before promising it.
+A fork allows independent work. If simultaneous execution is essential,
+declare that capability separately. Report any gap by unit and path.
+Keep a planned outcome separate from a completed one. For example, if a
+dependent fix requires a verified predecessor, hold it until verification
+evidence matches that candidate. Require a commit receipt only when the
+user separately authorized that exit.
+
 ## Phase readiness
 
 `workflow check-readiness [--repo <dir>] <factory.json> <request.json>`
 compares supplied evidence with the managed preparation resource. The
 [schema](../config/schema/composed-workflow.schema.json) defines
 `phase_obligations`, `readiness_request`, `phase_evidence` and `node_evaluation`.
-This check is read-only and independent of graph validation. The hook adapter
-uses the same implementation. Try both against the synthetic cases from the
-repository root.
+The command validates the graph and checks the managed policy and catalog
+before evaluating a request. Both entry points are read-only. Try them with
+the synthetic cases from the repository root.
 
 ```sh
 cases=internal/workflow/testdata
-go run ./cmd/maisternia workflow check-readiness --repo . "$cases/readiness-factory.json" "$cases/readiness-release.json"
-go run ./cmd/maisternia hook check-readiness --repo . "$cases/readiness-factory.json" "$cases/readiness-t114.json"
+go run ./cmd/maisternia workflow check-readiness --repo . "$cases/readiness-scoped-factory.json" "$cases/readiness-scoped-release.json"
+go run ./cmd/maisternia hook check-readiness --repo . "$cases/readiness-scoped-factory.json" "$cases/readiness-release.json"
 ```
 
-The first request reuses a task brief and returns the accepted input reference.
-The second reproduces an early plan receipt on a valid graph. It exits 1 and
-lists missing roles including discovery, direction, workers and synthesis.
+The first request returns the release snapshot. The second tries an older
+request on the current policy and exits 1 with a policy gap.
 Exit 0 means the supplied evidence satisfies the check. Exit 1 also covers
-invalid inputs. Exit 2 indicates usage. JSON results include `schema_version`
-1, `ready`, `gaps` and optional `inputs`. Each gap identifies a `role`, a
+invalid inputs. Exit 2 indicates usage. JSON results include `schema_version`,
+`ready`, `gaps` and optional `inputs`. Each gap identifies a `role`, a
 `status` of missing, stale or unknown, the `cause` and the corrective `next`
 action. Limit the request to 256 KiB and 64 evidence roles. Use opaque local
 references and synthetic data in tests.
 
 ### Build the request
 
-1. Select the top-level preparation node and occurrence. Use the current task
+Use [scoped readiness](SCOPED-READINESS.md) for version 2 request fields
+and digest construction.
+
+1. Select the preparation node, call path, occurrence, units and role. Use the current task
    subject, complexity, semantic input digest and candidate digest. Include
    the evaluated complexity rationale in the semantic inputs. The coordinator
    resolves the accepted sources. The offline command cannot authenticate them.
@@ -84,13 +130,9 @@ references and synthetic data in tests.
    skip. Keep the reason separate from results, evaluations, document IDs
    and readiness bindings. Small tasks can exclude direction and inapplicable analysis with
    `inapplicable` passed. A selected output still requires the document.
-   Include exactly one `readiness-v1:` reference in each evaluation's
-   `evidence_refs`. Append the lowercase SHA-256 hex digest of the compact
-   UTF-8 JSON array `[complexity,document]` to this prefix. Serialize document
-   fields in order `id`, `revision`, `digest`, `depth`. Use JSON `null` for
-   an absent document, for example `["small",null]`. The owner authenticates
-   this evaluation against the original source.
-4. Before writing, freeze each release's exact role-to-result map. Use owner
+   Identify each source by its own node and call path. The owner authenticates
+   the evaluation against the original source.
+4. Before writing, freeze the release snapshot and exact role-to-result map. Use owner
    history positions for `accepted_at`, release `at` and `created_at`. Each
    input must have been accepted before release. The result must follow
    release and precede its own acceptance. Lanes bind the phase prerequisites,
@@ -102,13 +144,21 @@ references and synthetic data in tests.
    its revision, digest and depth with the current source in `current`.
    A qualified evaluator must inspect the content and record `readable` passed.
    The offline check cannot infer substance from headings or a digest.
-   For `checkpoint`, also identify the selected directly dependent checkpoint
-   node. Only its original decision mechanism can grant approval. With no stop,
+   Check cited sections for cause, current and proposed behavior, rationale,
+   tradeoffs, risks, tests and a visual or its omission rationale.
+6. For `checkpoint`, supply the selected checkpoint and one result bundle per
+   declared output, up to 64 within the same 256 KiB request. A missing,
+   duplicated or stale output blocks the shared decision. Preserve other valid
+   outputs and repair the gap. Bind approval to the exact decision digest.
+   Only its original decision mechanism can grant approval. With no stop,
    deliver passively after the result check.
 
 ### Compatibility and enforcement
 
-Policy revision 2 pins preparation descriptors and skill bytes together.
+Policy revision 3 pins preparation descriptors and skill bytes together.
+It requires scoped version 2 evidence on both entry points. Use
+`validate-factory` for historical structure. Replacing the policy digest
+alone cannot upgrade an old proposal.
 Existing v1 proposals remain structurally inspectable. Resume each saved run
 on its original policy and journal. If pins are unavailable, block affected
 effects for reconciliation. A same-root rename may use evaluated reuse with
@@ -205,15 +255,73 @@ when permitted. Identify the selected method before approval. Keep that
 method for the run. The [coordinator instructions](../config/workflow/factory-control.md)
 describe the receipt fields and interruption rules.
 
-When a saved Tatami handoff identifies the launching task, the coordinator
-uses `tatami work factory preview --handoff` before approval so Workflow
-shows the proposal. After approval, named workers appear beneath their
-parent in Sessions. Link selected Desk documents with `--desk-url` and
+### Display in the launching task
+
+Invoking Factory starts local DAG preparation immediately. Show the proposal
+in chat and obtain approval before dispatch. Use optional Tatami display
+only with existing access. If saving would require a permission prompt,
+defer the copy and keep the private journal. This also applies to progress
+updates. Required execution permissions and approval checks still apply.
+
+Check the installed Factory help and capabilities. A valid launching
+handoff can support display when inspection rejects native execution for
+an unsupported topology. Before approval, use the exact proposal and
+handoff with `tatami work factory preview`. Verify the saved Home, task and
+root and launching `Producer.Run` with `tatami work factory show --run <root> --json`.
+Check the receipt even on exit 0. An unavailable context can mean that
+another session owns the root. After a failed draft, reuse content only
+with the requested fresh root and revalidate before approval. Preserve
+the original binding on resume. Never transfer decisions between runs.
+
+| Route | Expected receipt and follow-up |
+|---|---|
+| Executable preview | Require saved context and the exact inspection digest. Obtain approval before starting. Use sync for missed display updates. |
+| Display only | Require saved context, `display_only=true`, no approval digest and no action. Keep the external coordinator's actual journal and approval channel. |
+| Older client | Keep supported preview. If observe is absent, disclose deferred external updates. Never start a run to populate the display. |
+
+For explicitly external coordination, use the supported observe command
+without a snapshot to request a passive preview when an ordinary preview
+would bind a native run. After real changes, send cumulative snapshots.
+
+```sh
+tatami work factory observe --input proposal.json --handoff "$handoff" \
+  --observation progress.json --node implement --document "$report" --json
+```
+
+For example, this second event retains the first worker's result when
+review begins.
+
+```json
+{"event":2,"state":"pending","nodes":[
+  {"id":"implement","state":"passed","handle":"worker1","evidence":"report1"},
+  {"id":"review","state":"current"}
+]}
+```
+
+Check that the event and document were saved. Open the copied report from
+the task. On resume, reconcile the last event with the coordinator's journal.
+Retry identical data at the same event and advance the number only for new
+facts. Display copies grant no authority or accepted evidence. Never replay
+dispatch for a failed copy.
+
+For Tatami-coordinated work, named workers appear beneath their parent
+in Sessions. Link selected Desk documents with `--desk-url` and
 `--title` on preview or sync. Passing a selected phase document copies its contents
 into Links / Documents so a temporary source path can disappear. The journal
 can live separately from the task Home. Outside Tatami these views are
 optional. A failed copy leaves the approved execution and receipts intact.
 Use `tatami work factory sync` to catch up without starting a worker.
+
+For a paired journey test, use a disposable Home, synthetic launching
+handoff and fresh root. Record the exact builds. Open the task before
+approval and check one proposed workflow, its goals and the optional
+repairs under review. Return to the tree after opening a goal. Confirm
+there is no claim. Send external progress with a screened report, open
+the saved copy after removing the disposable original and return to the
+same task. Resume from the saved event and retry the identical snapshot.
+Check that the revision and report count stay unchanged, then advance
+with the next cumulative event. Repeat capability discovery with a client
+that lacks observe. Record unsupported interactions separately.
 
 The default change recipe includes `work-human-review factory-report`
 between verification and the closing brief. It explains behavior, fixes,

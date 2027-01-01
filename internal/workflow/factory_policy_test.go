@@ -13,7 +13,7 @@ func TestManagedFactoryPolicyResolvesSharedCatalogAndLimits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if policy.ID != "factory-v1" || policy.Revision != 2 || len(policy.Digest) != 64 || policy.BudgetLimits.DefaultRepairIterations != 2 {
+	if policy.ID != "factory-v1" || policy.Revision != 3 || len(policy.Digest) != 64 || policy.BudgetLimits.DefaultRepairIterations != 2 {
 		t.Fatal("factory policy lost its version or finite defaults")
 	}
 	if policy.EvidenceRules.IndependentReview != "when_required" || policy.EvidenceRules.Verification != "exact_candidate_required_for_code" {

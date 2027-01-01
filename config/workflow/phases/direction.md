@@ -9,6 +9,10 @@ version: 0.5.0
 ## Adopted Graph Control
 
 For Factory, apply the preparation obligations in `composition-control`.
+Explain the cause, current behavior and proposed change for each material
+decision. Show why it works, rejected alternatives, risks and tests. Trace
+shared sections to each affected unit. Illustrate relationships where useful
+or record why prose alone suffices.
 Evaluate discovery and each applicable design result. Record the coordinator
 synthesis and check the release snapshot before writing the direction.
 

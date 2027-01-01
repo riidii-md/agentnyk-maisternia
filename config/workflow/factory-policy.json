@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "factory-v1",
-  "revision": 2,
+  "revision": 3,
   "entries": {
     "new_work": {
       "command": "work-factory-start",
@@ -36,7 +36,7 @@
   "phase_bindings": {
     "assess": {
       "id": "assess",
-      "digest": "4ea57a38f17780a368e398ad5e1479180407232a48b3c2774e59301df609d7d1"
+      "digest": "59431ba844f220549be072deb8845f26ab20824d8b3f5f39780dfd92d1eeb9d6"
     },
     "research": {
       "id": "research",
@@ -44,11 +44,11 @@
     },
     "direction": {
       "id": "direction",
-      "digest": "e2576156435f56fac818934d5cbde3ebf09574ca805e005399e05f77f9d49099"
+      "digest": "812cdc437ff1ccdcdc50bca71004ab94c46c689b3945513c6c35a342325e205c"
     },
     "plan": {
       "id": "plan",
-      "digest": "054db893742629d948c8f0ab845e2961c1be78c3c322a67211dca8497c4fb38a"
+      "digest": "3cc30efba572b9166e271727af4e2e85e6581684d01e0bc245ac1c30489d3272"
     },
     "implement": {
       "id": "implement",

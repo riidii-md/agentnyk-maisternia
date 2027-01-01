@@ -8,6 +8,10 @@ version: 0.5.0
 
 Input: `$ARGUMENTS`
 
+Prepare the DAG immediately using existing access. The invocation authorizes
+preparation. Show the proposal in chat without requesting display access.
+Require approval before dispatch of the proposed work.
+
 When this invocation authors or revises document prose, read the installed
 `readable-output` skill's `references/document-wording.md` before finalization.
 A selected checkpoint on an actual document uses its Document-bound human checkpoints
