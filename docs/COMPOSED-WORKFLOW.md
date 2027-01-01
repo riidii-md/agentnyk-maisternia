@@ -257,11 +257,21 @@ describe the receipt fields and interruption rules.
 
 ### Display in the launching task
 
+Invoking Factory starts local DAG preparation immediately. Show the proposal
+in chat and obtain approval before dispatch. Use optional Tatami display
+only with existing access. If saving would require a permission prompt,
+defer the copy and keep the private journal. This also applies to progress
+updates. Required execution permissions and approval checks still apply.
+
 Check the installed Factory help and capabilities. A valid launching
 handoff can support display when inspection rejects native execution for
 an unsupported topology. Before approval, use the exact proposal and
 handoff with `tatami work factory preview`. Verify the saved Home, task and
-root with `tatami work factory show --run <root> --json`.
+root and launching `Producer.Run` with `tatami work factory show --run <root> --json`.
+Check the receipt even on exit 0. An unavailable context can mean that
+another session owns the root. After a failed draft, reuse content only
+with the requested fresh root and revalidate before approval. Preserve
+the original binding on resume. Never transfer decisions between runs.
 
 | Route | Expected receipt and follow-up |
 |---|---|

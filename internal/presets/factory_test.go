@@ -90,11 +90,18 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		// T19: preview exited successfully with context=unavailable. The old
+		// instruction triggered a host permission prompt before showing the DAG.
+		body := strings.Join(strings.Fields(string(data)), " ")
+		if strings.Contains(body, "request only the necessary display access") {
+			t.Errorf("%s still asks for optional display access", provider)
+		}
 		for _, rule := range []string{
 			"--handoff", "--document", "tatami work factory sync", "continue the approved DAG",
 			"every start and advance", "Without a handoff", "Do not replay", "single-step",
 			"mdmaid.desk", "plan-decision", "repair proposal", "candidate", "approval digest",
-			"initial DAG directly in chat", "tatami work factory preview", "--desk-url", "before asking for approval", "link=saved", "preview before start and sync afterwards",
+			"initial DAG directly in chat", "tatami work factory preview", "--desk-url", "before asking for approval", "link=saved",
+			"Never request elevated access for optional display", "context=unavailable", "Producer.Run", "display=deferred", "Require DAG approval before execution",
 			"permission_profile", "worker_mode", "spawn_session", "repair_path", "findings", "affected_closure", "repair_exhausted",
 			"Codex", "/subagents", "Claude Code", "/tasks", "Antigravity", "/agents", "same provider", "GOCACHE",
 			"work-human-review factory-report", "complete native diff", "one verification batch", "tatami work factory --help", "never infer a decision",
@@ -164,7 +171,7 @@ func TestFactoryEntriesInstallExplicitRuntimeAndControlBindings(t *testing.T) {
 			if !strings.Contains(string(data), "Tatami first") || !strings.Contains(string(data), "current harness") {
 				t.Errorf("%s omits Tatami-first selection or native fallback", target.Path)
 			}
-			for _, want := range []string{"composition-control", "factory-control", "DAG", "approval", "read-only", "Qualify receipt transport and producer fields before approval"} {
+			for _, want := range []string{"composition-control", "factory-control", "DAG", "approval", "read-only", "Qualify receipt transport and producer fields before approval", "Prepare the DAG immediately", "without requesting display access", "approval before dispatch"} {
 				if !strings.Contains(string(data), want) {
 					t.Errorf("%s missing %q", target.Path, want)
 				}

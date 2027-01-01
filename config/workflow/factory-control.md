@@ -41,6 +41,12 @@ Missing pins or capability block the affected action without changing consent.
 
 ## Show the initial DAG directly in chat
 
+The Factory invocation authorizes local DAG preparation. Use existing
+access and a private writable directory to compose, validate and show it.
+Do not ask whether to prepare it. Ask for approval of the exact proposal
+before dispatch. If a required input or execution capability is missing,
+identify that specific gap. An optional display copy cannot block preparation.
+
 Run `maisternia workflow preview-factory factory.json` before adoption.
 Compare the displayed units and exclusions with the user's actual request.
 Explain grouping, alternatives, current detail, dependencies, shared work,
@@ -362,9 +368,21 @@ and stream report support. When advertised, run
 task progress and intended document copies in the preview. Respect any
 restriction on saving them. Keep the same journal location for all calls.
 
-Check display separately from execution. With a valid launching handoff
-and permission to save, try the supported preview **before asking for approval**.
+Check display separately from execution. Never request elevated access for optional display.
+This includes preview, observe, progress, report copies and sync. With a
+valid launching handoff and an already permitted, noninteractive write
+route, try the supported preview **before asking for approval**.
+If saving would prompt, skip the write. For an inaccessible Home or
+unavailable route, record `display=deferred`, show the DAG in chat and
+mention the missing task copy once. Keep progress in the private journal.
+Do not queue a permission prompt for after approval.
 Keep the exact validated proposal, workspace and launching handoff.
+
+Before reusing a draft or falling back after draft failure, compare the
+requested root, Home, task and launching producer. A new invocation can
+reuse content with its own fresh root. Revalidate that exact graph and its
+readiness. Never carry receipts or decisions across roots. For a resume
+require the original binding or reconcile it before proceeding.
 
 - For Tatami coordination or when inspect rejects execution for an unsupported
   topology, try
@@ -373,11 +391,18 @@ Keep the exact validated proposal, workspace and launching handoff.
   preview, use the supported observe command below without an observation
   instead. Pick one preview method before writing to the task.
 
-Require `context=saved`, preview state and no dispatch action. For executable
+Check the receipt even on exit 0. For `context=unavailable`, use existing
+read access to check `tatami work factory show --run <root> --json` when
+available. Compare Home, task, root and `Producer.Run` with the launching
+session. A different producer is a binding conflict. Preserve its history
+and reconcile the proposal instead of retrying permissions. If only the
+copy is unavailable, follow the deferred path above.
+
+For a saved preview require `context=saved`, preview state and no dispatch action. For executable
 proposals require the same approval digest as inspect. A mismatch blocks
 execution. A passive preview requires `display_only=true` and no approval
 digest. Check `tatami work factory show --run <root> --json` against the
-launching Home, task and root. Verify the pending nodes and display mode.
+launching Home, task, root and producer. Verify the pending nodes and display mode.
 Neither preview nor inspect grants approval. Never use a display receipt to
 override a denial, invalid input or uncertain claim.
 
@@ -446,10 +471,9 @@ configuration, private inputs and raw logs. Use the selected delivery method.
 Without a handoff or supported integration, omit these options. If a task
 update or document copy fails, continue the approved DAG with the returned
 action. Keep the evidence locally and report the missing context once.
-Do not replay start or advance for a display failure. If the Home is outside
-the writable workspace, request only the necessary display access for
-preview before start and sync afterwards. A denied copy must not interrupt
-execution. Recover context with
+Do not replay start or advance for a display failure. A denied copy must
+not interrupt execution. When display access is available again, recover
+Tatami-coordinated context with
 `tatami work factory sync --input proposal.json --handoff <path> --json`
 and optionally `--node <completed-id> --document <absolute file>`. Sync
 only copies saved progress and evidence. It never releases work. An uncertain

@@ -8,6 +8,10 @@ version: 0.6.0
 
 Input: `$ARGUMENTS`
 
+Prepare the DAG immediately using existing access. The invocation authorizes
+preparation. Show the proposal in chat without requesting display access.
+Require approval before dispatch of the proposed work.
+
 Before adoption, compare the graph's work declaration with the user's
 request. Explain which findings belong together, alternatives, dependencies,
 shared outputs and the evidence that finishes each unit. Resolve material
@@ -39,10 +43,10 @@ if neither route qualifies. Show the DAG, selected executor, scope and limits
 for approval before dispatch. On approval execute through that route. Resume
 an existing run on its approved executor with its original stops.
 
-Check display support separately. With a valid launching handoff, try the
-supported task preview before approval even if Tatami cannot execute this
-topology. Follow factory-control for display-only receipts, external progress,
-reports and safe retries. A display failure defers only display sync.
+Check display support separately. With a valid launching handoff and existing
+access, try the supported task preview even if Tatami cannot execute this
+topology. If saving would prompt or fails, defer display sync and continue
+in chat. Follow factory-control for display-only receipts, progress and safe retries.
 
 Keep the initial DAG and approval in chat. Show the permission profile,
 worker access and any automatic repair batches before dispatch. Include each worker's skills and
